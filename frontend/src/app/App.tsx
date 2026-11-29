@@ -1,9 +1,11 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/AuthContext';
 import { CartProvider } from '../features/cart/CartContext';
 import { WishlistProvider } from '../features/wishlist/WishlistContext';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute';
+import { ErrorBoundary } from '../components/ui/ErrorBoundary';
+import { NotFoundPage } from '../components/ui/NotFoundPage';
 
 // Layouts
 import { StorefrontLayout } from '../layouts/StorefrontLayout';
@@ -17,7 +19,8 @@ import { CustomerDashboardPage } from '../features/customer/CustomerDashboardPag
 const LoginPage = lazy(() => import('../features/auth/LoginPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('../features/auth/RegisterPage').then(m => ({ default: m.RegisterPage })));
 
-// Lazy-loaded Guest Checkout & Order Confirmation Pages
+// Lazy-loaded Cart, Guest Checkout & Order Confirmation Pages
+const CartPage = lazy(() => import('../features/cart/CartPage').then(m => ({ default: m.CartPage })));
 const GuestCheckoutPage = lazy(() => import('../features/cart/GuestCheckoutPage').then(m => ({ default: m.GuestCheckoutPage })));
 const OrderConfirmationPage = lazy(() => import('../features/cart/OrderConfirmationPage').then(m => ({ default: m.OrderConfirmationPage })));
 
@@ -42,14 +45,29 @@ const RouteLoadingFallback: React.FC = () => (
   </div>
 );
 
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <Suspense fallback={<RouteLoadingFallback />}>
-              <Routes>
+    <ErrorBoundary>
+      <BrowserRouter
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true,
+        }}
+      >
+        <ScrollToTop />
+        <AuthProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <Routes>
                 {/* Customer Storefront & Portal Routes */}
                 <Route element={<StorefrontLayout />}>
                   <Route path="/" element={<CustomerDashboardPage defaultTab="home" />} />
@@ -61,6 +79,7 @@ export const App: React.FC = () => {
                   <Route path="/membership" element={<CustomerDashboardPage defaultTab="membership" />} />
                   <Route path="/profile" element={<CustomerDashboardPage defaultTab="profile" />} />
                   <Route path="/customer/dashboard" element={<CustomerDashboardPage defaultTab="shop" />} />
+                  <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<GuestCheckoutPage />} />
                   <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
                   <Route path="/track-order" element={<OrderConfirmationPage />} />
@@ -93,13 +112,16 @@ export const App: React.FC = () => {
                   </Route>
                 </Route>
 
-                {/* Fallback */}
-                <Route path="*" element={<Navigate to="/" replace />} />
+                {/* 404 Not Found inside StorefrontLayout */}
+                <Route element={<StorefrontLayout />}>
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
               </Routes>
             </Suspense>
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 };

@@ -55,12 +55,52 @@ func (r *cartRepository) GetBySessionOrCustomer(ctx context.Context, sessionID s
 		}
 	}
 
-	// 1. If customer cart exists and has items, prioritize it
+	// 1. If both customer cart and session cart exist (and are distinct carts) and session cart has items,
+	// merge guest session items into the customer cart without creating duplicate product rows.
+	if hasCustomerCart && hasSessionCart && customerCart.ID != sessionCart.ID && len(sessionCart.Items) > 0 {
+		err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+			existingByProduct := make(map[string]model.CartItem, len(customerCart.Items))
+			for _, ci := range customerCart.Items {
+				existingByProduct[ci.ProductID] = ci
+			}
+
+			for _, sItem := range sessionCart.Items {
+				if existing, ok := existingByProduct[sItem.ProductID]; ok {
+					mergedQty := existing.Quantity + sItem.Quantity
+					if sItem.Product.Stock != nil {
+						avail := sItem.Product.Stock.AvailableStock()
+						if avail > 0 && mergedQty > avail {
+							mergedQty = avail
+						}
+					}
+					if err := tx.Model(&model.CartItem{}).Where("id = ?", existing.ID).Update("quantity", mergedQty).Error; err != nil {
+						return err
+					}
+				} else {
+					newItem := model.CartItem{
+						CartID:    customerCart.ID,
+						ProductID: sItem.ProductID,
+						Quantity:  sItem.Quantity,
+					}
+					if err := tx.Create(&newItem).Error; err != nil {
+						return err
+					}
+				}
+			}
+
+			return tx.Delete(&model.CartItem{}, "cart_id = ?", sessionCart.ID).Error
+		})
+		if err == nil {
+			return r.GetByID(ctx, customerCart.ID)
+		}
+	}
+
+	// 2. If customer cart exists and has items, prioritize it
 	if hasCustomerCart && len(customerCart.Items) > 0 {
 		return &customerCart, nil
 	}
 
-	// 2. If session cart exists and has items, associate with customer and prioritize it
+	// 3. If session cart exists and has items, associate with customer and prioritize it
 	if hasSessionCart && len(sessionCart.Items) > 0 {
 		if customerID != nil && *customerID != "" && sessionCart.CustomerID == nil {
 			sessionCart.CustomerID = customerID

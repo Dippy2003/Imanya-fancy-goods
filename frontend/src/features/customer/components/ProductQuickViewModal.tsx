@@ -40,6 +40,7 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
   const [photoIdx, setPhotoIdx] = useState(0);
   const [imageError, setImageError] = useState(false);
   const [qty, setQty] = useState(1);
+  const [draftQty, setDraftQty] = useState('1');
   const [isAdding, setIsAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const { toggleWishlist, isInWishlist } = useWishlist();
@@ -47,9 +48,11 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
   useEffect(() => {
     setLiveProduct(product);
     if (product) {
+      const initialMin = Math.max(1, product.min_order_quantity || 1);
       setPhotoIdx(0);
       setImageError(false);
-      setQty(Math.max(1, product.min_order_quantity || 1));
+      setQty(initialMin);
+      setDraftQty(String(initialMin));
       setAddError(null);
     }
   }, [product]);
@@ -63,6 +66,12 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
       .then((res) => {
         if (!cancelled && res.success && res.data) {
           setLiveProduct(res.data);
+          const freshMin = Math.max(1, res.data.min_order_quantity || 1);
+          setQty((prev) => {
+            const next = Math.max(freshMin, prev);
+            setDraftQty(String(next));
+            return next;
+          });
         }
       })
       .catch(() => {
@@ -72,6 +81,10 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
       cancelled = true;
     };
   }, [isOpen, product?.id]);
+
+  useEffect(() => {
+    setDraftQty(String(qty));
+  }, [qty]);
 
   useEffect(() => {
     setImageError(false);
@@ -363,8 +376,39 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
                 <input
                   type="number"
                   min={minQty}
-                  value={qty}
-                  onChange={(e) => setQty(Math.max(minQty, parseInt(e.target.value) || minQty))}
+                  max={availStock > 0 ? availStock : 9999}
+                  value={draftQty}
+                  onChange={(e) => {
+                    setAddError(null);
+                    setDraftQty(e.target.value);
+                    const parsed = parseInt(e.target.value, 10);
+                    if (!isNaN(parsed) && parsed >= minQty && (availStock <= 0 || parsed <= availStock)) {
+                      setQty(parsed);
+                    }
+                  }}
+                  onBlur={() => {
+                    const parsed = parseInt(draftQty, 10);
+                    if (isNaN(parsed) || parsed < minQty) {
+                      setQty(minQty);
+                      setDraftQty(String(minQty));
+                      setAddError(`Minimum order quantity is ${minQty} units.`);
+                      return;
+                    }
+                    if (availStock > 0 && parsed > availStock) {
+                      const capped = Math.max(minQty, availStock);
+                      setQty(capped);
+                      setDraftQty(String(capped));
+                      setAddError(`Only ${availStock} units currently available in stock.`);
+                      return;
+                    }
+                    setQty(parsed);
+                    setDraftQty(String(parsed));
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    }
+                  }}
                   className="w-12 text-center text-sm font-bold bg-transparent text-slate-900 focus:outline-none"
                 />
                 <button

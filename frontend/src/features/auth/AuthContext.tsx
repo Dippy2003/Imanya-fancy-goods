@@ -1,6 +1,17 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../../types';
 import { authApi } from '../../services/endpoints';
+
+function safeParseStorage<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw || raw === 'undefined' || raw === 'null') return null;
+    return JSON.parse(raw) as T;
+  } catch {
+    localStorage.removeItem(key);
+    return null;
+  }
+}
 
 export interface CustomerProfile {
   id?: string;
@@ -35,19 +46,26 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState<User | null>(() => safeParseStorage<User>('user'));
 
-  const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(() => {
-    const saved = localStorage.getItem('customerProfile');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(() =>
+    safeParseStorage<CustomerProfile>('customerProfile')
+  );
 
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('token');
+    const t = localStorage.getItem('token');
+    return t && t !== 'undefined' && t !== 'null' ? t : null;
   });
+
+  useEffect(() => {
+    const handleExpired = () => {
+      setUser(null);
+      setCustomerProfile(null);
+      setToken(null);
+    };
+    window.addEventListener('auth:expired', handleExpired);
+    return () => window.removeEventListener('auth:expired', handleExpired);
+  }, []);
 
   const login = async (email: string, password: string): Promise<User> => {
     const res = await authApi.login(email, password);
@@ -110,7 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         customerProfile,
         token,
-        isAuthenticated: !!token,
+        isAuthenticated: Boolean(token && user),
         login,
         syncCustomerSession,
         logout,

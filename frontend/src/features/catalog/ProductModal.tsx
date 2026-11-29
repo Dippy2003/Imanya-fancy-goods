@@ -448,12 +448,19 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             step="1"
             min="1"
             required
-            value={formData.min_order_quantity}
-            onChange={(e) =>
+            value={formData.min_order_quantity || ''}
+            onChange={(e) => {
+              const raw = e.target.value;
               setFormData({
                 ...formData,
-                min_order_quantity: Math.max(1, Math.round(Number(e.target.value) || 1)),
-              })
+                min_order_quantity: raw === '' ? 0 : Math.max(0, Math.round(Number(raw) || 0)),
+              });
+            }}
+            onBlur={() =>
+              setFormData((prev) => ({
+                ...prev,
+                min_order_quantity: Math.max(1, Math.round(Number(prev.min_order_quantity) || 1)),
+              }))
             }
             helperText="Minimum units a customer must order (Default: 1)"
             placeholder="e.g. 1, 5, 10"

@@ -138,8 +138,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         {/* Items Table */}
         <div>
           <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Order Line Items</h4>
-          <div className="border border-gray-100 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-xs">
+          <div className="border border-gray-100 rounded-xl overflow-x-auto">
+            <table className="w-full min-w-[440px] text-left text-xs">
               <thead className="bg-gray-50 text-gray-500 font-semibold border-b border-gray-100">
                 <tr>
                   <th className="p-3">Product Name</th>

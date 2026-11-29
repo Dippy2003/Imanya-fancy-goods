@@ -43,8 +43,8 @@ export const CartDrawer: React.FC = () => {
           onClick={() => setIsCartOpen(false)}
         />
 
-        <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-          <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-300">
+        <div className="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
+          <div className="w-full sm:w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-300">
             {/* 1. Header */}
             <div className="p-5 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -101,7 +101,18 @@ export const CartDrawer: React.FC = () => {
                 <div className="text-center py-20 text-slate-400">
                   <ShoppingBag className="h-12 w-12 mx-auto text-slate-300 mb-3" />
                   <p className="text-sm font-bold text-slate-700">Your shopping cart is empty</p>
-                  <p className="text-xs text-slate-400 mt-1">Explore our store catalog to add items.</p>
+                  <p className="text-xs text-slate-400 mt-1 mb-5">Explore our store catalog to add items.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCartOpen(false);
+                      navigate('/shop');
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2C6291] hover:bg-[#1C4263] text-white text-xs font-bold transition-colors"
+                  >
+                    <span>Continue Shopping</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               ) : (
                 cart.items.map((item) => (
@@ -228,18 +239,18 @@ export const CartDrawer: React.FC = () => {
                   </div>
                 </div>
 
-                {cart.items.some((it) => it.quantity < (it.min_order_quantity || 1)) && (
+                {cart.items.some((it) => it.quantity < (it.min_order_quantity || 1) || it.quantity > it.available_stock) && (
                   <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-start gap-2">
                     <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                     <p className="text-[11px] leading-relaxed">
-                      One or more items in your cart do not meet their wholesale minimum order quantity. Please increase quantities to proceed.
+                      One or more items in your cart do not meet minimum order quantity or stock limits. Please adjust quantities to proceed.
                     </p>
                   </div>
                 )}
 
                 <button
                   type="button"
-                  disabled={cart.items.some((it) => it.quantity < (it.min_order_quantity || 1))}
+                  disabled={cart.items.some((it) => it.quantity < (it.min_order_quantity || 1) || it.quantity > it.available_stock)}
                   onClick={() => {
                     setIsCartOpen(false);
                     navigate('/checkout');
@@ -251,9 +262,33 @@ export const CartDrawer: React.FC = () => {
                   <ArrowRight className="h-4 w-4" />
                 </button>
 
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCartOpen(false);
+                      navigate('/cart');
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5 text-[#2C6291]" />
+                    <span>View Full Cart</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCartOpen(false);
+                      navigate('/shop');
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors"
+                  >
+                    <span>Continue Shopping</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  disabled={cart.items.some((it) => it.quantity < (it.min_order_quantity || 1))}
+                  disabled={cart.items.some((it) => it.quantity < (it.min_order_quantity || 1) || it.quantity > it.available_stock)}
                   onClick={() => setIsCheckoutOpen(true)}
                   className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 disabled:opacity-40 disabled:cursor-not-allowed text-[#128C7E] font-bold text-xs transition-colors"
                 >

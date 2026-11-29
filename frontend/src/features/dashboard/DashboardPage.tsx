@@ -449,7 +449,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* 1. TOP METRIC CARDS (8 Enterprise Modules Connected to Live Database) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
@@ -458,14 +458,14 @@ export const DashboardPage: React.FC = () => {
               to={kpi.link}
               className="bg-white rounded-2xl border border-gray-100 p-5 shadow-[0_4px_20px_0_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_0_rgba(0,0,0,0.09)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group cursor-pointer"
             >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 break-words">
                     {kpi.label}
                   </p>
-                  <h3 className="text-2xl font-black text-gray-900 tracking-tight">{kpi.val}</h3>
+                  <h3 className="text-2xl font-black text-gray-900 tracking-tight break-words">{kpi.val}</h3>
                 </div>
-                <div className={`h-12 w-12 rounded-xl flex items-center justify-center shadow-md group-hover:scale-110 transition-transform ${kpi.iconBg}`}>
+                <div className={`h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl flex items-center justify-center shadow-md group-hover:scale-110 transition-transform ${kpi.iconBg}`}>
                   <Icon className="h-5 w-5" />
                 </div>
               </div>

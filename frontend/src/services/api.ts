@@ -33,13 +33,12 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Clear expired auth session
+      // Clear expired auth session and notify AuthContext without hard reload
       if (localStorage.getItem('token')) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        if (window.location.pathname.startsWith('/admin')) {
-          window.location.href = '/login';
-        }
+        localStorage.removeItem('customerProfile');
+        window.dispatchEvent(new Event('auth:expired'));
       }
     }
     return Promise.reject(error);

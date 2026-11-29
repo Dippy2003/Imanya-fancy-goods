@@ -208,9 +208,12 @@ export const RegisterPage: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } catch (err: any) {
+      const apiMsg = err.response?.data?.error?.message;
       const msg =
-        err.response?.data?.error?.message ||
-        err.message ||
+        apiMsg ||
+        (err.response?.status >= 500
+          ? 'Registration service is temporarily unavailable. Please ensure the backend server is running and try again.'
+          : err.message) ||
         'Registration could not proceed. Please check your details and try again.';
       setError(msg);
     } finally {
@@ -326,7 +329,7 @@ export const RegisterPage: React.FC = () => {
         <div className="h-12 w-12 bg-[#EBF2F7] text-[#2C6291] rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-xs">
           <ShoppingBag className="h-6 w-6" />
         </div>
-        <h3 className="text-2xl font-black text-gray-900 tracking-tight">Customer Registration</h3>
+        <h1 className="text-2xl font-black text-gray-900 tracking-tight">Customer Registration</h1>
         <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
           Create your verified customer account. Your email address serves as your login ID.
         </p>
@@ -739,21 +742,32 @@ export const RegisterPage: React.FC = () => {
           </label>
         </div>
 
-        <Button
-          type="submit"
-          variant="primary"
-          className="w-full py-2.5 rounded-xl font-bold text-sm shadow-md transition-all hover:scale-[1.01]"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <span>Sending Verification Code...</span>
-          ) : (
-            <span className="flex items-center justify-center gap-2">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Continue & Verify Email</span>
-            </span>
-          )}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <Button
+            type="submit"
+            variant="primary"
+            className="flex-1 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all hover:scale-[1.01]"
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <span>Sending Verification Code...</span>
+            ) : (
+              <span className="flex items-center justify-center gap-2">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Continue & Verify Email</span>
+              </span>
+            )}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate('/login')}
+            disabled={isLoading}
+            className="sm:w-28 py-2.5 rounded-xl font-semibold"
+          >
+            Cancel
+          </Button>
+        </div>
       </form>
 
       <div className="mt-6 text-center text-xs text-gray-500">

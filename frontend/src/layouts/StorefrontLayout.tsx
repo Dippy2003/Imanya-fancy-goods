@@ -11,6 +11,7 @@ import {
   Truck,
   MessageSquare,
   Phone,
+  Mail,
   Clock,
   Award,
   Layers,
@@ -210,6 +211,13 @@ export const StorefrontLayout: React.FC = () => {
               <Phone className="h-3.5 w-3.5 text-slate-400" />
               <span>Hotline: +94 11 234 5678</span>
             </div>
+            <a
+              href="mailto:Imanyafancygoods@gmail.com"
+              className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#2C6291] transition-colors break-all"
+            >
+              <Mail className="h-3.5 w-3.5 text-[#2C6291] shrink-0" />
+              <span>Imanyafancygoods@gmail.com</span>
+            </a>
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <Clock className="h-3.5 w-3.5 text-slate-400" />
               <span>Mon - Sat: 8:30 AM - 6:30 PM</span>
@@ -218,7 +226,7 @@ export const StorefrontLayout: React.FC = () => {
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="border-t border-slate-100 py-5 bg-slate-50/50">
+        <div className="border-t border-slate-100 py-5 pb-20 bg-slate-50/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <p>&copy; {new Date().getFullYear()} Imanya Fancy Goods. All rights reserved.</p>
             <p className="text-[11px] text-slate-400">

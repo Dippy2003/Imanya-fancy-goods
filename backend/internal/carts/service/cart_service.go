@@ -160,7 +160,7 @@ func (s *cartService) GetCartByID(ctx context.Context, cartID string) (*model.Ca
 }
 
 func toCartResponse(cart *model.Cart) *dto.CartResponse {
-	var items []dto.CartItemResponse
+	items := make([]dto.CartItemResponse, 0, len(cart.Items))
 	var totalAmount float64
 	var originalTotal float64
 	totalItems := 0

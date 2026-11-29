@@ -56,6 +56,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [imageError, setImageError] = useState(false);
   const [quantity, setQuantity] = useState<number>(minQty);
+  const [draftQty, setDraftQty] = useState<string>(String(minQty));
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
@@ -65,9 +66,14 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
     setActivePhotoIdx(0);
     setImageError(false);
     setQuantity(minQty);
+    setDraftQty(String(minQty));
     setFeedbackError(null);
     setIsAdded(false);
   }, [product.id, minQty]);
+
+  useEffect(() => {
+    setDraftQty(String(quantity));
+  }, [quantity]);
 
   useEffect(() => {
     setImageError(false);
@@ -386,17 +392,33 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 type="number"
                 min={minQty}
                 max={availStock > 0 ? availStock : 9999}
-                value={quantity}
+                value={draftQty}
                 onChange={(e) => {
+                  setFeedbackError(null);
+                  setDraftQty(e.target.value);
                   const parsed = parseInt(e.target.value, 10);
-                  if (!isNaN(parsed)) {
-                    handleQuantityUpdate(parsed);
-                  } else {
+                  if (!isNaN(parsed) && parsed >= minQty && (availStock <= 0 || parsed <= availStock)) {
+                    setQuantity(parsed);
+                  }
+                }}
+                onBlur={() => {
+                  const parsed = parseInt(draftQty, 10);
+                  if (isNaN(parsed) || parsed < minQty) {
                     setQuantity(minQty);
+                    setDraftQty(String(minQty));
+                    setFeedbackError(`Minimum order quantity is ${minQty} units.`);
+                    return;
+                  }
+                  handleQuantityUpdate(parsed);
+                  setDraftQty(String(availStock > 0 && parsed > availStock ? Math.max(minQty, availStock) : parsed));
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.currentTarget.blur();
                   }
                 }}
                 disabled={isOutOfStock || isBelowMinStock}
-                className="w-7 sm:w-8 text-center text-xs font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-8 sm:w-9 text-center text-xs font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 aria-label="Order quantity"
               />
               <button

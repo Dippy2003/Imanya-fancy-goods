@@ -82,19 +82,19 @@ export const Navbar: React.FC = () => {
       {/* SINGLE COMPACT HORIZONTAL HEADER (Height: 70px)                           */}
       {/* Combines Brand Logo, Compact Search, Nav Links, Cart, & Profile           */}
       {/* ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-3 lg:gap-6">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-[64px] sm:h-[70px] flex items-center justify-between gap-1.5 sm:gap-2 lg:gap-4">
         {/* LEFT: Brand Identity with Official Logo */}
-        <Link to="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
+        <Link to="/" className="flex items-center gap-1.5 sm:gap-3 shrink-0 group min-w-0">
           <img
             src="/logo.png"
             alt="Imanya Fancy Goods Logo"
-            className="h-10 w-10 sm:h-11 sm:w-11 object-contain rounded-full shadow-xs group-hover:scale-105 transition-transform bg-white"
+            className="h-8 w-8 sm:h-11 sm:w-11 object-contain rounded-full shadow-xs group-hover:scale-105 transition-transform bg-white shrink-0"
           />
-          <div className="flex flex-col">
-            <span className="text-base sm:text-lg font-black text-[#2C6291] tracking-tight leading-none uppercase">
+          <div className="flex flex-col min-w-0">
+            <span className="text-xs sm:text-lg font-black text-[#2C6291] tracking-tight leading-none uppercase">
               IMANYA
             </span>
-            <span className="text-[10px] font-bold text-[#6F9128] tracking-wider uppercase mt-0.5 hidden xs:inline">
+            <span className="text-[10px] font-bold text-[#6F9128] tracking-wider uppercase mt-0.5 hidden sm:inline">
               Fancy Goods
             </span>
           </div>
@@ -103,7 +103,7 @@ export const Navbar: React.FC = () => {
         {/* CENTER: Compact Elegant Product Search Bar */}
         <form
           onSubmit={handleSearchSubmit}
-          className="hidden md:flex items-center flex-1 max-w-xs lg:max-w-sm relative"
+          className="hidden md:flex items-center flex-1 min-w-[160px] max-w-xs lg:max-w-[220px] xl:max-w-sm relative"
         >
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
           <input
@@ -116,12 +116,12 @@ export const Navbar: React.FC = () => {
         </form>
 
         {/* RIGHT: Combined Navigation Links, Cart & Customer Menu */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 text-xs font-bold text-slate-600 mr-2">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-xs font-bold text-slate-600 mr-1 xl:mr-2">
             <Link
               to="/"
-              className={`px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
+              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
                 isNavActive('/') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
@@ -130,7 +130,7 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/shop"
-              className={`px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
+              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
                 isNavActive('/shop') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
@@ -140,7 +140,7 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/categories"
-              className={`px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
+              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
                 isNavActive('/categories') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
@@ -150,7 +150,7 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/membership"
-              className={`px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
+              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
                 isNavActive('/membership') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
@@ -161,7 +161,7 @@ export const Navbar: React.FC = () => {
             {isAuthenticated && isCustomer && (
               <Link
                 to="/orders"
-                className={`px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
+                className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
                   isNavActive('/orders') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -174,7 +174,7 @@ export const Navbar: React.FC = () => {
           {/* Wishlist Button (PITOR Style Heart with Counter) */}
           <button
             onClick={() => setIsWishlistOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-slate-700 hover:text-rose-600 hover:bg-slate-100 transition-colors relative"
+            className="flex items-center gap-1.5 px-1.5 sm:px-2.5 py-2 rounded-xl text-slate-700 hover:text-rose-600 hover:bg-slate-100 transition-colors relative shrink-0"
             title="Saved Wishlist"
           >
             <div className="relative">
@@ -191,7 +191,7 @@ export const Navbar: React.FC = () => {
           {/* Shopping Cart Button with Lime Green Counter Badge */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-[#2C6291] hover:bg-slate-100 transition-colors relative"
+            className="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 hover:text-[#2C6291] hover:bg-slate-100 transition-colors relative shrink-0"
             title="Shopping Cart"
           >
             <div className="relative">
@@ -297,10 +297,10 @@ export const Navbar: React.FC = () => {
               </div>
             )
           ) : (
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-0.5 sm:gap-2">
               <Link
                 to="/login"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-[#2C6291] hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-700 hover:text-[#2C6291] hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
               >
                 <LogIn className="h-3.5 w-3.5 text-[#2C6291]" />
                 <span>Sign In</span>
@@ -318,7 +318,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Drawer Trigger */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors ml-1"
+            className="lg:hidden p-1.5 sm:p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors ml-0.5 sm:ml-1 shrink-0"
             title="Toggle Menu"
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -376,6 +376,23 @@ export const Navbar: React.FC = () => {
             >
               <Award className="h-4 w-4 text-[#9AC640]" />
               <span>Membership</span>
+            </Link>
+
+            {/* Mobile Shopping Cart */}
+            <Link
+              to="/cart"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-lg hover:bg-[#EBF2F7] hover:text-[#2C6291] flex items-center justify-between"
+            >
+              <div className="flex items-center gap-2">
+                <ShoppingCart className="h-4 w-4 text-[#2C6291]" />
+                <span>Shopping Cart</span>
+              </div>
+              {totalQuantity > 0 && (
+                <span className="text-[10px] font-bold bg-[#9AC640] text-white px-2 py-0.5 rounded-full">
+                  {totalQuantity}
+                </span>
+              )}
             </Link>
 
             {/* Mobile Wishlist */}

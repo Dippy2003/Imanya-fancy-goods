@@ -119,20 +119,17 @@ func (m *smtpMailer) Send(ctx context.Context, to, subject, htmlBody, textBody s
 	msg := BuildMIMEMessage(fromName, fromAddr, toAddr, subject, htmlBody, textBody)
 
 	dialer := &net.Dialer{Timeout: 12 * time.Second}
-	var conn net.Conn
-	var err error
-
 	tlsCfg := &tls.Config{
 		ServerName: host,
 		MinVersion: tls.VersionTLS12,
 	}
 
-	if port == 465 {
-		conn, err = tls.DialWithDialer(dialer, "tcp", addr, tlsCfg)
-	} else {
-		conn, err = dialer.DialContext(ctx, "tcp", addr)
-	}
+	conn, err := dialSMTPWithRetry(ctx, dialer, host, port, addr, tlsCfg)
 	if err != nil {
+		var dnsErr *net.DNSError
+		if errors.As(err, &dnsErr) {
+			return fmt.Errorf("failed to resolve SMTP host (%s) — check DNS, internet access, or firewall restrictions: %w", host, err)
+		}
 		return fmt.Errorf("failed to connect to SMTP server (%s): %w", addr, err)
 	}
 	defer conn.Close()
@@ -181,4 +178,64 @@ func (m *smtpMailer) Send(ctx context.Context, to, subject, htmlBody, textBody s
 
 	_ = client.Quit()
 	return nil
+}
+
+const maxSMTPDialAttempts = 3
+
+func isTransientDialError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return false
+	}
+	var dnsErr *net.DNSError
+	if errors.As(err, &dnsErr) {
+		return dnsErr.Temporary() || dnsErr.IsTimeout || dnsErr.IsNotFound
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) {
+		return netErr.Timeout()
+	}
+	return false
+}
+
+func dialSMTPWithRetry(
+	ctx context.Context,
+	dialer *net.Dialer,
+	host string,
+	port int,
+	addr string,
+	tlsCfg *tls.Config,
+) (net.Conn, error) {
+	var lastErr error
+	for attempt := 1; attempt <= maxSMTPDialAttempts; attempt++ {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+
+		var conn net.Conn
+		var err error
+		if port == 465 {
+			conn, err = tls.DialWithDialer(dialer, "tcp", addr, tlsCfg)
+		} else {
+			conn, err = dialer.DialContext(ctx, "tcp", addr)
+		}
+		if err == nil {
+			return conn, nil
+		}
+
+		lastErr = err
+		if attempt == maxSMTPDialAttempts || !isTransientDialError(err) {
+			break
+		}
+
+		backoff := time.Duration(attempt) * 400 * time.Millisecond
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(backoff):
+		}
+	}
+	return nil, lastErr
 }
