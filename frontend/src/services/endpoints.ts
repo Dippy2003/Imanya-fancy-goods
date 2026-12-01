@@ -292,6 +292,13 @@ export const adminApi = {
     const res = await api.put<ApiResponse<Order>>(`/orders/${id}/status`, { status, notes });
     return res.data;
   },
+  updateOrderShipping: async (
+    id: string,
+    shipping: { courier_name: string; tracking_number: string; tracking_url: string; shipping_notes: string }
+  ) => {
+    const res = await api.put<ApiResponse<Order>>(`/orders/${id}/shipping`, shipping);
+    return res.data;
+  },
   updateOrderPayment: async (id: string, payment_status: string, notes?: string) => {
     const res = await api.put<ApiResponse<Order>>(`/orders/${id}/payment`, { payment_status, notes });
     return res.data;
