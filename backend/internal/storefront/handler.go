@@ -87,6 +87,7 @@ var privatePages = []struct {
 	{regexp.MustCompile(`^/admin(/|$)`), "Admin"},
 	{regexp.MustCompile(`^/login/?$`), "Sign In"},
 	{regexp.MustCompile(`^/register/?$`), "Create an Account"},
+	{regexp.MustCompile(`^/forgot-password/?$`), "Reset Your Password"},
 	{regexp.MustCompile(`^/cart/?$`), "Your Cart"},
 	{regexp.MustCompile(`^/checkout/?$`), "Checkout"},
 	{regexp.MustCompile(`^/order-confirmation/[^/]+/?$`), "Order Confirmation"},
