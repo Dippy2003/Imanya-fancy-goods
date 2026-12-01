@@ -23,6 +23,7 @@ const CategoryPage = lazy(() => import('../features/storefront/CategoryPage').th
 // Lazy-loaded Authentication Pages
 const LoginPage = lazy(() => import('../features/auth/LoginPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('../features/auth/RegisterPage').then(m => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('../features/auth/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 
 // Lazy-loaded Cart, Guest Checkout & Order Confirmation Pages
 const CartPage = lazy(() => import('../features/cart/CartPage').then(m => ({ default: m.CartPage })));
@@ -103,6 +104,7 @@ export const App: React.FC = () => {
                 <Route element={<AuthLayout />}>
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 </Route>
 
                 {/* Administrative Management Portal */}
