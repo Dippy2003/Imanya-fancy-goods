@@ -46,6 +46,8 @@ type OTPService interface {
 	IssueOTP(ctx context.Context, params IssueOTPParams) (*OTPChallenge, error)
 	ResendOTP(ctx context.Context, verificationID, purpose, recipientName string) (*OTPChallenge, error)
 	VerifyAndConsume(ctx context.Context, tx *gorm.DB, verificationID, email, purpose, otpCode string) (*model.EmailOTPVerification, error)
+	// ActiveChallenge returns the most recent unused, unexpired challenge for an email and purpose.
+	ActiveChallenge(ctx context.Context, email, purpose string) (*OTPChallenge, error)
 }
 
 type otpService struct {
@@ -287,4 +289,25 @@ func (s *otpService) VerifyAndConsume(ctx context.Context, tx *gorm.DB, verifica
 	lockedRec.VerifiedAt = &now
 	lockedRec.ConsumedAt = &now
 	return lockedRec, nil
+}
+
+func (s *otpService) ActiveChallenge(ctx context.Context, emailAddr, purpose string) (*OTPChallenge, error) {
+	rec, err := s.repo.GetLatestActiveByEmailAndPurpose(ctx, emailAddr, purpose)
+	if err != nil || rec == nil {
+		return nil, errors.New("no active verification code")
+	}
+	now := s.nowFunc()
+	if now.After(rec.ExpiresAt) || rec.Attempts >= rec.MaxAttempts {
+		return nil, errors.New("no active verification code")
+	}
+	cooldownLeft := int(ResendCooldown.Seconds() - now.Sub(rec.LastSentAt).Seconds())
+	if cooldownLeft < 0 {
+		cooldownLeft = 0
+	}
+	return &OTPChallenge{
+		VerificationID:        rec.ID,
+		Email:                 rec.Email,
+		ExpiresInSeconds:      int(rec.ExpiresAt.Sub(now).Seconds()),
+		ResendCooldownSeconds: cooldownLeft,
+	}, nil
 }
