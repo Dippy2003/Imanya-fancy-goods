@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"time"
 	"distribution-management/internal/reports/dto"
@@ -257,49 +258,64 @@ func (s *reportService) GetSalesReport(ctx context.Context, period string) (*dto
 	var startDate time.Time
 	endDate := now
 
-	dateFilter := "1=1"
+	// since is the interval for the period; empty means all time.
+	since := ""
 	switch period {
 	case "weekly":
 		startDate = now.AddDate(0, 0, -7)
-		dateFilter = "created_at >= NOW() - INTERVAL '7 days'"
+		since = "7 days"
 	case "monthly":
 		startDate = now.AddDate(0, -1, 0)
-		dateFilter = "created_at >= NOW() - INTERVAL '30 days'"
+		since = "30 days"
 	default:
 		period = "all"
 		startDate = now.AddDate(-1, 0, 0)
 	}
+	// inPeriod filters on the given created_at column. Queries that join order_items need the
+	// table-qualified column; an unqualified "1=1" filter used to become "orders.1=1" there.
+	inPeriod := func(q *gorm.DB, column string) *gorm.DB {
+		if since == "" {
+			return q
+		}
+		return q.Where(column + " >= NOW() - INTERVAL '" + since + "'")
+	}
+	orders := func() *gorm.DB { return inPeriod(s.db.WithContext(ctx).Table("orders"), "created_at") }
 
-	// Revenue & Order counts
+	// Revenue & order counts
 	var totalRevenue float64
-	_ = s.db.WithContext(ctx).Table("orders").
-		Where(dateFilter).
-		Where("status != 'CANCELLED'").
-		Select("COALESCE(SUM(total_amount), 0)").
-		Row().Scan(&totalRevenue)
+	if err := orders().Where("status != 'CANCELLED'").Select("COALESCE(SUM(total_amount), 0)").Scan(&totalRevenue).Error; err != nil {
+		return nil, fmt.Errorf("sales report revenue: %w", err)
+	}
 
-	var totalOrders int64
-	_ = s.db.WithContext(ctx).Table("orders").Where(dateFilter).Count(&totalOrders).Error
+	var totalOrders, completedOrders, pendingOrders, cancelledOrders int64
+	if err := orders().Count(&totalOrders).Error; err != nil {
+		return nil, fmt.Errorf("sales report order count: %w", err)
+	}
+	if err := orders().Where("status = 'COMPLETED'").Count(&completedOrders).Error; err != nil {
+		return nil, fmt.Errorf("sales report completed count: %w", err)
+	}
+	if err := orders().Where("status = 'PENDING'").Count(&pendingOrders).Error; err != nil {
+		return nil, fmt.Errorf("sales report pending count: %w", err)
+	}
+	if err := orders().Where("status = 'CANCELLED'").Count(&cancelledOrders).Error; err != nil {
+		return nil, fmt.Errorf("sales report cancelled count: %w", err)
+	}
 
-	var completedOrders int64
-	_ = s.db.WithContext(ctx).Table("orders").Where(dateFilter).Where("status = 'COMPLETED'").Count(&completedOrders).Error
-
-	var pendingOrders int64
-	_ = s.db.WithContext(ctx).Table("orders").Where(dateFilter).Where("status = 'PENDING'").Count(&pendingOrders).Error
-
+	// Average over the same (non-cancelled) orders the revenue is summed over
 	var avgOrder float64
-	if totalOrders > 0 {
-		avgOrder = totalRevenue / float64(totalOrders)
+	if paying := totalOrders - cancelledOrders; paying > 0 {
+		avgOrder = totalRevenue / float64(paying)
 	}
 
 	// Total units sold
 	var totalUnits int64
-	_ = s.db.WithContext(ctx).Table("order_items").
-		Joins("JOIN orders ON orders.id = order_items.order_id").
-		Where("orders." + dateFilter).
+	if err := inPeriod(s.db.WithContext(ctx).Table("order_items").
+		Joins("JOIN orders ON orders.id = order_items.order_id"), "orders.created_at").
 		Where("orders.status != 'CANCELLED'").
 		Select("COALESCE(SUM(order_items.quantity), 0)").
-		Row().Scan(&totalUnits)
+		Scan(&totalUnits).Error; err != nil {
+		return nil, fmt.Errorf("sales report units: %w", err)
+	}
 
 	// Top selling products
 	type topRaw struct {
@@ -309,16 +325,17 @@ func (s *reportService) GetSalesReport(ctx context.Context, period string) (*dto
 		TotalSales  float64
 	}
 	var rawTops []topRaw
-	_ = s.db.WithContext(ctx).Table("order_items").
+	if err := inPeriod(s.db.WithContext(ctx).Table("order_items").
 		Select("order_items.product_name, products.sku, SUM(order_items.quantity) as quantity, SUM(order_items.subtotal) as total_sales").
 		Joins("JOIN orders ON orders.id = order_items.order_id").
-		Joins("LEFT JOIN products ON products.id = order_items.product_id").
-		Where("orders." + dateFilter).
+		Joins("LEFT JOIN products ON products.id = order_items.product_id"), "orders.created_at").
 		Where("orders.status != 'CANCELLED'").
 		Group("order_items.product_name, products.sku").
 		Order("total_sales DESC").
 		Limit(10).
-		Scan(&rawTops).Error
+		Scan(&rawTops).Error; err != nil {
+		return nil, fmt.Errorf("sales report top products: %w", err)
+	}
 
 	var topProducts []dto.TopProductReportDTO
 	for _, t := range rawTops {
@@ -341,13 +358,14 @@ func (s *reportService) GetSalesReport(ctx context.Context, period string) (*dto
 		Revenue float64
 	}
 	var rawDailies []dailyRaw
-	_ = s.db.WithContext(ctx).Table("orders").
+	if err := orders().
 		Select("TO_CHAR(created_at, 'YYYY-MM-DD') as date, COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as revenue").
-		Where(dateFilter).
 		Where("status != 'CANCELLED'").
 		Group("TO_CHAR(created_at, 'YYYY-MM-DD')").
 		Order("date ASC").
-		Scan(&rawDailies).Error
+		Scan(&rawDailies).Error; err != nil {
+		return nil, fmt.Errorf("sales report daily breakdown: %w", err)
+	}
 
 	var dailySales []dto.DailySalesDTO
 	for _, d := range rawDailies {
