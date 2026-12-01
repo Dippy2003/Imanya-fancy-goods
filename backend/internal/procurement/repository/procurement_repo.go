@@ -70,12 +70,14 @@ func (r *procurementRepository) GetPOForUpdate(ctx context.Context, tx *gorm.DB,
 	return &po, nil
 }
 
+// UpdatePO saves the purchase order row only. Line items are saved by the callers that change them;
+// without Omit, Save would also re-write the preloaded supplier, creator, items and products.
 func (r *procurementRepository) UpdatePO(ctx context.Context, tx *gorm.DB, po *model.PurchaseOrder) error {
 	db := r.db
 	if tx != nil {
 		db = tx
 	}
-	return db.WithContext(ctx).Save(po).Error
+	return db.WithContext(ctx).Omit(clause.Associations).Save(po).Error
 }
 
 func (r *procurementRepository) ListPOs(ctx context.Context, status, supplierID string, limit, offset int) ([]model.PurchaseOrder, int64, error) {
