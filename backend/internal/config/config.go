@@ -33,6 +33,7 @@ type Config struct {
 	MaxUploadSizeMB     int64
 	CORSAllowedOrigins  []string
 	SiteURL             string
+	FrontendDistDir     string
 	SMTPHost            string
 	SMTPPort            int
 	SMTPEmail           string
@@ -142,6 +143,7 @@ func LoadConfig() (*Config, error) {
 		MaxUploadSizeMB:     int64(getEnvAsInt("MAX_UPLOAD_SIZE_MB", 5)),
 		CORSAllowedOrigins:  strings.Split(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000"), ","),
 		SiteURL:             strings.TrimRight(cleanEnvValue(getEnv("SITE_URL", "http://localhost:5173")), "/"),
+		FrontendDistDir:     cleanEnvValue(getEnv("FRONTEND_DIST_DIR", "")),
 		SMTPHost:            cleanEnvValue(getEnv("SMTP_HOST", "smtp.gmail.com")),
 		SMTPPort:            getEnvAsInt("SMTP_PORT", 587),
 		SMTPEmail:           cleanEnvValue(getEnv("SMTP_EMAIL", "")),
