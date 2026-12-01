@@ -224,9 +224,9 @@ func (r *customerRepository) GetOrderStats(ctx context.Context, customerID strin
 			COUNT(*) AS total_orders,
 			COUNT(*) FILTER (WHERE status IN ('COMPLETED', 'DELIVERED')) AS completed_orders,
 			COUNT(*) FILTER (WHERE status = 'PENDING') AS pending_orders,
-			COUNT(*) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING')) AS processing_orders,
+			COUNT(*) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED')) AS processing_orders,
 			COUNT(*) FILTER (WHERE status = 'CANCELLED') AS cancelled_orders,
-			COALESCE(SUM(total_amount) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING', 'COMPLETED', 'DELIVERED')), 0) AS total_amount_spent
+			COALESCE(SUM(total_amount) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'DELIVERED')), 0) AS total_amount_spent
 		`).
 		Where("customer_id = ?", customerID).
 		Row()
@@ -267,9 +267,9 @@ func (r *customerRepository) GetOrderStatsBatch(ctx context.Context, customerIDs
 			COUNT(*) AS total_orders,
 			COUNT(*) FILTER (WHERE status IN ('COMPLETED', 'DELIVERED')) AS completed_orders,
 			COUNT(*) FILTER (WHERE status = 'PENDING') AS pending_orders,
-			COUNT(*) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING')) AS processing_orders,
+			COUNT(*) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED')) AS processing_orders,
 			COUNT(*) FILTER (WHERE status = 'CANCELLED') AS cancelled_orders,
-			COALESCE(SUM(total_amount) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING', 'COMPLETED', 'DELIVERED')), 0) AS total_amount_spent
+			COALESCE(SUM(total_amount) FILTER (WHERE status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'DELIVERED')), 0) AS total_amount_spent
 		`).
 		Where("customer_id IN ?", customerIDs).
 		Group("customer_id").

@@ -57,7 +57,7 @@ func (r *loyaltyRepository) CalculateCustomerEligibleSpend(ctx context.Context, 
 
 	row := r.db.WithContext(ctx).Table("orders").
 		Select("COALESCE(SUM(total_amount), 0), COUNT(*)").
-		Where("customer_id = ? AND status IN ('CONFIRMED', 'PROCESSING', 'COMPLETED', 'DELIVERED')", customerID).
+		Where("customer_id = ? AND status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'DELIVERED')", customerID).
 		Row()
 
 	if err := row.Scan(&totalSpend, &orderCount); err != nil {
@@ -101,7 +101,7 @@ func (r *loyaltyRepository) RecalculateAll(ctx context.Context, settings []model
 				SELECT SUM(o.total_amount)
 				FROM orders o
 				WHERE o.customer_id = c.id
-				  AND o.status IN ('CONFIRMED', 'PROCESSING', 'COMPLETED', 'DELIVERED')
+				  AND o.status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'DELIVERED')
 			), 0.00);
 		`
 		if err := tx.Exec(updateSpendSQL).Error; err != nil {
