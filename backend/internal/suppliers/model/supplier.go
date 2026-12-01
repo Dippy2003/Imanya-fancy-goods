@@ -11,7 +11,9 @@ type Supplier struct {
 	Email         string    `gorm:"type:varchar(255)" json:"email"`
 	Phone         string    `gorm:"type:varchar(50)" json:"phone"`
 	Address       string    `gorm:"type:text" json:"address"`
-	IsActive      bool      `gorm:"not null;default:true" json:"is_active"`
+	// No gorm default tag: with default:true, GORM skips a false value on insert and the
+	// column default (true) wins. The DB column keeps its default; create paths set this explicitly.
+	IsActive      bool      `gorm:"not null" json:"is_active"`
 	CreatedAt     time.Time `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt     time.Time `gorm:"autoUpdateTime" json:"updated_at"`
 }
