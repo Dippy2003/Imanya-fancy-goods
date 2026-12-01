@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math"
 	"net/mail"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -37,6 +38,7 @@ type OrderService interface {
 	UpdatePaymentStatus(ctx context.Context, actorID, orderID, newPaymentStatus, notes, source, ip, ua string) (*dto.OrderResponse, error)
 	RecordWhatsAppReceiptWebhook(ctx context.Context, senderPhone, messageText string) (bool, string, error)
 	UpdateStatus(ctx context.Context, actorID, orderID, newStatus, notes string, ip, ua string) (*dto.OrderResponse, error)
+	UpdateShipping(ctx context.Context, actorID, orderID string, req *dto.UpdateShippingRequest, ip, ua string) (*dto.OrderResponse, error)
 	GetOrderByID(ctx context.Context, id string) (*dto.OrderResponse, error)
 	ListOrders(ctx context.Context, filter repository.OrderFilter) ([]dto.OrderResponse, int64, error)
 	GetWhatsAppLink(ctx context.Context, orderID string) (string, error)
@@ -560,21 +562,47 @@ func (s *orderService) UpdateStatus(ctx context.Context, actorID, orderID, newSt
 			if order.PaymentStatus != "PAYMENT_VERIFIED" {
 				return errors.New("payment must be verified before processing this order (current payment status: " + order.PaymentStatus + ")")
 			}
-		case "COMPLETED":
+		case "SHIPPED":
 			if oldStatus != "PROCESSING" && oldStatus != "CONFIRMED" {
+				return fmt.Errorf("cannot transition from %s to SHIPPED", oldStatus)
+			}
+			if order.PaymentStatus != "PAYMENT_VERIFIED" {
+				return errors.New("payment must be verified before shipping this order (current payment status: " + order.PaymentStatus + ")")
+			}
+			if strings.TrimSpace(order.CourierName) == "" {
+				return errors.New("add the courier details before marking this order as shipped")
+			}
+			// Goods leave the warehouse now: deduct them from physical stock
+			for _, it := range order.Items {
+				refID := fmt.Sprintf("ORD-%s", order.OrderNumber)
+				if err := s.invService.DeductAllocatedStockTx(ctx, tx, it.ProductID, it.Quantity, refID, "Order shipped"); err != nil {
+					return err
+				}
+			}
+			shippedAt := time.Now()
+			order.ShippedAt = &shippedAt
+		case "COMPLETED":
+			if oldStatus != "PROCESSING" && oldStatus != "CONFIRMED" && oldStatus != "SHIPPED" {
 				return fmt.Errorf("cannot transition from %s to COMPLETED", oldStatus)
 			}
 			if order.PaymentStatus != "PAYMENT_VERIFIED" {
 				return errors.New("payment must be verified before completing this order (current payment status: " + order.PaymentStatus + ")")
 			}
-			// Deduct from physical stock
-			for _, it := range order.Items {
-				refID := fmt.Sprintf("ORD-%s", order.OrderNumber)
-				if err := s.invService.DeductAllocatedStockTx(ctx, tx, it.ProductID, it.Quantity, refID, "Order fulfilled"); err != nil {
-					return err
+			// Shipped orders already had their stock deducted when they left the warehouse
+			if oldStatus != "SHIPPED" {
+				for _, it := range order.Items {
+					refID := fmt.Sprintf("ORD-%s", order.OrderNumber)
+					if err := s.invService.DeductAllocatedStockTx(ctx, tx, it.ProductID, it.Quantity, refID, "Order fulfilled"); err != nil {
+						return err
+					}
 				}
 			}
+			deliveredAt := time.Now()
+			order.DeliveredAt = &deliveredAt
 		case "CANCELLED":
+			if oldStatus == "SHIPPED" {
+				return errors.New("shipped orders cannot be cancelled because the goods have left the warehouse. Mark the order as completed, or record the return with a stock adjustment")
+			}
 			// Return reserved stock
 			for _, it := range order.Items {
 				refID := fmt.Sprintf("ORD-%s-CANCEL", order.OrderNumber)
@@ -627,6 +655,59 @@ func (s *orderService) UpdateStatus(ctx context.Context, actorID, orderID, newSt
 	}
 
 	return s.formatOrderResponse(freshOrder), nil
+}
+
+// UpdateShipping saves the courier and tracking details for an order.
+// Details can be filled in before shipping and corrected afterwards, but not on cancelled orders.
+func (s *orderService) UpdateShipping(ctx context.Context, actorID, orderID string, req *dto.UpdateShippingRequest, ip, ua string) (*dto.OrderResponse, error) {
+	courier := strings.TrimSpace(req.CourierName)
+	tracking := strings.TrimSpace(req.TrackingNumber)
+	trackingURL := strings.TrimSpace(req.TrackingURL)
+	notes := strings.TrimSpace(req.ShippingNotes)
+
+	if trackingURL != "" {
+		u, err := url.Parse(trackingURL)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			return nil, errors.New("tracking link must be a full web address starting with http:// or https://")
+		}
+	}
+
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		order, err := s.repo.GetOrderForUpdate(ctx, tx, orderID)
+		if err != nil {
+			return errors.New("order not found")
+		}
+		if order.Status == "CANCELLED" {
+			return errors.New("cancelled orders cannot have shipping details")
+		}
+		if order.Status == "SHIPPED" && courier == "" {
+			return errors.New("courier name is required for an order that has been shipped")
+		}
+
+		old := map[string]string{
+			"courier_name": order.CourierName, "tracking_number": order.TrackingNumber,
+			"tracking_url": order.TrackingURL, "shipping_notes": order.ShippingNotes,
+		}
+		updates := map[string]interface{}{
+			"courier_name": courier, "tracking_number": tracking,
+			"tracking_url": trackingURL, "shipping_notes": notes,
+		}
+		if err := tx.Model(&model.Order{}).Where("id = ?", order.ID).Updates(updates).Error; err != nil {
+			return errors.New("failed to save shipping details")
+		}
+
+		s.auditService.LogAction(ctx, &actorID, "UPDATE_ORDER_SHIPPING", "orders", order.ID, old, updates, ip, ua)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	fresh, err := s.repo.GetOrderByID(ctx, orderID)
+	if err != nil {
+		return nil, err
+	}
+	return s.formatOrderResponse(fresh), nil
 }
 
 func (s *orderService) UpdatePaymentStatus(ctx context.Context, actorID, orderID, newPaymentStatus, notes, source, ip, ua string) (*dto.OrderResponse, error) {
@@ -873,6 +954,12 @@ func (s *orderService) formatOrderResponse(o *model.Order) *dto.OrderResponse {
 		DeliveryAddress:            o.DeliveryAddress,
 		CustomerNotes:              o.CustomerNotes,
 		InternalNotes:              o.InternalNotes,
+		CourierName:                o.CourierName,
+		TrackingNumber:             o.TrackingNumber,
+		TrackingURL:                o.TrackingURL,
+		ShippingNotes:              o.ShippingNotes,
+		ShippedAt:                  o.ShippedAt,
+		DeliveredAt:                o.DeliveredAt,
 		WhatsAppURL:                waURL,
 		StoreWhatsAppNumber:        storePhone,
 		WhatsAppNotificationStatus: o.WhatsAppNotificationStatus,
