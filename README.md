@@ -112,6 +112,28 @@ npm run dev
 
 ---
 
+## Production: SEO & Link Previews
+
+The Go server can serve the built storefront itself and fill in each page's SEO tags (title, description, preview image, structured data) before sending it. WhatsApp, Facebook and most AI crawlers don't run JavaScript, so without this every shared link previews as the home page.
+
+1. Build the frontend with your public domain:
+   ```bash
+   cd frontend
+   VITE_SITE_URL=https://www.your-domain.lk npm run build
+   ```
+2. In `backend/.env` set:
+   ```
+   SITE_URL=https://www.your-domain.lk
+   FRONTEND_DIST_DIR=../frontend/dist
+   ```
+3. Start the backend and point your domain at it. It serves the storefront, `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` from one port.
+
+Product (`/products/:slug`) and category (`/categories/:slug`) pages get their own tags; missing products and unknown pages return HTTP 404; cart, checkout, account and admin pages are `noindex`. Test a link preview with Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/).
+
+If `FRONTEND_DIST_DIR` is not set, the backend serves only the API, and local development with `npm run dev` works as before.
+
+---
+
 ## Default Seed Credentials
 
 | Role | Username | Email | Password |
