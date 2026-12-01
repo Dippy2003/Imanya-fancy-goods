@@ -33,11 +33,17 @@ type Order struct {
 	PaymentNotes               string                 `gorm:"type:text;not null;default:''" json:"payment_notes"`
 	PaymentVerifiedBy          *string                `gorm:"type:uuid" json:"payment_verified_by"`
 	PaymentVerifiedAt          *time.Time             `json:"payment_verified_at"`
-	Status                     string                 `gorm:"type:varchar(32);not null;default:'PENDING'" json:"status"` // PENDING, CONFIRMED, PROCESSING, COMPLETED, CANCELLED
+	Status                     string                 `gorm:"type:varchar(32);not null;default:'PENDING'" json:"status"` // PENDING, CONFIRMED, PROCESSING, SHIPPED, COMPLETED, CANCELLED
 	TotalAmount                float64                `gorm:"type:numeric(12,2);not null" json:"total_amount"`
 	DeliveryAddress            string                 `gorm:"type:text" json:"delivery_address"`
 	CustomerNotes              string                 `gorm:"type:text" json:"customer_notes"`
 	InternalNotes              string                 `gorm:"type:text" json:"internal_notes"`
+	CourierName                string                 `gorm:"type:varchar(100);not null;default:''" json:"courier_name"`
+	TrackingNumber             string                 `gorm:"type:varchar(100);not null;default:''" json:"tracking_number"`
+	TrackingURL                string                 `gorm:"type:text;not null;default:''" json:"tracking_url"`
+	ShippingNotes              string                 `gorm:"type:text;not null;default:''" json:"shipping_notes"` // shown to the customer
+	ShippedAt                  *time.Time             `json:"shipped_at"`
+	DeliveredAt                *time.Time             `json:"delivered_at"`
 	Items                      []OrderItem            `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"items"`
 	StatusHistory              []OrderStatusHistory   `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"status_history"`
 	PaymentHistory             []OrderPaymentHistory  `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"payment_history"`
