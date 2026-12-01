@@ -2,19 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { Button } from '../../components/ui/Button';
-import {
-  AlertCircle,
-  LogIn,
-  Eye,
-  EyeOff,
-  HelpCircle,
-  X,
-  Phone,
-  Mail,
-  ShieldCheck,
-  User,
-  Lock,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, LogIn, Eye, EyeOff } from 'lucide-react';
 
 const REMEMBER_KEY = 'imanya_remember_login';
 
@@ -39,7 +27,7 @@ export const LoginPage: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showForgotHelp, setShowForgotHelp] = useState(false);
+  const passwordWasReset = searchParams.get('reset') === '1';
 
   // Initialize from ?email= (post-verification redirect) or Remembered identifier
   useEffect(() => {
@@ -99,6 +87,14 @@ export const LoginPage: React.FC = () => {
           Unified Access for Customers and Management Team
         </p>
       </div>
+
+      {/* Password reset success */}
+      {passwordWasReset && !error && (
+        <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center gap-2 font-medium">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>Your password has been reset. Sign in with your new password.</span>
+        </div>
+      )}
 
       {/* Error Banner */}
       {error && (
@@ -171,13 +167,16 @@ export const LoginPage: React.FC = () => {
             <span>Remember Me</span>
           </label>
 
-          <button
-            type="button"
-            onClick={() => setShowForgotHelp(true)}
+          <Link
+            to={
+              identifier.includes('@')
+                ? `/forgot-password?email=${encodeURIComponent(identifier.trim())}`
+                : '/forgot-password'
+            }
             className="text-[#2C6291] hover:text-[#235077] font-semibold transition-colors"
           >
             Forgot Password?
-          </button>
+          </Link>
         </div>
 
         {/* Submit & Cancel Buttons */}
@@ -200,39 +199,6 @@ export const LoginPage: React.FC = () => {
           </Button>
         </div>
       </form>
-
-      {/* Forgot Password Helper Popover / Box */}
-      {showForgotHelp && (
-        <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2 animate-in fade-in">
-          <div className="flex items-center justify-between font-bold text-slate-900">
-            <div className="flex items-center gap-1.5">
-              <HelpCircle className="h-4 w-4 text-[#2C6291]" />
-              <span>Need Help Resetting Password?</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowForgotHelp(false)}
-              className="text-slate-400 hover:text-slate-600 p-0.5 rounded"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-          <p className="text-slate-600 text-[11px] leading-relaxed">
-            For security, customer and staff password resets are managed directly by administration.
-            Please reach out with your registered email or username:
-          </p>
-          <div className="flex flex-col gap-1 pt-1 text-[11px]">
-            <span className="flex items-center gap-2 text-slate-800 font-semibold">
-              <Phone className="h-3.5 w-3.5 text-[#9AC640]" />
-              WhatsApp / Hotline: +94 76 661 1606
-            </span>
-            <span className="flex items-center gap-2 text-slate-800 font-semibold">
-              <Mail className="h-3.5 w-3.5 text-[#2C6291]" />
-              Official Email: Imanyafancygoods@gmail.com
-            </span>
-          </div>
-        </div>
-      )}
 
       {/* Customer Registration Callout */}
       <div className="mt-6 pt-5 border-t border-gray-100 text-center">
