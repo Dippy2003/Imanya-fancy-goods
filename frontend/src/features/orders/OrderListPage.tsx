@@ -95,6 +95,7 @@ export const OrderListPage: React.FC = () => {
           <option value="PENDING">PENDING</option>
           <option value="CONFIRMED">CONFIRMED</option>
           <option value="PROCESSING">PROCESSING</option>
+          <option value="SHIPPED">SHIPPED</option>
           <option value="COMPLETED">COMPLETED</option>
           <option value="CANCELLED">CANCELLED</option>
         </select>
