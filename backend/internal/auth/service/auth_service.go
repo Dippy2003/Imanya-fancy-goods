@@ -31,6 +31,8 @@ type AuthService interface {
 	InitiateCustomerRegistration(ctx context.Context, req *dto.RegisterCustomerRequest, ip string) (*otpSvc.OTPChallenge, error)
 	VerifyCustomerRegistrationOTP(ctx context.Context, req *dto.VerifyRegistrationOTPRequest, ip, ua string) (*dto.RegistrationVerifiedResponse, error)
 	ResendRegistrationOTP(ctx context.Context, req *dto.ResendRegistrationOTPRequest) (*otpSvc.OTPChallenge, error)
+	RequestPasswordReset(ctx context.Context, req *dto.ForgotPasswordRequest, ip string) (*otpSvc.OTPChallenge, error)
+	ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest, ip, ua string) (*dto.PasswordResetResponse, error)
 }
 
 type pendingRegistrationPayload struct {
