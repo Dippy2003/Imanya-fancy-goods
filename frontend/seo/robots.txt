@@ -1,0 +1,19 @@
+# Imanya Fancy Goods — crawler rules
+# Public storefront pages are open to search engines and AI answer engines.
+# Private, transactional and admin pages are kept out of the index.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-confirmation/
+Disallow: /orders
+Disallow: /profile
+Disallow: /membership
+Disallow: /customer/
+Disallow: /login
+Disallow: /register
+
+Sitemap: __SITE_URL__/sitemap.xml
