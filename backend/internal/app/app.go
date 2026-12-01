@@ -35,6 +35,7 @@ import (
 	catalogRepo "distribution-management/internal/catalog/repository"
 	catalogService "distribution-management/internal/catalog/service"
 	catalogHandler "distribution-management/internal/catalog/handler"
+	"distribution-management/internal/storefront"
 
 	supplierRepo "distribution-management/internal/suppliers/repository"
 	supplierService "distribution-management/internal/suppliers/service"
@@ -170,6 +171,18 @@ func Bootstrap() (*Application, error) {
 	prodHdlr := catalogHandler.NewProductHandler(prodService)
 	pubCatHdlr := catalogHandler.NewPublicCatalogHandler(prodService, catService)
 	sitemapHdlr := catalogHandler.NewSitemapHandler(prodRepo, catRepo, cfg.SiteURL)
+
+	// Optionally serve the built storefront with server-filled SEO tags (link previews)
+	var storefrontHdlr *storefront.Handler
+	if cfg.FrontendDistDir != "" {
+		h, err := storefront.NewHandler(cfg.FrontendDistDir, cfg.SiteURL, prodService, catService)
+		if err != nil {
+			logger.Log.Warnf("Storefront not served: %v", err)
+		} else {
+			storefrontHdlr = h
+			logger.Log.Infof("Serving storefront from %s with server-side SEO tags", cfg.FrontendDistDir)
+		}
+	}
 	sHandler := supplierHandler.NewSupplierHandler(sService)
 	procHdlr := procurementHandler.NewProcurementHandler(procService)
 	custHdlr := customerHandler.NewCustomerHandler(custService)
@@ -196,6 +209,7 @@ func Bootstrap() (*Application, error) {
 		aHandler,
 		loyaltyHdlr,
 		sitemapHdlr,
+		storefrontHdlr,
 	)
 
 	server := &http.Server{

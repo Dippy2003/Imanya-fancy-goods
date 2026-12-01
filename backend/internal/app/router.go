@@ -7,6 +7,7 @@ import (
 	"distribution-management/internal/config"
 	"distribution-management/internal/platform/middleware"
 	"distribution-management/internal/platform/response"
+	"distribution-management/internal/storefront"
 
 	auditHandler "distribution-management/internal/audit/handler"
 	authHandler "distribution-management/internal/auth/handler"
@@ -42,6 +43,7 @@ func SetupRouter(
 	aHdlr *auditHandler.AuditHandler,
 	loyaltyHdlr *loyaltyHandler.LoyaltyHandler,
 	sitemapHdlr *catalogHandler.SitemapHandler,
+	storefrontHdlr *storefront.Handler,
 ) *gin.Engine {
 	if cfg.ServerEnv == "production" {
 		gin.SetMode(gin.ReleaseMode)
@@ -207,6 +209,11 @@ func SetupRouter(
 			// Audit Trail
 			admin.GET("/audit-logs", aHdlr.ListLogs)
 		}
+	}
+
+	// Built storefront (frontend/dist) with server-side SEO tags, when FRONTEND_DIST_DIR is set
+	if storefrontHdlr != nil {
+		r.NoRoute(storefrontHdlr.Serve)
 	}
 
 	return r
