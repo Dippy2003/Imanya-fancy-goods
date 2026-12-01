@@ -8,29 +8,34 @@
     <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="theme-color" content="#2C6291" />
 
-    <!-- Primary SEO (per-page values are updated at runtime by src/seo/RouteSeo.tsx) -->
+    <!-- Site-wide Open Graph -->
+    <meta property="og:site_name" content="Imanya Fancy Goods" />
+    <meta property="og:locale" content="en_LK" />
+
+    <!--
+      Per-page SEO tags. When the Go backend serves this file (FRONTEND_DIST_DIR), it replaces
+      everything between the seo:page markers with the page's own title, description, image and
+      structured data (backend/internal/storefront). In the browser, src/seo/RouteSeo.tsx and the
+      page components keep them up to date. Keep the markers exactly as written.
+    -->
+    <!-- seo:page:start -->
     <title>Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka</title>
     <meta name="description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Pettah, Colombo." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="__SITE_URL__/" />
-
-    <!-- Open Graph (Facebook, WhatsApp, LinkedIn link previews) -->
-    <meta property="og:site_name" content="Imanya Fancy Goods" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="en_LK" />
     <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content="Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka" />
-    <meta property="og:description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp." />
+    <meta property="og:description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Pettah, Colombo." />
     <meta property="og:image" content="__SITE_URL__/logo.jpg" />
     <meta property="og:image:width" content="640" />
     <meta property="og:image:height" content="640" />
     <meta property="og:image:alt" content="Imanya Fancy Goods logo" />
-
-    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka" />
-    <meta name="twitter:description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp." />
+    <meta name="twitter:description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Pettah, Colombo." />
     <meta name="twitter:image" content="__SITE_URL__/logo.jpg" />
+    <!-- seo:page:end -->
 
     <!-- Structured data: business details for Google and AI answer engines. Verify before going live. -->
     <script type="application/ld+json">
