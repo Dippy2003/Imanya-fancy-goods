@@ -19,9 +19,19 @@ import {
 const REMEMBER_KEY = 'imanya_remember_login';
 
 export const LoginPage: React.FC = () => {
-  const { login } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      if (user.role_name === 'Customer') {
+        navigate('/customer/dashboard', { replace: true });
+      } else {
+        navigate('/admin/dashboard', { replace: true });
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -84,7 +94,7 @@ export const LoginPage: React.FC = () => {
         <div className="h-12 w-12 rounded-2xl bg-[#EBF2F7] text-[#2C6291] flex items-center justify-center mx-auto mb-3 shadow-inner">
           <LogIn className="h-6 w-6" />
         </div>
-        <h3 className="text-xl font-bold text-gray-900 tracking-tight">Sign In to Your Account</h3>
+        <h1 className="text-xl font-bold text-gray-900 tracking-tight">Sign In to Your Account</h1>
         <p className="text-xs text-gray-500 mt-1">
           Unified Access for Customers and Management Team
         </p>
@@ -170,14 +180,25 @@ export const LoginPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Submit Button */}
-        <Button
-          type="submit"
-          isLoading={isLoading}
-          className="w-full mt-2 py-2.5 bg-[#2C6291] hover:bg-[#235077] text-white font-bold rounded-xl shadow-xs"
-        >
-          Sign In
-        </Button>
+        {/* Submit & Cancel Buttons */}
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <Button
+            type="submit"
+            isLoading={isLoading}
+            className="flex-1 py-2.5 bg-[#2C6291] hover:bg-[#235077] text-white font-bold rounded-xl shadow-xs"
+          >
+            Sign In
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate('/')}
+            disabled={isLoading}
+            className="sm:w-28 py-2.5 rounded-xl font-semibold"
+          >
+            Cancel
+          </Button>
+        </div>
       </form>
 
       {/* Forgot Password Helper Popover / Box */}
@@ -207,7 +228,7 @@ export const LoginPage: React.FC = () => {
             </span>
             <span className="flex items-center gap-2 text-slate-800 font-semibold">
               <Mail className="h-3.5 w-3.5 text-[#2C6291]" />
-              Official Email: support@imanya.local
+              Official Email: Imanyafancygoods@gmail.com
             </span>
           </div>
         </div>

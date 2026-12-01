@@ -96,8 +96,8 @@ export const GuestCheckoutPage: React.FC = () => {
   );
 
   const handleReturnToCart = () => {
-    setIsCartOpen(true);
-    navigate('/shop');
+    setIsCartOpen(false);
+    navigate('/cart');
   };
 
   const validate = (): boolean => {

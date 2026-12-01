@@ -41,6 +41,7 @@ func SetupRouter(
 	repHdlr *reportHandler.ReportHandler,
 	aHdlr *auditHandler.AuditHandler,
 	loyaltyHdlr *loyaltyHandler.LoyaltyHandler,
+	sitemapHdlr *catalogHandler.SitemapHandler,
 ) *gin.Engine {
 	if cfg.ServerEnv == "production" {
 		gin.SetMode(gin.ReleaseMode)
@@ -62,6 +63,9 @@ func SetupRouter(
 	uploadsGroup.Static("/", cfg.UploadDir)
 
 	// API v1 Group
+	// SEO: sitemap of public storefront, category and product pages
+	r.GET("/sitemap.xml", sitemapHdlr.Sitemap)
+
 	v1 := r.Group("/api/v1")
 	{
 		// Health Check
@@ -85,6 +89,7 @@ func SetupRouter(
 		pub := v1.Group("/public", middleware.OptionalAuthMiddleware(cfg.JWTSecret))
 		{
 			pub.GET("/categories", pubCatHdlr.ListCategories)
+			pub.GET("/categories/:slug", pubCatHdlr.GetCategory)
 			pub.GET("/products", pubCatHdlr.ListProducts)
 			pub.GET("/products/:id", pubCatHdlr.GetProduct)
 

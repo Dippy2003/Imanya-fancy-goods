@@ -95,6 +95,7 @@ type ProductPublicResponse struct {
 	ID                string                 `json:"id"`
 	CategoryID        int                    `json:"category_id"`
 	CategoryName      string                 `json:"category_name"`
+	CategorySlug      string                 `json:"category_slug"`
 	SKU               string                 `json:"sku"`
 	Name              string                 `json:"name"`
 	Slug              string                 `json:"slug"`

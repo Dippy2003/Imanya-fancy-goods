@@ -95,8 +95,13 @@ export const publicApi = {
     const res = await api.get<ApiResponse<Product[]>>('/public/products', { params });
     return res.data;
   },
-  getProduct: async (id: string) => {
-    const res = await api.get<ApiResponse<Product>>(`/public/products/${id}`);
+  /** Accepts a product UUID or its URL slug. */
+  getProduct: async (idOrSlug: string) => {
+    const res = await api.get<ApiResponse<Product>>(`/public/products/${encodeURIComponent(idOrSlug)}`);
+    return res.data;
+  },
+  getCategory: async (slug: string) => {
+    const res = await api.get<ApiResponse<Category>>(`/public/categories/${encodeURIComponent(slug)}`);
     return res.data;
   },
   getCart: async () => {

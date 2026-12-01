@@ -24,6 +24,7 @@ type ProductService interface {
 	Delete(ctx context.Context, actorID string, id string, ip, ua string) error
 	GetAdminByID(ctx context.Context, id string) (*dto.ProductAdminResponse, error)
 	GetPublicByID(ctx context.Context, id string) (*dto.ProductPublicResponse, error)
+	GetPublicBySlug(ctx context.Context, slug string) (*dto.ProductPublicResponse, error)
 	ListAdmin(ctx context.Context, filter repository.ProductFilter) ([]dto.ProductAdminResponse, int64, error)
 	ListPublic(ctx context.Context, filter repository.ProductFilter) ([]dto.ProductPublicResponse, int64, error)
 	UploadImage(ctx context.Context, actorID string, productID string, file *multipart.FileHeader, isPrimary bool, ip, ua string) (*dto.ProductImageResponse, error)
@@ -279,6 +280,14 @@ func (s *productService) GetPublicByID(ctx context.Context, id string) (*dto.Pro
 	return toProductPublicResponse(p), nil
 }
 
+func (s *productService) GetPublicBySlug(ctx context.Context, slug string) (*dto.ProductPublicResponse, error) {
+	p, err := s.repo.GetBySlug(ctx, slug)
+	if err != nil || !p.IsActive {
+		return nil, errors.New("product not found")
+	}
+	return toProductPublicResponse(p), nil
+}
+
 func (s *productService) ListAdmin(ctx context.Context, filter repository.ProductFilter) ([]dto.ProductAdminResponse, int64, error) {
 	products, total, err := s.repo.List(ctx, filter)
 	if err != nil {
@@ -474,6 +483,7 @@ func toProductPublicResponse(p *model.Product) *dto.ProductPublicResponse {
 		ID:                p.ID,
 		CategoryID:        p.CategoryID,
 		CategoryName:      p.Category.Name,
+		CategorySlug:      p.Category.Slug,
 		SKU:               p.SKU,
 		Name:              p.Name,
 		Slug:              p.Slug,

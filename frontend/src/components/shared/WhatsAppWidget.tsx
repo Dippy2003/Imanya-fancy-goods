@@ -11,10 +11,10 @@ export const WhatsAppWidget: React.FC<WhatsAppWidgetProps> = ({
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 font-sans">
+    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 font-sans">
       {/* Popover Card */}
       {isOpen && (
-        <div className="mb-3 w-80 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
+        <div className="mb-3 w-[calc(100vw-1.5rem)] max-w-xs sm:w-80 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-white">
             <div className="flex items-center justify-between">
@@ -90,7 +90,7 @@ export const WhatsAppWidget: React.FC<WhatsAppWidgetProps> = ({
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 hover:scale-105 active:scale-95 transition-all"
+        className="flex items-center gap-2 py-2.5 px-3 sm:py-3 sm:px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 hover:scale-105 active:scale-95 transition-all"
         title="WhatsApp Support & Helpdesk"
       >
         <MessageSquare className="h-4 w-4" />

@@ -169,6 +169,7 @@ func Bootstrap() (*Application, error) {
 	catHdlr := catalogHandler.NewCategoryHandler(catService)
 	prodHdlr := catalogHandler.NewProductHandler(prodService)
 	pubCatHdlr := catalogHandler.NewPublicCatalogHandler(prodService, catService)
+	sitemapHdlr := catalogHandler.NewSitemapHandler(prodRepo, catRepo, cfg.SiteURL)
 	sHandler := supplierHandler.NewSupplierHandler(sService)
 	procHdlr := procurementHandler.NewProcurementHandler(procService)
 	custHdlr := customerHandler.NewCustomerHandler(custService)
@@ -194,6 +195,7 @@ func Bootstrap() (*Application, error) {
 		repHdlr,
 		aHandler,
 		loyaltyHdlr,
+		sitemapHdlr,
 	)
 
 	server := &http.Server{

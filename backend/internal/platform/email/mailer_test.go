@@ -74,3 +74,20 @@ func TestBuildMIMEMessage_SeparatesSenderAndDynamicCustomerRecipients(t *testing
 		}
 	}
 }
+
+func TestSMTPMailer_RespectsCanceledContextWithoutRetrying(t *testing.T) {
+	cfg := &config.Config{
+		SMTPHost:     "smtp.gmail.com",
+		SMTPPort:     587,
+		SMTPEmail:    "business@gmail.com",
+		SMTPPassword: "abcdabcdabcdabcd",
+	}
+	mailer := email.NewSMTPMailer(cfg)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	err := mailer.Send(ctx, "customer@gmail.com", "Test", "<p>Hi</p>", "Hi")
+	if err == nil || !strings.Contains(err.Error(), "context canceled") {
+		t.Fatalf("expected context canceled error, got %v", err)
+	}
+}

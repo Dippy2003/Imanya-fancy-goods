@@ -2,8 +2,10 @@ package handler
 
 import (
 	"net/http"
+	"regexp"
 	"strconv"
 
+	"distribution-management/internal/catalog/dto"
 	"distribution-management/internal/catalog/repository"
 	"distribution-management/internal/catalog/service"
 	"distribution-management/internal/platform/response"
@@ -65,9 +67,30 @@ func (h *PublicCatalogHandler) ListProducts(c *gin.Context) {
 	response.SuccessWithMeta(c, http.StatusOK, products, meta)
 }
 
+var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+// GetCategory returns one active category by its URL slug.
+func (h *PublicCatalogHandler) GetCategory(c *gin.Context) {
+	category, err := h.categoryService.GetPublicBySlug(c.Request.Context(), c.Param("slug"))
+	if err != nil {
+		response.NotFound(c, "Category not found")
+		return
+	}
+	response.Success(c, http.StatusOK, category)
+}
+
+// GetProduct returns one active product. The path segment may be the product UUID or its URL slug.
 func (h *PublicCatalogHandler) GetProduct(c *gin.Context) {
-	id := c.Param("id")
-	p, err := h.productService.GetPublicByID(c.Request.Context(), id)
+	idOrSlug := c.Param("id")
+	var (
+		p   *dto.ProductPublicResponse
+		err error
+	)
+	if uuidPattern.MatchString(idOrSlug) {
+		p, err = h.productService.GetPublicByID(c.Request.Context(), idOrSlug)
+	} else {
+		p, err = h.productService.GetPublicBySlug(c.Request.Context(), idOrSlug)
+	}
 	if err != nil {
 		response.NotFound(c, "Product not found or currently unavailable")
 		return

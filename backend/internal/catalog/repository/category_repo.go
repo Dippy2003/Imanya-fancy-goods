@@ -15,6 +15,7 @@ type CategoryRepository interface {
 	Delete(ctx context.Context, id int) error
 	List(ctx context.Context, activeOnly bool) ([]model.Category, error)
 	HasProducts(ctx context.Context, categoryID int) (bool, error)
+	ListActiveSlugs(ctx context.Context) ([]SitemapEntry, error)
 }
 
 type categoryRepository struct {
@@ -63,6 +64,18 @@ func (r *categoryRepository) List(ctx context.Context, activeOnly bool) ([]model
 	}
 	err := query.Order("name ASC").Find(&list).Error
 	return list, err
+}
+
+// ListActiveSlugs returns active categories, for the sitemap.
+func (r *categoryRepository) ListActiveSlugs(ctx context.Context) ([]SitemapEntry, error) {
+	var entries []SitemapEntry
+	err := r.db.WithContext(ctx).
+		Table("categories").
+		Select("slug, updated_at").
+		Where("is_active = ?", true).
+		Order("name ASC").
+		Scan(&entries).Error
+	return entries, err
 }
 
 func (r *categoryRepository) HasProducts(ctx context.Context, categoryID int) (bool, error) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, Link } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 
@@ -26,13 +26,13 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) 
             Your authenticated role (<strong className="text-slate-900">{user?.role_name || 'Customer'}</strong>) does not have permission to access the administrative management portal.
           </p>
           <div className="pt-2">
-            <a
-              href={user?.role_name === 'Customer' ? '/customer/dashboard' : '/'}
+            <Link
+              to={user?.role_name === 'Customer' ? '/customer/dashboard' : '/'}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-[#2C6291] hover:bg-[#235077] rounded-xl transition-all shadow-xs"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Return to {user?.role_name === 'Customer' ? 'Customer Dashboard' : 'Storefront'}</span>
-            </a>
+            </Link>
           </div>
         </div>
       </div>

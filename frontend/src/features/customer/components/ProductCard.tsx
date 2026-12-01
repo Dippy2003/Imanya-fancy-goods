@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Product } from '../../../types';
 import { formatCurrency } from '../../../utils/formatters';
 import { Spinner } from '../../../components/ui/Spinner';
+import { Link } from 'react-router-dom';
 import {
   Package,
   Check,
@@ -10,7 +11,6 @@ import {
   Minus,
   ShoppingCart,
   Heart,
-  Star,
   AlertCircle,
 } from 'lucide-react';
 import { useWishlist } from '../../wishlist/WishlistContext';
@@ -56,6 +56,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [imageError, setImageError] = useState(false);
   const [quantity, setQuantity] = useState<number>(minQty);
+  const [draftQty, setDraftQty] = useState<string>(String(minQty));
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
@@ -65,9 +66,14 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
     setActivePhotoIdx(0);
     setImageError(false);
     setQuantity(minQty);
+    setDraftQty(String(minQty));
     setFeedbackError(null);
     setIsAdded(false);
   }, [product.id, minQty]);
+
+  useEffect(() => {
+    setDraftQty(String(quantity));
+  }, [quantity]);
 
   useEffect(() => {
     setImageError(false);
@@ -88,13 +94,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
       : Math.max(0, product.selling_price - effectivePrice)
     : 0;
 
-  // Consistent deterministic review count derived from product ID
-  const reviewCount = Math.max(
-    12,
-    Math.abs(
-      product.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % 90
-    ) + 15
-  );
 
   const clampQuantity = (rawVal: number): number => {
     const rounded = Math.round(rawVal);
@@ -277,24 +276,22 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 
         {/* Product Title (Locked 2-line height so rows align perfectly) */}
         <h3
-          onClick={() => onQuickView(product)}
-          className="h-10 mb-1.5 text-sm font-bold text-slate-900 group-hover:text-[#2C6291] transition-colors line-clamp-2 cursor-pointer leading-5"
+          className="h-10 mb-1.5 text-sm font-bold text-slate-900 group-hover:text-[#2C6291] transition-colors line-clamp-2 leading-5"
           title={product.name}
         >
-          {product.name}
+          {product.slug ? (
+            <Link to={`/products/${product.slug}`} className="hover:underline">
+              {product.name}
+            </Link>
+          ) : (
+            <span onClick={() => onQuickView(product)} className="cursor-pointer">
+              {product.name}
+            </span>
+          )}
         </h3>
 
-        {/* Rating & Minimum Order Quantity Row (Consistent fixed height) */}
-        <div className="flex items-center justify-between gap-2 h-5 mb-2">
-          <div className="flex items-center gap-1">
-            <div className="flex text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
-              ))}
-            </div>
-            <span className="text-[11px] font-semibold text-slate-400">({reviewCount})</span>
-          </div>
-
+        {/* Minimum Order Quantity Row (Consistent fixed height) */}
+        <div className="flex items-center gap-2 h-5 mb-2">
           <span className="inline-flex items-center font-bold text-[10px] text-[#2C6291] bg-[#EBF2F7] px-2 py-0.5 rounded border border-[#2C6291]/20 shrink-0">
             Min: {minQty}
           </span>
@@ -386,17 +383,33 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 type="number"
                 min={minQty}
                 max={availStock > 0 ? availStock : 9999}
-                value={quantity}
+                value={draftQty}
                 onChange={(e) => {
+                  setFeedbackError(null);
+                  setDraftQty(e.target.value);
                   const parsed = parseInt(e.target.value, 10);
-                  if (!isNaN(parsed)) {
-                    handleQuantityUpdate(parsed);
-                  } else {
+                  if (!isNaN(parsed) && parsed >= minQty && (availStock <= 0 || parsed <= availStock)) {
+                    setQuantity(parsed);
+                  }
+                }}
+                onBlur={() => {
+                  const parsed = parseInt(draftQty, 10);
+                  if (isNaN(parsed) || parsed < minQty) {
                     setQuantity(minQty);
+                    setDraftQty(String(minQty));
+                    setFeedbackError(`Minimum order quantity is ${minQty} units.`);
+                    return;
+                  }
+                  handleQuantityUpdate(parsed);
+                  setDraftQty(String(availStock > 0 && parsed > availStock ? Math.max(minQty, availStock) : parsed));
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.currentTarget.blur();
                   }
                 }}
                 disabled={isOutOfStock || isBelowMinStock}
-                className="w-7 sm:w-8 text-center text-xs font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-8 sm:w-9 text-center text-xs font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 aria-label="Order quantity"
               />
               <button

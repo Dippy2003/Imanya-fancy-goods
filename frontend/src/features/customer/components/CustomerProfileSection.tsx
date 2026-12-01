@@ -670,9 +670,9 @@ export const CustomerProfileSection: React.FC<CustomerProfileSectionProps> = ({
       {/* A. PROFILE OVERVIEW BANNER CARD                                           */}
       {/* ========================================================================= */}
       <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="bg-gradient-to-r from-[#1C4263] via-[#2C6291] to-[#3A79AE] px-6 py-5 text-white">
+        <div className="bg-gradient-to-r from-[#1C4263] via-[#2C6291] to-[#3A79AE] px-4 sm:px-6 py-5 text-white">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-4 min-w-0">
+            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
               {/* Circular Profile Avatar with Camera Overlay */}
               <div className="relative group shrink-0">
                 <Avatar

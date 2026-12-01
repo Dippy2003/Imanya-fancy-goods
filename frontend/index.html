@@ -1,16 +1,92 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-LK">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="alternate icon" type="image/png" href="/logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Imanya Fancy Goods - Import & Distribution Management</title>
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta name="theme-color" content="#2C6291" />
+
+    <!-- Primary SEO (per-page values are updated at runtime by src/seo/RouteSeo.tsx) -->
+    <title>Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka</title>
+    <meta name="description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Pettah, Colombo." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="__SITE_URL__/" />
+
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn link previews) -->
+    <meta property="og:site_name" content="Imanya Fancy Goods" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_LK" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:title" content="Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka" />
+    <meta property="og:description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp." />
+    <meta property="og:image" content="__SITE_URL__/logo.jpg" />
+    <meta property="og:image:width" content="640" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Imanya Fancy Goods logo" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka" />
+    <meta name="twitter:description" content="Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp." />
+    <meta name="twitter:image" content="__SITE_URL__/logo.jpg" />
+
+    <!-- Structured data: business details for Google and AI answer engines. Verify before going live. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Store",
+          "@id": "__SITE_URL__/#business",
+          "name": "Imanya Fancy Goods",
+          "description": "Importer and distributor of fancy goods, selling at wholesale and retail prices across Sri Lanka.",
+          "url": "__SITE_URL__/",
+          "logo": "__SITE_URL__/logo.jpg",
+          "image": "__SITE_URL__/logo.jpg",
+          "telephone": "+94766611606",
+          "priceRange": "Rs",
+          "currenciesAccepted": "LKR",
+          "paymentAccepted": "Bank transfer",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Sea Street / Keyzer Street, Pettah",
+            "addressLocality": "Colombo 11",
+            "addressRegion": "Western Province",
+            "addressCountry": "LK"
+          },
+          "areaServed": { "@type": "Country", "name": "Sri Lanka" },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              "opens": "08:30",
+              "closes": "18:30"
+            }
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "__SITE_URL__/#website",
+          "url": "__SITE_URL__/",
+          "name": "Imanya Fancy Goods",
+          "inLanguage": "en-LK",
+          "publisher": { "@id": "__SITE_URL__/#business" }
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
   <body class="bg-gray-50 text-gray-900 font-sans antialiased min-h-screen">
+    <noscript>
+      <h1>Imanya Fancy Goods</h1>
+      <p>Imported fancy goods at wholesale and retail prices in Sri Lanka. Pettah, Colombo 11. WhatsApp: +94 76 661 1606. Please enable JavaScript to browse the catalogue.</p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
