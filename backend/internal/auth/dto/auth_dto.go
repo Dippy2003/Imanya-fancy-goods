@@ -64,3 +64,23 @@ type RegistrationVerifiedResponse struct {
 	Email   string           `json:"email"`
 	User    dto.UserResponse `json:"user"`
 }
+
+// ForgotPasswordRequest starts a customer password reset by email.
+type ForgotPasswordRequest struct {
+	Email string `json:"email" binding:"required"`
+}
+
+// ResetPasswordRequest completes a password reset with the emailed 6-digit code.
+type ResetPasswordRequest struct {
+	VerificationID  string `json:"verification_id" binding:"required"`
+	Email           string `json:"email" binding:"required"`
+	OTP             string `json:"otp" binding:"required,len=6"`
+	NewPassword     string `json:"new_password" binding:"required,min=6,max=100"`
+	ConfirmPassword string `json:"confirm_password"`
+}
+
+// PasswordResetResponse confirms a completed password reset.
+type PasswordResetResponse struct {
+	Message string `json:"message"`
+	Email   string `json:"email"`
+}

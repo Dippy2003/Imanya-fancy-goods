@@ -30,6 +30,7 @@ const PRIVATE_TITLES: Array<[RegExp, string]> = [
   [/^\/admin(\/|$)/, 'Admin'],
   [/^\/login$/, 'Sign In'],
   [/^\/register$/, 'Create an Account'],
+  [/^\/forgot-password$/, 'Reset Your Password'],
   [/^\/cart$/, 'Your Cart'],
   [/^\/checkout$/, 'Checkout'],
   [/^\/order-confirmation\//, 'Order Confirmation'],

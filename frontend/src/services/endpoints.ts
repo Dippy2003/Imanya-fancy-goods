@@ -84,6 +84,21 @@ export const authApi = {
     const res = await api.post<ApiResponse<OTPChallenge>>('/auth/customer/register/resend-otp', payload);
     return res.data;
   },
+  /** Emails a 6-digit reset code. Responds the same way whether or not the account exists. */
+  requestPasswordReset: async (email: string) => {
+    const res = await api.post<ApiResponse<OTPChallenge>>('/auth/customer/password/forgot', { email });
+    return res.data;
+  },
+  resetPassword: async (payload: {
+    verification_id: string;
+    email: string;
+    otp: string;
+    new_password: string;
+    confirm_password: string;
+  }) => {
+    const res = await api.post<ApiResponse<{ message: string; email: string }>>('/auth/customer/password/reset', payload);
+    return res.data;
+  },
 };
 
 export const publicApi = {

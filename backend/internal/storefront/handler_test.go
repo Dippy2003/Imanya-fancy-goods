@@ -170,6 +170,10 @@ func TestStaticAndPrivatePages(t *testing.T) {
 	require.Equal(t, http.StatusOK, admin.Code)
 	require.Contains(t, admin.Body.String(), "noindex, nofollow")
 
+	forgot := get(r, "/forgot-password")
+	require.Equal(t, http.StatusOK, forgot.Code)
+	require.Contains(t, forgot.Body.String(), "noindex, nofollow")
+
 	confirm := get(r, "/order-confirmation/ORD-123")
 	require.Equal(t, http.StatusOK, confirm.Code)
 	require.Contains(t, confirm.Body.String(), "noindex, nofollow")
