@@ -1,4 +1,4 @@
--- 000002_performance_indexes.up.sql
+-- 000013_performance_indexes.up.sql
 -- High-performance composite indexes for customer catalog browsing, order history, and warehouse reporting
 
 -- 1. Accelerate storefront catalog listing (is_active filtered, reverse chronologically ordered)
