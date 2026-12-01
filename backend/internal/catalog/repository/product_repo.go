@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"time"
+
 	"distribution-management/internal/catalog/model"
 
 	"gorm.io/gorm"
@@ -16,6 +18,12 @@ type ProductFilter struct {
 	Offset     int
 }
 
+// SitemapEntry is the minimal data needed to list a public page in sitemap.xml.
+type SitemapEntry struct {
+	Slug      string
+	UpdatedAt time.Time
+}
+
 type ProductRepository interface {
 	GetByID(ctx context.Context, id string) (*model.Product, error)
 	GetBySKU(ctx context.Context, sku string) (*model.Product, error)
@@ -26,6 +34,7 @@ type ProductRepository interface {
 	List(ctx context.Context, filter ProductFilter) ([]model.Product, int64, error)
 	AddImage(ctx context.Context, image *model.ProductImage) error
 	DeleteImage(ctx context.Context, imageID string) error
+	ListActiveSlugs(ctx context.Context) ([]SitemapEntry, error)
 }
 
 type productRepository struct {
@@ -65,7 +74,9 @@ func (r *productRepository) GetBySlug(ctx context.Context, slug string) (*model.
 	var p model.Product
 	err := r.db.WithContext(ctx).
 		Preload("Category").
-		Preload("Images").
+		Preload("Images", func(db *gorm.DB) *gorm.DB {
+			return db.Order("sort_order ASC, is_primary DESC")
+		}).
 		Preload("Stock").
 		Where("slug = ?", slug).
 		First(&p).Error
@@ -136,4 +147,17 @@ func (r *productRepository) AddImage(ctx context.Context, image *model.ProductIm
 
 func (r *productRepository) DeleteImage(ctx context.Context, imageID string) error {
 	return r.db.WithContext(ctx).Delete(&model.ProductImage{}, "id = ?", imageID).Error
+}
+
+// ListActiveSlugs returns active products in active categories, for the sitemap.
+func (r *productRepository) ListActiveSlugs(ctx context.Context) ([]SitemapEntry, error) {
+	var entries []SitemapEntry
+	err := r.db.WithContext(ctx).
+		Table("products").
+		Select("products.slug, products.updated_at").
+		Joins("JOIN categories ON categories.id = products.category_id").
+		Where("products.is_active = ? AND categories.is_active = ?", true, true).
+		Order("products.updated_at DESC").
+		Scan(&entries).Error
+	return entries, err
 }
