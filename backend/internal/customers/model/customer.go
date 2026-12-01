@@ -22,7 +22,7 @@ type Customer struct {
 	ResCity                    string          `gorm:"type:varchar(120)" json:"res_city"`
 	ResDistrict                string          `gorm:"type:varchar(100)" json:"res_district"`
 	ResPostalCode              string          `gorm:"type:varchar(32)" json:"res_postal_code"`
-	DeliverySameAsResidential  bool            `gorm:"not null;default:true" json:"delivery_same_as_residential"`
+	DeliverySameAsResidential  bool            `gorm:"not null" json:"delivery_same_as_residential"` // no default tag, see IsActive
 	DelRecipientName           string          `gorm:"type:varchar(150)" json:"del_recipient_name"`
 	DelPhone                   string          `gorm:"type:varchar(50)" json:"del_phone"`
 	DelHouseNo                 string          `gorm:"type:varchar(100)" json:"del_house_no"`
@@ -33,7 +33,9 @@ type Customer struct {
 	MembershipTier             string          `gorm:"type:varchar(32);not null;default:'BRONZE'" json:"membership_tier"`
 	LifetimeSpent              float64         `gorm:"type:numeric(12,2);not null;default:0.00" json:"lifetime_spent"`
 	ProfilePhotoURL            *string         `gorm:"type:text" json:"profile_photo_url"`
-	IsActive                   bool            `gorm:"not null;default:true" json:"is_active"`
+	// No gorm default tag: with default:true, GORM skips a false value on insert and the
+	// column default (true) wins. The DB column keeps its default; create paths set this explicitly.
+	IsActive                   bool            `gorm:"not null" json:"is_active"`
 	CreatedAt                  time.Time       `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt                  time.Time       `gorm:"autoUpdateTime" json:"updated_at"`
 }
