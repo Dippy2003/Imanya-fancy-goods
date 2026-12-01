@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { RouteSeo } from '../seo/RouteSeo';
 import { AuthProvider } from '../features/auth/AuthContext';
 import { CartProvider } from '../features/cart/CartContext';
 import { WishlistProvider } from '../features/wishlist/WishlistContext';
@@ -14,6 +15,10 @@ import { AuthLayout } from '../layouts/AuthLayout';
 
 // Core Customer Storefront & Portal (eagerly loaded for fast first contentful paint)
 import { CustomerDashboardPage } from '../features/customer/CustomerDashboardPage';
+
+// Lazy-loaded SEO product & category landing pages
+const ProductPage = lazy(() => import('../features/storefront/ProductPage').then(m => ({ default: m.ProductPage })));
+const CategoryPage = lazy(() => import('../features/storefront/CategoryPage').then(m => ({ default: m.CategoryPage })));
 
 // Lazy-loaded Authentication Pages
 const LoginPage = lazy(() => import('../features/auth/LoginPage').then(m => ({ default: m.LoginPage })));
@@ -53,6 +58,12 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
+/** Permanently sends duplicate URLs to their canonical page, keeping any query string. */
+const RedirectTo: React.FC<{ to: string }> = ({ to }) => {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: to, search }} replace />;
+};
+
 export const App: React.FC = () => {
   return (
     <ErrorBoundary>
@@ -63,6 +74,7 @@ export const App: React.FC = () => {
         }}
       >
         <ScrollToTop />
+        <RouteSeo />
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
@@ -71,10 +83,12 @@ export const App: React.FC = () => {
                 {/* Customer Storefront & Portal Routes */}
                 <Route element={<StorefrontLayout />}>
                   <Route path="/" element={<CustomerDashboardPage defaultTab="home" />} />
-                  <Route path="/home" element={<CustomerDashboardPage defaultTab="home" />} />
+                  <Route path="/home" element={<RedirectTo to="/" />} />
                   <Route path="/shop" element={<CustomerDashboardPage defaultTab="shop" />} />
-                  <Route path="/products" element={<CustomerDashboardPage defaultTab="shop" />} />
+                  <Route path="/products" element={<RedirectTo to="/shop" />} />
                   <Route path="/categories" element={<CustomerDashboardPage defaultTab="categories" />} />
+                  <Route path="/products/:slug" element={<ProductPage />} />
+                  <Route path="/categories/:slug" element={<CategoryPage />} />
                   <Route path="/orders" element={<CustomerDashboardPage defaultTab="orders" />} />
                   <Route path="/membership" element={<CustomerDashboardPage defaultTab="membership" />} />
                   <Route path="/profile" element={<CustomerDashboardPage defaultTab="profile" />} />
