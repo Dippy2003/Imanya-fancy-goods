@@ -634,7 +634,9 @@ export const CustomerProfileSection: React.FC<CustomerProfileSectionProps> = ({
     total_orders: orders.length,
     completed_orders: orders.filter((o) => o.status === 'COMPLETED').length,
     pending_orders: orders.filter((o) => o.status === 'PENDING').length,
-    processing_orders: orders.filter((o) => o.status === 'CONFIRMED' || o.status === 'PROCESSING').length,
+    processing_orders: orders.filter(
+      (o) => o.status === 'CONFIRMED' || o.status === 'PROCESSING' || o.status === 'SHIPPED'
+    ).length,
     cancelled_orders: orders.filter((o) => o.status === 'CANCELLED').length,
     total_amount_spent:
       membership?.lifetime_spent ??
