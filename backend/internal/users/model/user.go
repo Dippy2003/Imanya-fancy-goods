@@ -24,7 +24,9 @@ type User struct {
 	PasswordHash string    `gorm:"type:varchar(255);not null" json:"-"`
 	FirstName     string    `gorm:"type:varchar(100);not null" json:"first_name"`
 	LastName      string    `gorm:"type:varchar(100);not null" json:"last_name"`
-	IsActive      bool      `gorm:"not null;default:true" json:"is_active"`
+	// No gorm default tag: with default:true, GORM skips a false value on insert and the
+	// column default (true) wins. The DB column keeps its default; create paths set this explicitly.
+	IsActive      bool      `gorm:"not null" json:"is_active"`
 	EmailVerified bool      `gorm:"not null;default:false" json:"email_verified"`
 	CreatedAt     time.Time `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt     time.Time `gorm:"autoUpdateTime" json:"updated_at"`
