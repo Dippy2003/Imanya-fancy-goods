@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { customerApi, publicApi } from '../../services/endpoints';
@@ -476,7 +476,9 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({ de
                     </div>
                     <div>
                       <h3 className="text-base font-bold text-slate-900 group-hover:text-[#2C6291] transition-colors">
-                        {c.name}
+                        <Link to={`/categories/${c.slug}`} className="hover:underline">
+                          {c.name}
+                        </Link>
                       </h3>
                       {c.description && (
                         <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
