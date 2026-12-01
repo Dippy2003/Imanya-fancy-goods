@@ -50,6 +50,7 @@ export interface Product {
   id: string;
   category_id: number;
   category_name: string;
+  category_slug?: string;
   sku: string;
   name: string;
   slug: string;
