@@ -18,6 +18,7 @@ type CategoryService interface {
 	Delete(ctx context.Context, actorID string, id int, ip, ua string) error
 	List(ctx context.Context, activeOnly bool) ([]dto.CategoryResponse, error)
 	GetByID(ctx context.Context, id int) (*dto.CategoryResponse, error)
+	GetPublicBySlug(ctx context.Context, slug string) (*dto.CategoryResponse, error)
 }
 
 type categoryService struct {
@@ -120,6 +121,14 @@ func (s *categoryService) GetByID(ctx context.Context, id int) (*dto.CategoryRes
 	c, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+	return toCategoryResponse(c), nil
+}
+
+func (s *categoryService) GetPublicBySlug(ctx context.Context, slug string) (*dto.CategoryResponse, error) {
+	c, err := s.repo.GetBySlug(ctx, slug)
+	if err != nil || !c.IsActive {
+		return nil, errors.New("category not found")
 	}
 	return toCategoryResponse(c), nil
 }
