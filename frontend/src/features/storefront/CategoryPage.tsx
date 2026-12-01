@@ -64,7 +64,7 @@ export const CategoryPage: React.FC = () => {
   if (status === 'loading') {
     return (
       <>
-        <Seo title="Loading category" noindex />
+        {/* No <Seo> while loading: keep the tags the server already filled in for this category. */}
         <div className="min-h-[50vh] flex items-center justify-center">
           <Spinner />
         </div>
