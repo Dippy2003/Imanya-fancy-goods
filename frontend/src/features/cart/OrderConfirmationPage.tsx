@@ -14,6 +14,7 @@ import {
   RefreshCw,
   ArrowLeft,
   AlertCircle,
+  Truck,
 } from 'lucide-react';
 import { Order } from '../../types';
 import { guestApi } from '../../services/endpoints';
@@ -265,6 +266,32 @@ export const OrderConfirmationPage: React.FC = () => {
           <p className="text-xs text-slate-500 pt-1">
             Total Payable: <strong className="text-slate-900">{formatCurrency(order.total_amount)}</strong>
           </p>
+          {order.courier_name && (order.status === 'SHIPPED' || order.status === 'COMPLETED') && (
+            <div className="mt-2 p-3 rounded-xl bg-indigo-50 border border-indigo-100 space-y-1 text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-indigo-950">
+                <Truck className="h-3.5 w-3.5 text-indigo-700" />
+                <span>{order.status === 'COMPLETED' ? 'Delivered' : 'On the way'} with {order.courier_name}</span>
+              </div>
+              {order.tracking_number && (
+                <p className="text-indigo-900">
+                  Tracking number: <span className="font-mono font-bold">{order.tracking_number}</span>
+                </p>
+              )}
+              {order.shipped_at && <p className="text-indigo-900/70">Shipped {formatDate(order.shipped_at)}</p>}
+              {order.delivered_at && <p className="text-indigo-900/70">Delivered {formatDate(order.delivered_at)}</p>}
+              {order.shipping_notes && <p className="text-indigo-900/80 italic">{order.shipping_notes}</p>}
+              {order.tracking_url && (
+                <a
+                  href={order.tracking_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block font-bold text-indigo-700 hover:underline"
+                >
+                  Track your parcel →
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

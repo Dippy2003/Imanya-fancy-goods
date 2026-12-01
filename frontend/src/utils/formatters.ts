@@ -34,6 +34,8 @@ export const getStatusBadgeClass = (status: string): string => {
     case 'COMPLETED':
     case 'PAYMENT_VERIFIED':
       return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+    case 'SHIPPED':
+      return 'bg-indigo-100 text-indigo-800 border-indigo-200';
     case 'CONFIRMED':
     case 'ORDERED':
     case 'RECEIPT_RECEIVED':

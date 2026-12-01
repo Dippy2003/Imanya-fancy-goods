@@ -5,7 +5,10 @@ import { Badge } from '../../components/ui/Badge';
 import { adminApi } from '../../services/endpoints';
 import { Order } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
-import { MessageSquare, Clock, MapPin, User, CheckCircle2, CreditCard, ShieldCheck, XCircle, FileCheck2 } from 'lucide-react';
+import { MessageSquare, Clock, MapPin, User, CheckCircle2, CreditCard, ShieldCheck, XCircle, FileCheck2, Truck, ExternalLink } from 'lucide-react';
+
+/** Suggestions only: staff can type any courier name. */
+const COURIER_SUGGESTIONS = ['Domex', 'Pronto Lanka', 'Koombiyo', 'Prompt Xpress', 'Certis Lanka', 'Sri Lanka Post', 'Own delivery'];
 
 interface OrderDetailModalProps {
   isOpen: boolean;
@@ -30,9 +33,20 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   const [waStatus, setWaStatus] = useState(order.whatsapp_notification_status || '');
   const [waError, setWaError] = useState(order.whatsapp_notification_error || '');
   const [error, setError] = useState<string | null>(null);
+  const [courierName, setCourierName] = useState(order.courier_name || '');
+  const [trackingNumber, setTrackingNumber] = useState(order.tracking_number || '');
+  const [trackingUrl, setTrackingUrl] = useState(order.tracking_url || '');
+  const [shippingNotes, setShippingNotes] = useState(order.shipping_notes || '');
+  const [isSavingShipping, setIsSavingShipping] = useState(false);
+  const [shippingSaved, setShippingSaved] = useState(false);
 
   React.useEffect(() => {
     setCurrentOrder(order);
+    setCourierName(order.courier_name || '');
+    setTrackingNumber(order.tracking_number || '');
+    setTrackingUrl(order.tracking_url || '');
+    setShippingNotes(order.shipping_notes || '');
+    setShippingSaved(false);
     setStatus(order.status);
     setPaymentNotes(order.payment_notes || '');
     setWaStatus(order.whatsapp_notification_status || '');
@@ -57,6 +71,35 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
       setError(err.response?.data?.error?.message || 'Failed to update payment verification status');
     } finally {
       setIsUpdatingPayment(false);
+    }
+  };
+
+  const shippingChanged =
+    courierName.trim() !== (currentOrder.courier_name || '') ||
+    trackingNumber.trim() !== (currentOrder.tracking_number || '') ||
+    trackingUrl.trim() !== (currentOrder.tracking_url || '') ||
+    shippingNotes.trim() !== (currentOrder.shipping_notes || '');
+
+  const handleShippingSave = async () => {
+    try {
+      setIsSavingShipping(true);
+      setError(null);
+      setShippingSaved(false);
+      const res = await adminApi.updateOrderShipping(currentOrder.id, {
+        courier_name: courierName.trim(),
+        tracking_number: trackingNumber.trim(),
+        tracking_url: trackingUrl.trim(),
+        shipping_notes: shippingNotes.trim(),
+      });
+      if (res.success && res.data) {
+        setCurrentOrder(res.data);
+        setShippingSaved(true);
+        onSuccess();
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.error?.message || 'Failed to save shipping details');
+    } finally {
+      setIsSavingShipping(false);
     }
   };
 
@@ -270,6 +313,109 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           )}
         </div>
 
+        {/* Shipping & Tracking */}
+        <div className="bg-indigo-50/50 rounded-2xl p-4 border border-indigo-200/80 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h5 className="text-xs font-bold text-indigo-950 uppercase tracking-wider flex items-center gap-1.5">
+                <Truck className="h-4 w-4 text-indigo-700" />
+                <span>Shipping & Tracking</span>
+              </h5>
+              <p className="text-[11px] text-indigo-800/80">
+                Save the courier before marking the order as shipped. The customer sees these details on their order.
+              </p>
+            </div>
+            <div className="text-[11px] text-indigo-900/80 text-right space-y-0.5">
+              {currentOrder.shipped_at && <div>Shipped: {formatDate(currentOrder.shipped_at)}</div>}
+              {currentOrder.delivered_at && <div>Delivered: {formatDate(currentOrder.delivered_at)}</div>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label className="text-[11px] font-semibold text-indigo-950">
+              Courier *
+              <input
+                type="text"
+                list="courier-suggestions"
+                value={courierName}
+                onChange={(e) => setCourierName(e.target.value)}
+                placeholder="e.g. Domex"
+                maxLength={100}
+                disabled={currentOrder.status === 'CANCELLED' || isSavingShipping}
+                className="mt-1 w-full rounded-lg border border-indigo-200 bg-white p-2 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <datalist id="courier-suggestions">
+                {COURIER_SUGGESTIONS.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </label>
+            <label className="text-[11px] font-semibold text-indigo-950">
+              Tracking number
+              <input
+                type="text"
+                value={trackingNumber}
+                onChange={(e) => setTrackingNumber(e.target.value)}
+                placeholder="Optional"
+                maxLength={100}
+                disabled={currentOrder.status === 'CANCELLED' || isSavingShipping}
+                className="mt-1 w-full rounded-lg border border-indigo-200 bg-white p-2 text-xs font-normal font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </label>
+            <label className="text-[11px] font-semibold text-indigo-950 sm:col-span-2">
+              Tracking link
+              <input
+                type="url"
+                value={trackingUrl}
+                onChange={(e) => setTrackingUrl(e.target.value)}
+                placeholder="https://… (optional)"
+                maxLength={500}
+                disabled={currentOrder.status === 'CANCELLED' || isSavingShipping}
+                className="mt-1 w-full rounded-lg border border-indigo-200 bg-white p-2 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </label>
+            <label className="text-[11px] font-semibold text-indigo-950 sm:col-span-2">
+              Note for the customer
+              <input
+                type="text"
+                value={shippingNotes}
+                onChange={(e) => setShippingNotes(e.target.value)}
+                placeholder="e.g. Expected in 2–3 working days"
+                maxLength={1000}
+                disabled={currentOrder.status === 'CANCELLED' || isSavingShipping}
+                className="mt-1 w-full rounded-lg border border-indigo-200 bg-white p-2 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {currentOrder.tracking_url ? (
+              <a
+                href={currentOrder.tracking_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 hover:underline"
+              >
+                Open tracking page <ExternalLink className="h-3 w-3" />
+              </a>
+            ) : (
+              <span className="text-[11px] text-indigo-900/60">
+                {shippingSaved ? 'Shipping details saved.' : ''}
+              </span>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleShippingSave}
+              isLoading={isSavingShipping}
+              disabled={currentOrder.status === 'CANCELLED' || !shippingChanged || !courierName.trim()}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
+              Save Shipping Details
+            </Button>
+          </div>
+        </div>
+
         {/* WhatsApp & Status Transition Controls */}
         <div className="bg-blue-50/60 rounded-2xl p-4 border border-blue-100/80 space-y-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -320,8 +466,14 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               <option value="PENDING">PENDING</option>
               <option value="CONFIRMED" disabled={(currentOrder.payment_status || 'PAYMENT_PENDING') !== 'PAYMENT_VERIFIED'}>CONFIRMED</option>
               <option value="PROCESSING" disabled={(currentOrder.payment_status || 'PAYMENT_PENDING') !== 'PAYMENT_VERIFIED'}>PROCESSING</option>
+              <option
+                value="SHIPPED"
+                disabled={(currentOrder.payment_status || 'PAYMENT_PENDING') !== 'PAYMENT_VERIFIED' || !currentOrder.courier_name}
+              >
+                SHIPPED{!currentOrder.courier_name ? ' (save courier first)' : ''}
+              </option>
               <option value="COMPLETED" disabled={(currentOrder.payment_status || 'PAYMENT_PENDING') !== 'PAYMENT_VERIFIED'}>COMPLETED</option>
-              <option value="CANCELLED">CANCELLED</option>
+              <option value="CANCELLED" disabled={currentOrder.status === 'SHIPPED'}>CANCELLED</option>
             </select>
 
             <input

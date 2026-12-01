@@ -187,6 +187,7 @@ func SetupRouter(
 			admin.GET("/orders/:id", oHdlr.GetOrder)
 			admin.PUT("/orders/:id/status", oHdlr.UpdateStatus)
 			admin.PUT("/orders/:id/payment", oHdlr.UpdatePaymentStatus)
+			admin.PUT("/orders/:id/shipping", oHdlr.UpdateShipping)
 			admin.GET("/orders/:id/whatsapp", oHdlr.GetWhatsAppLink)
 			admin.POST("/orders/:id/whatsapp/retry", oHdlr.RetryWhatsAppNotification)
 

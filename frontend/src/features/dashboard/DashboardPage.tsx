@@ -940,7 +940,7 @@ export const DashboardPage: React.FC = () => {
               <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100">
                 {recentOrders.map((o) => {
                   const isPending = o.status === 'PENDING';
-                  const isConfirmed = o.status === 'CONFIRMED' || o.status === 'PROCESSING';
+                  const isConfirmed = o.status === 'CONFIRMED' || o.status === 'PROCESSING' || o.status === 'SHIPPED';
                   const isCompleted = o.status === 'COMPLETED' || o.status === 'DELIVERED';
 
                   return (

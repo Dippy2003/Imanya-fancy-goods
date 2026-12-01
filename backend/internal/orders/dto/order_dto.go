@@ -31,7 +31,7 @@ type GuestCheckoutRequest struct {
 }
 
 type UpdateOrderStatusRequest struct {
-	Status string `json:"status" binding:"required"` // PENDING, CONFIRMED, PROCESSING, COMPLETED, CANCELLED
+	Status string `json:"status" binding:"required"` // PENDING, CONFIRMED, PROCESSING, SHIPPED, COMPLETED, CANCELLED
 	Notes  string `json:"notes"`
 }
 
@@ -94,6 +94,12 @@ type OrderResponse struct {
 	DeliveryAddress            string                        `json:"delivery_address"`
 	CustomerNotes              string                        `json:"customer_notes"`
 	InternalNotes              string                        `json:"internal_notes"`
+	CourierName                string                        `json:"courier_name"`
+	TrackingNumber             string                        `json:"tracking_number"`
+	TrackingURL                string                        `json:"tracking_url"`
+	ShippingNotes              string                        `json:"shipping_notes"`
+	ShippedAt                  *time.Time                    `json:"shipped_at,omitempty"`
+	DeliveredAt                *time.Time                    `json:"delivered_at,omitempty"`
 	WhatsAppURL                string                        `json:"whatsapp_url,omitempty"`
 	StoreWhatsAppNumber        string                        `json:"store_whatsapp_number,omitempty"`
 	WhatsAppNotificationStatus string                        `json:"whatsapp_notification_status,omitempty"`
@@ -103,4 +109,12 @@ type OrderResponse struct {
 	PaymentHistory             []OrderPaymentHistoryResponse `json:"payment_history"`
 	CreatedAt                  time.Time                     `json:"created_at"`
 	UpdatedAt                  time.Time                     `json:"updated_at"`
+}
+
+// UpdateShippingRequest saves the courier and tracking details for an order.
+type UpdateShippingRequest struct {
+	CourierName    string `json:"courier_name" binding:"max=100"`
+	TrackingNumber string `json:"tracking_number" binding:"max=100"`
+	TrackingURL    string `json:"tracking_url" binding:"max=500"`
+	ShippingNotes  string `json:"shipping_notes" binding:"max=1000"`
 }

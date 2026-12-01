@@ -92,7 +92,7 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 			statusCounts[g.Status] = g.Count
 			totalOrders += g.Count
 			switch g.Status {
-			case "CONFIRMED", "PROCESSING", "COMPLETED", "DELIVERED":
+			case "CONFIRMED", "PROCESSING", "SHIPPED", "COMPLETED", "DELIVERED":
 				totalVolume += g.Volume
 			case "PENDING":
 				pendingVolume += g.Volume
@@ -194,7 +194,7 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 	}
 	var rawDailies []dailyRaw
 	_ = s.db.WithContext(ctx).Table("orders").
-		Select("TO_CHAR(created_at, 'YYYY-MM-DD') as date, COUNT(*) as orders, COALESCE(SUM(CASE WHEN status IN ('CONFIRMED', 'PROCESSING', 'COMPLETED', 'DELIVERED') THEN total_amount ELSE 0 END), 0) as revenue, COALESCE(SUM(total_amount), 0) as gross_demand").
+		Select("TO_CHAR(created_at, 'YYYY-MM-DD') as date, COUNT(*) as orders, COALESCE(SUM(CASE WHEN status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'DELIVERED') THEN total_amount ELSE 0 END), 0) as revenue, COALESCE(SUM(total_amount), 0) as gross_demand").
 		Where("created_at >= NOW() - INTERVAL '7 days'").
 		Where("status != 'CANCELLED'").
 		Group("TO_CHAR(created_at, 'YYYY-MM-DD')").

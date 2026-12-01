@@ -73,7 +73,10 @@ func setupGuestCheckoutTestDB(t *testing.T) *gorm.DB {
 			payment_status TEXT DEFAULT 'PAYMENT_PENDING', payment_method TEXT DEFAULT 'BANK_TRANSFER_WHATSAPP',
 			payment_notes TEXT DEFAULT '', payment_verified_by TEXT, payment_verified_at DATETIME,
 			status TEXT DEFAULT 'PENDING', total_amount REAL, delivery_address TEXT,
-			customer_notes TEXT, internal_notes TEXT, created_at DATETIME, updated_at DATETIME
+			customer_notes TEXT, internal_notes TEXT,
+			courier_name TEXT DEFAULT '', tracking_number TEXT DEFAULT '', tracking_url TEXT DEFAULT '',
+			shipping_notes TEXT DEFAULT '', shipped_at DATETIME, delivered_at DATETIME,
+			created_at DATETIME, updated_at DATETIME
 		);
 		CREATE TABLE order_items (
 			id TEXT PRIMARY KEY, order_id TEXT, product_id TEXT, product_sku TEXT, product_name TEXT,

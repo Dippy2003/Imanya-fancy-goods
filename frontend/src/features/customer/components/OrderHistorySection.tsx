@@ -34,7 +34,9 @@ export const OrderHistorySection: React.FC<OrderHistorySectionProps> = ({
   const [statusTab, setStatusTab] = useState<'ALL' | 'PENDING' | 'CONFIRMED' | 'COMPLETED'>('ALL');
 
   const pendingOrders = orders.filter((o) => o.status === 'PENDING');
-  const activeOrders = orders.filter((o) => o.status === 'PROCESSING' || o.status === 'CONFIRMED');
+  const activeOrders = orders.filter(
+    (o) => o.status === 'PROCESSING' || o.status === 'CONFIRMED' || o.status === 'SHIPPED'
+  );
   const completedOrders = orders.filter((o) => o.status === 'COMPLETED');
   const lifetimeSpend = orders
     .filter((o) => o.status !== 'CANCELLED')
@@ -48,7 +50,8 @@ export const OrderHistorySection: React.FC<OrderHistorySectionProps> = ({
 
       let matchTab = true;
       if (statusTab === 'PENDING') matchTab = o.status === 'PENDING';
-      if (statusTab === 'CONFIRMED') matchTab = o.status === 'CONFIRMED' || o.status === 'PROCESSING';
+      if (statusTab === 'CONFIRMED')
+        matchTab = o.status === 'CONFIRMED' || o.status === 'PROCESSING' || o.status === 'SHIPPED';
       if (statusTab === 'COMPLETED') matchTab = o.status === 'COMPLETED';
 
       return matchSearch && matchTab;
@@ -247,7 +250,7 @@ export const OrderHistorySection: React.FC<OrderHistorySectionProps> = ({
                         variant={
                           o.status === 'COMPLETED'
                             ? 'green'
-                            : o.status === 'CONFIRMED' || o.status === 'PROCESSING'
+                            : o.status === 'CONFIRMED' || o.status === 'PROCESSING' || o.status === 'SHIPPED'
                             ? 'blue'
                             : o.status === 'PENDING'
                             ? 'amber'
@@ -256,6 +259,26 @@ export const OrderHistorySection: React.FC<OrderHistorySectionProps> = ({
                       >
                         {o.status}
                       </Badge>
+                      {o.courier_name && (o.status === 'SHIPPED' || o.status === 'COMPLETED') && (
+                        <div className="mt-1.5 space-y-0.5 text-[10px] text-slate-500 max-w-[180px]">
+                          <div className="flex items-center gap-1 font-semibold text-slate-700">
+                            <Truck className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{o.courier_name}</span>
+                          </div>
+                          {o.tracking_number && <div className="font-mono truncate">{o.tracking_number}</div>}
+                          {o.tracking_url && (
+                            <a
+                              href={o.tracking_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-bold text-[#2C6291] hover:underline"
+                            >
+                              Track parcel →
+                            </a>
+                          )}
+                          {o.shipping_notes && <div className="italic">{o.shipping_notes}</div>}
+                        </div>
+                      )}
                     </td>
 
                     {/* Actions */}

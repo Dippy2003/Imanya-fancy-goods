@@ -315,3 +315,22 @@ func (h *OrderHandler) GetWhatsAppLink(c *gin.Context) {
 
 	response.Success(c, http.StatusOK, gin.H{"whatsapp_url": link})
 }
+
+// UpdateShipping saves the courier and tracking details for an order.
+func (h *OrderHandler) UpdateShipping(c *gin.Context) {
+	id := c.Param("id")
+	var req dto.UpdateShippingRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid shipping details", err.Error())
+		return
+	}
+
+	actorID := middleware.GetCurrentUserID(c)
+	order, err := h.orderService.UpdateShipping(c.Request.Context(), actorID, id, &req, c.ClientIP(), c.Request.UserAgent())
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, order)
+}

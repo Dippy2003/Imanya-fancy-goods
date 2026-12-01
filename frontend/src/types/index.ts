@@ -222,7 +222,7 @@ export interface Order {
   guest_province?: string;
   guest_postal_code?: string;
   guest_access_token?: string;
-  status: 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'COMPLETED' | 'CANCELLED';
+  status: 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'COMPLETED' | 'CANCELLED';
   payment_status?: PaymentStatus;
   payment_method?: string;
   payment_notes?: string;
@@ -231,6 +231,13 @@ export interface Order {
   delivery_address: string;
   customer_notes: string;
   internal_notes: string;
+  courier_name?: string;
+  tracking_number?: string;
+  tracking_url?: string;
+  /** Shipping note shown to the customer */
+  shipping_notes?: string;
+  shipped_at?: string;
+  delivered_at?: string;
   whatsapp_url?: string;
   store_whatsapp_number?: string;
   whatsapp_notification_status?: string;
