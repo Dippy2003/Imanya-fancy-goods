@@ -85,7 +85,7 @@ export const ProductPage: React.FC = () => {
   if (status === 'loading') {
     return (
       <>
-        <Seo title="Loading product" noindex />
+        {/* No <Seo> while loading: keep the tags the server already filled in for this product. */}
         <div className="min-h-[50vh] flex items-center justify-center">
           <Spinner />
         </div>
