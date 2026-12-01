@@ -23,7 +23,9 @@ type Product struct {
 	DiscountPercent   float64                `gorm:"type:numeric(5,2);not null;default:0.00" json:"discount_percent"`
 	DiscountStartDate *time.Time             `gorm:"type:timestamptz" json:"discount_start_date"`
 	DiscountEndDate   *time.Time             `gorm:"type:timestamptz" json:"discount_end_date"`
-	IsActive          bool                   `gorm:"not null;default:true" json:"is_active"`
+	// No gorm default tag: with one, GORM skips a false value on insert and the column default (true) wins.
+	// The DB column still defaults to true; the service always sets this field explicitly.
+	IsActive          bool                   `gorm:"not null" json:"is_active"`
 	Images            []ProductImage         `gorm:"foreignKey:ProductID;constraint:OnDelete:CASCADE" json:"images"`
 	Stock             *invModel.ProductStock `gorm:"foreignKey:ProductID" json:"stock"`
 	CreatedAt         time.Time              `gorm:"autoCreateTime" json:"created_at"`
