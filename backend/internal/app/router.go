@@ -86,6 +86,8 @@ func SetupRouter(
 		v1.POST("/auth/customer/register/initiate", middleware.RateLimitMiddleware(10, 10*time.Minute, "reg-init"), authHdlr.InitiateRegistration)
 		v1.POST("/auth/customer/register/verify-otp", middleware.RateLimitMiddleware(15, 10*time.Minute, "reg-verify"), authHdlr.VerifyRegistrationOTP)
 		v1.POST("/auth/customer/register/resend-otp", middleware.RateLimitMiddleware(8, 10*time.Minute, "reg-resend"), authHdlr.ResendRegistrationOTP)
+		v1.POST("/auth/customer/password/forgot", middleware.RateLimitMiddleware(6, 10*time.Minute, "pwd-forgot"), authHdlr.ForgotPassword)
+		v1.POST("/auth/customer/password/reset", middleware.RateLimitMiddleware(10, 10*time.Minute, "pwd-reset"), authHdlr.ResetPassword)
 
 		// Public Storefront (With Optional Customer Auth)
 		pub := v1.Group("/public", middleware.OptionalAuthMiddleware(cfg.JWTSecret))

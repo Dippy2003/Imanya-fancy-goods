@@ -102,3 +102,37 @@ func (h *AuthHandler) ResendRegistrationOTP(c *gin.Context) {
 
 	response.Success(c, http.StatusOK, challenge)
 }
+
+// ForgotPassword emails a password reset code to a customer account.
+func (h *AuthHandler) ForgotPassword(c *gin.Context) {
+	var req dto.ForgotPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Please enter your account email address.", err.Error())
+		return
+	}
+
+	challenge, err := h.authService.RequestPasswordReset(c.Request.Context(), &req, c.ClientIP())
+	if err != nil {
+		mapOTPErrorStatus(c, err)
+		return
+	}
+
+	response.Success(c, http.StatusOK, challenge)
+}
+
+// ResetPassword sets a new password after verifying the emailed reset code.
+func (h *AuthHandler) ResetPassword(c *gin.Context) {
+	var req dto.ResetPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Please enter the 6-digit code and a new password of at least 6 characters.", err.Error())
+		return
+	}
+
+	res, err := h.authService.ResetPassword(c.Request.Context(), &req, c.ClientIP(), c.Request.UserAgent())
+	if err != nil {
+		mapOTPErrorStatus(c, err)
+		return
+	}
+
+	response.Success(c, http.StatusOK, res)
+}
