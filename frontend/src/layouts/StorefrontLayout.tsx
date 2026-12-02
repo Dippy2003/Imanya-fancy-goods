@@ -99,7 +99,7 @@ export const StorefrontLayout: React.FC = () => {
         </div>
 
         {/* Main Footer Links */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Info */}
           <div className="space-y-3 md:col-span-1">
             <div className="flex items-center gap-3">
@@ -188,6 +188,35 @@ export const StorefrontLayout: React.FC = () => {
               <li>
                 <Link to="/register" className="text-slate-600 hover:text-[#2C6291] transition-colors">
                   New Customer Registration
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Help & Information */}
+          <div>
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
+              Help & Information
+            </h4>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <Link to="/faq" className="text-slate-600 hover:text-[#2C6291] transition-colors">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link to="/shipping" className="text-slate-600 hover:text-[#2C6291] transition-colors">
+                  Shipping & Delivery
+                </Link>
+              </li>
+              <li>
+                <Link to="/track-order" className="text-slate-600 hover:text-[#2C6291] transition-colors">
+                  Track Your Order
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="text-slate-600 hover:text-[#2C6291] transition-colors">
+                  About Us
                 </Link>
               </li>
             </ul>
