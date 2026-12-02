@@ -45,6 +45,9 @@ var staticPages = []sitemapURL{
 	{Loc: "/", ChangeFreq: "daily", Priority: "1.0"},
 	{Loc: "/shop", ChangeFreq: "daily", Priority: "0.9"},
 	{Loc: "/categories", ChangeFreq: "weekly", Priority: "0.7"},
+	{Loc: "/faq", ChangeFreq: "monthly", Priority: "0.6"},
+	{Loc: "/shipping", ChangeFreq: "monthly", Priority: "0.6"},
+	{Loc: "/about", ChangeFreq: "monthly", Priority: "0.5"},
 	{Loc: "/track-order", ChangeFreq: "monthly", Priority: "0.3"},
 }
 

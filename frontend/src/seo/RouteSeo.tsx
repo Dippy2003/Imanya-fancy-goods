@@ -19,6 +19,21 @@ const PUBLIC_PAGES: Record<string, SeoProps> = {
     description:
       'Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Pettah, Colombo, supplying retailers across Sri Lanka.',
   },
+  '/faq': {
+    title: 'Frequently Asked Questions',
+    description:
+      'How to order, pay by bank transfer, get island-wide delivery with Domex and Pronto, and track your order with Imanya Fancy Goods.',
+  },
+  '/shipping': {
+    title: 'Shipping & Delivery',
+    description:
+      'Island-wide delivery across Sri Lanka with Domex and Pronto, usually in 2–4 days. Free delivery on orders of Rs. 25,000 or more.',
+  },
+  '/about': {
+    title: 'About Us',
+    description:
+      'Imanya Fancy Goods imports fancy goods and supplies shops and customers across Sri Lanka at wholesale and retail prices. Based in Pettah, Colombo 11.',
+  },
   '/track-order': {
     title: 'Track Your Order',
     description: 'Check the status of your Imanya Fancy Goods order using your order number and phone number.',

@@ -20,6 +20,7 @@ import { guestApi, publicApi } from '../../services/endpoints';
 import { formatCurrency } from '../../utils/formatters';
 import { Button } from '../../components/ui/Button';
 import { buildWhatsAppOrderUrl } from '../../utils/whatsapp';
+import { FREE_SHIPPING_THRESHOLD } from '../../config/store';
 
 const SRI_LANKA_PROVINCES = [
   'Western Province',
@@ -87,7 +88,7 @@ export const GuestCheckoutPage: React.FC = () => {
   const totalAmount = cart?.total_amount || 0;
   const totalSavings = cart?.total_savings || 0;
   const originalTotal = cart?.original_total || totalAmount + totalSavings;
-  const freeShippingThreshold = 25000;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const qualifiesForFreeShipping = totalAmount >= freeShippingThreshold;
 
   const hasMinQtyViolation = useMemo(

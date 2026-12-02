@@ -166,6 +166,13 @@ func TestStaticAndPrivatePages(t *testing.T) {
 	require.Contains(t, shop.Body.String(), `href="https://shop.example.lk/shop"`)
 	require.Equal(t, "no-cache", shop.Header().Get("Cache-Control"))
 
+	for _, p := range []string{"/faq", "/shipping", "/about"} {
+		page := get(r, p)
+		require.Equal(t, http.StatusOK, page.Code, p)
+		require.Contains(t, page.Body.String(), `href="https://shop.example.lk`+p+`"`, p)
+		require.Contains(t, page.Body.String(), "index, follow", p)
+	}
+
 	admin := get(r, "/admin/dashboard")
 	require.Equal(t, http.StatusOK, admin.Code)
 	require.Contains(t, admin.Body.String(), "noindex, nofollow")

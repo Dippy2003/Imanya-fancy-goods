@@ -4,6 +4,7 @@ import { X, Trash2, ShoppingBag, Plus, Minus, ArrowRight, Truck, CheckCircle2, M
 import { useCart } from './CartContext';
 import { formatCurrency } from '../../utils/formatters';
 import { CheckoutModal } from './CheckoutModal';
+import { FREE_SHIPPING_THRESHOLD } from '../../config/store';
 
 export const CartDrawer: React.FC = () => {
   const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeItem } = useCart();
@@ -28,7 +29,7 @@ export const CartDrawer: React.FC = () => {
 
   if (!isCartOpen) return null;
 
-  const freeShippingThreshold = 25000;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const currentTotal = cart?.total_amount || 0;
   const progressPercent = Math.min(100, Math.round((currentTotal / freeShippingThreshold) * 100));
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - currentTotal);
