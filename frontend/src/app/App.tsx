@@ -20,6 +20,11 @@ import { CustomerDashboardPage } from '../features/customer/CustomerDashboardPag
 const ProductPage = lazy(() => import('../features/storefront/ProductPage').then(m => ({ default: m.ProductPage })));
 const CategoryPage = lazy(() => import('../features/storefront/CategoryPage').then(m => ({ default: m.CategoryPage })));
 
+// Lazy-loaded information pages
+const FaqPage = lazy(() => import('../features/info/InfoPages').then(m => ({ default: m.FaqPage })));
+const ShippingInfoPage = lazy(() => import('../features/info/InfoPages').then(m => ({ default: m.ShippingInfoPage })));
+const AboutPage = lazy(() => import('../features/info/InfoPages').then(m => ({ default: m.AboutPage })));
+
 // Lazy-loaded Authentication Pages
 const LoginPage = lazy(() => import('../features/auth/LoginPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('../features/auth/RegisterPage').then(m => ({ default: m.RegisterPage })));
@@ -90,6 +95,9 @@ export const App: React.FC = () => {
                   <Route path="/categories" element={<CustomerDashboardPage defaultTab="categories" />} />
                   <Route path="/products/:slug" element={<ProductPage />} />
                   <Route path="/categories/:slug" element={<CategoryPage />} />
+                  <Route path="/faq" element={<FaqPage />} />
+                  <Route path="/shipping" element={<ShippingInfoPage />} />
+                  <Route path="/about" element={<AboutPage />} />
                   <Route path="/orders" element={<CustomerDashboardPage defaultTab="orders" />} />
                   <Route path="/membership" element={<CustomerDashboardPage defaultTab="membership" />} />
                   <Route path="/profile" element={<CustomerDashboardPage defaultTab="profile" />} />
