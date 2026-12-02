@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { Product, Category } from '../../../types';
 import { ProductCard, ProductGrid } from './ProductCard';
+import { formatCurrency } from '../../../utils/formatters';
+import { FREE_SHIPPING_THRESHOLD } from '../../../config/store';
 
 interface CustomerHomePageProps {
   categories: Category[];
@@ -193,7 +195,7 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
             </div>
             <div>
               <h4 className="text-xs font-black text-slate-900">Free Islandwide Shipping</h4>
-              <p className="text-[11px] text-slate-500 font-medium mt-0.5">On orders over Rs. 25,000</p>
+              <p className="text-[11px] text-slate-500 font-medium mt-0.5">On orders over {formatCurrency(FREE_SHIPPING_THRESHOLD)}</p>
             </div>
           </div>
 

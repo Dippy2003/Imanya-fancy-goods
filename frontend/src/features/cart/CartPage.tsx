@@ -16,6 +16,7 @@ import {
 import { useCart } from './CartContext';
 import { formatCurrency } from '../../utils/formatters';
 import { CartItem } from '../../types';
+import { FREE_SHIPPING_THRESHOLD } from '../../config/store';
 
 export const CartPage: React.FC = () => {
   const { cart, isLoading, updateQuantity, removeItem } = useCart();
@@ -39,7 +40,7 @@ export const CartPage: React.FC = () => {
   const totalAmount = cart?.total_amount || 0;
   const totalSavings = cart?.total_savings || 0;
   const originalTotal = cart?.original_total || totalAmount + totalSavings;
-  const freeShippingThreshold = 25000;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const progressPercent = Math.min(100, Math.round((totalAmount / freeShippingThreshold) * 100));
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - totalAmount);
   const qualifiesForFreeShipping = totalAmount >= freeShippingThreshold;
