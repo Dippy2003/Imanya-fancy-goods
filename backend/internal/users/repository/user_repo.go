@@ -17,6 +17,7 @@ type UserRepository interface {
 	Update(ctx context.Context, user *model.User) error
 	List(ctx context.Context, limit, offset int) ([]model.User, int64, error)
 	GetRoles(ctx context.Context) ([]model.Role, error)
+	UpdatePassword(ctx context.Context, id, passwordHash string) error
 }
 
 type userRepository struct {
@@ -81,4 +82,15 @@ func (r *userRepository) GetRoles(ctx context.Context) ([]model.Role, error) {
 	var roles []model.Role
 	err := r.db.WithContext(ctx).Find(&roles).Error
 	return roles, err
+}
+
+func (r *userRepository) UpdatePassword(ctx context.Context, id, passwordHash string) error {
+	res := r.db.WithContext(ctx).Model(&model.User{}).Where("id = ?", id).Update("password_hash", passwordHash)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
 }

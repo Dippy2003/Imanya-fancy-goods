@@ -120,6 +120,12 @@ func SetupRouter(
 		v1.GET("/webhooks/whatsapp", oHdlr.WhatsAppWebhookVerify)
 		v1.POST("/webhooks/whatsapp", oHdlr.WhatsAppWebhookReceive)
 
+		// Any signed-in user (staff or customer) can change their own password
+		v1.POST("/account/password",
+			middleware.AuthMiddleware(cfg.JWTSecret),
+			middleware.RateLimitMiddleware(10, 10*time.Minute, "own-password"),
+			uHdlr.ChangeMyPassword)
+
 		// Authenticated Customer Endpoints (strictly Customer role + ownership via authenticated identity)
 		cust := v1.Group("/customer", middleware.AuthMiddleware(cfg.JWTSecret), middleware.RequireExactRole("Customer"))
 		{

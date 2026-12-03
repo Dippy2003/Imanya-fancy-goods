@@ -3,11 +3,11 @@ package dto
 import "time"
 
 type UserResponse struct {
-	ID        string    `json:"id"`
-	RoleID    int       `json:"role_id"`
-	RoleName  string    `json:"role_name"`
-	Username  string    `json:"username"`
-	Email     string    `json:"email"`
+	ID            string    `json:"id"`
+	RoleID        int       `json:"role_id"`
+	RoleName      string    `json:"role_name"`
+	Username      string    `json:"username"`
+	Email         string    `json:"email"`
 	FirstName     string    `json:"first_name"`
 	LastName      string    `json:"last_name"`
 	IsActive      bool      `json:"is_active"`
@@ -26,4 +26,11 @@ type CreateUserRequest struct {
 
 type UpdateUserStatusRequest struct {
 	IsActive bool `json:"is_active"`
+}
+
+// ChangeOwnPasswordRequest lets a signed-in staff member replace their own password.
+type ChangeOwnPasswordRequest struct {
+	CurrentPassword string `json:"current_password" binding:"required"`
+	NewPassword     string `json:"new_password" binding:"required,min=8,max=72"`
+	ConfirmPassword string `json:"confirm_password" binding:"required"`
 }
