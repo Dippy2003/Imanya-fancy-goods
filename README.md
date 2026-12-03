@@ -1,32 +1,117 @@
-# Imanya Fancy Goods — Import & Distribution Management System
+<div align="center">
 
-A full-stack web application for **Imanya Fancy Goods**: importing, wholesale and retail distribution, customer shopping (registered and guest checkout), and business administration.
+<img src="docs/logo.png" alt="Imanya Fancy Goods logo" width="180" />
 
----
+# Imanya Fancy Goods
 
-## Technology Stack
+**Import, wholesale and retail distribution platform for a fancy goods business in Pettah, Colombo**
 
-A **modular monolith** Go backend with one package per business domain, and a **feature-based React SPA** frontend.
+An online storefront for customers and a full back office for staff: catalogue, stock, suppliers, purchase orders, orders, shipping, customers, loyalty and reports.
 
-- **Backend (`backend/`)**
-  - **Go 1.27** with **Gin**, **GORM** + **PostgreSQL** (`pgx/v5`)
-  - **Casbin RBAC** for staff roles, **JWT** (HS256) sessions, **bcrypt** passwords
-  - **Email OTP** (bcrypt-hashed 6-digit codes) via Gmail SMTP for registration, email change and password reset
-  - **WhatsApp**: prefilled `wa.me` order links, optional WhatsApp Business Cloud API notifications
-  - Local disk image storage (`/uploads`) with type sniffing and decode validation
-  - **Zap** structured logging with `X-Request-ID`
-- **Frontend (`frontend/`)**
-  - **React 18**, **TypeScript**, **Vite 6** (dev server on `:5173`, proxying `/api`, `/uploads` and `/sitemap.xml` to `:8081`)
-  - **Tailwind CSS**, **Lucide** icons, **React Router v6** with lazy-loaded routes
-  - Axios client with JWT injection and `X-Session-ID` guest-cart tracking
-- **Database**
-  - **PostgreSQL**: the team shares a **Neon** database; a local PostgreSQL also works
-  - Versioned SQL migrations `000001`–`000014` in `backend/migrations/`, applied automatically on server start
-  - Row locking (`SELECT … FOR UPDATE`) for stock changes
+[![Live site](https://img.shields.io/badge/Live_site-imanya--fancy--goods.vercel.app-2C6291?style=for-the-badge&logo=vercel&logoColor=white)](https://imanya-fancy-goods.vercel.app)
+
+![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
+![Gin](https://img.shields.io/badge/Gin-API-0090D1)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+
+[Features](#-features) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Deployment](#-deployment) · [Testing](#-testing) · [Docs](#-further-documentation)
+
+</div>
 
 ---
 
-## Project Structure
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🛍️ Storefront
+- Shop, category and product pages with search, filters and quick view
+- Cart that enforces minimum order quantities and live stock
+- **Guest checkout**: order without an account, prices always calculated on the server
+- Order tracking by order number and WhatsApp number, with courier and tracking number once shipped
+- Bank transfer payment, confirmed over WhatsApp
+- FAQ, Shipping & Delivery and About pages
+
+</td>
+<td width="50%" valign="top">
+
+### 👤 Customer accounts
+- Registration with a **6-digit email code**
+- **Forgot password** by emailed code
+- Saved addresses, profile photo and email change
+- Order history with parcel tracking
+- Automatic **membership tiers**: Bronze, Silver, Gold, Platinum
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🧾 Back office
+- Dashboard with sales and order KPIs
+- Products, images, time-limited discounts, minimum order quantities
+- Stock adjustments with a full movement ledger
+- Suppliers, purchase orders and goods receiving
+- Order workflow: **Pending → Confirmed → Processing → Shipped → Completed**, payment verification, courier and tracking details
+- Customer directory, sales reports, staff accounts and roles, audit log
+
+</td>
+<td valign="top">
+
+### 🔍 Search, link previews & AI answers
+- Per-page titles, descriptions and canonical URLs
+- Structured data: Store, Product, Breadcrumb, CollectionPage, FAQPage, AboutPage
+- `/sitemap.xml` generated from the live catalogue, `robots.txt`
+- Optional server-side meta tags so WhatsApp and Facebook previews show the shared product
+- Private pages (cart, checkout, account, admin) kept out of search results
+
+</td>
+</tr>
+</table>
+
+### 🔐 Security
+- **JWT** sessions and **bcrypt** password hashing
+- **Casbin** role-based access for staff routes
+- Every staff and admin action is written to an **audit log**
+- **Rate limits** on sign-up, password reset, guest checkout and order lookup
+- Hashed, expiring, attempt-limited email codes
+- Uploaded images are checked by content, not file name, and limited in size
+- Database row locks on every stock change, so two orders can't sell the same item
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U["Customers & staff<br/>(browser)"] --> V["Vercel<br/>React storefront & admin"]
+    V -- "/api · /uploads · /sitemap.xml" --> R["Render<br/>Go API (Gin)"]
+    R --> N[("Neon<br/>PostgreSQL")]
+    R --> C["Cloudinary<br/>product & profile images"]
+    R --> B["Brevo<br/>email codes"]
+    R -. "order links" .-> W["WhatsApp"]
+```
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 18, TypeScript, Vite 6, Tailwind CSS, React Router v6 (lazy routes), Axios, Lucide icons |
+| **Backend** | Go 1.27 modular monolith: Gin, GORM with `pgx/v5`, Casbin RBAC, JWT, Zap logging with request IDs |
+| **Database** | PostgreSQL on Neon, versioned SQL migrations `000001`–`000014` applied on every start |
+| **Images** | Cloudinary when `CLOUDINARY_URL` is set, otherwise the local `uploads/` folder |
+| **Email** | Brevo HTTPS API when `BREVO_API_KEY` is set, otherwise Gmail SMTP |
+| **Messaging** | Prefilled `wa.me` order links, optional WhatsApp Business Cloud API |
+| **Hosting** | Vercel (frontend) and Render (API) |
+
+The backend has one package per business area (`catalog`, `orders`, `inventory`, `procurement` and so on), each split into `model`, `repository`, `service`, `handler` and `dto`.
+
+<details>
+<summary><b>📁 Project structure</b></summary>
 
 ```text
 .
@@ -39,151 +124,205 @@ A **modular monolith** Go backend with one package per business domain, and a **
 │   │   ├── auth/               # Login, JWT, OTP registration, password reset
 │   │   ├── carts/              # Session & customer carts
 │   │   ├── catalog/            # Categories, products, images, discounts, MOQ, sitemap
-│   │   ├── config/             # .env configuration loader
+│   │   ├── config/             # Environment configuration
 │   │   ├── customers/          # Customer profiles, addresses, photos, admin directory
 │   │   ├── inventory/          # Stock balances & movement ledger
-│   │   ├── loyalty/            # Membership tiers (BRONZE–PLATINUM)
+│   │   ├── loyalty/            # Membership tiers
 │   │   ├── orders/             # Checkout, guest orders, status workflow, payments, shipping
 │   │   ├── otp/                # Email verification codes
-│   │   ├── platform/           # Postgres, logger, middleware, mailer, storage
+│   │   ├── platform/           # Database, logger, middleware, email, image storage
 │   │   ├── procurement/        # Purchase orders & goods receiving
 │   │   ├── reports/            # Dashboard KPIs & reports
 │   │   ├── storefront/         # Serves the built frontend with server-side SEO tags
 │   │   ├── suppliers/          # Supplier directory
-│   │   ├── users/              # Staff accounts & roles
+│   │   ├── users/              # Staff accounts, roles, own password change
 │   │   └── whatsapp/           # WhatsApp links & Cloud API sender
 │   ├── migrations/             # SQL migrations (000001–000014)
+│   ├── Dockerfile              # Container image for the API
 │   └── .env.example            # Backend configuration template
 ├── frontend/
+│   ├── public/                 # Logo and static files
+│   ├── seo/robots.txt          # robots.txt template (site URL filled in at build)
 │   ├── src/
 │   │   ├── app/App.tsx         # Routes & providers
 │   │   ├── components/         # Shared UI
-│   │   ├── features/           # Auth, storefront, cart, orders, admin modules
+│   │   ├── config/store.ts     # Store facts: delivery, contact, free-shipping threshold
+│   │   ├── features/           # Storefront, cart, orders, customers, admin modules
 │   │   ├── layouts/            # Storefront, admin and auth layouts
 │   │   ├── seo/                # Page titles, meta tags, structured data
 │   │   ├── services/           # Axios instance & API calls
-│   │   ├── types/              # TypeScript models
-│   │   └── utils/              # Formatters, WhatsApp helper, catalog sync
-│   ├── seo/robots.txt          # robots.txt template (site URL filled in at build)
+│   │   └── types/              # TypeScript models
+│   ├── vercel.json             # Vercel routing to the API
 │   └── .env.example            # Frontend configuration template
 ├── docs/                       # Architecture, workflows and test reports
+├── render.yaml                 # Render blueprint for the API
 └── README.md
 ```
 
+</details>
+
 ---
 
-## Getting Started
+## 🚀 Getting started
 
-### 1. Prerequisites
+### Prerequisites
 - **Go** 1.27+
 - **Node.js** 20+ with `npm`
 - Access to the team **Neon** database (ask the project owner for the password), **or** a local PostgreSQL such as [Postgres.app](https://postgresapp.com/)
 
-### 2. Configure the backend
+### 1. Configure the backend
 ```bash
 cd backend
 cp .env.example .env
 ```
 Then edit `backend/.env`:
-- **Neon (default):** the host, user and database are already filled in. Set `DB_PASSWORD`; get it privately from the project owner.
-- **Local PostgreSQL:** replace the database block with the commented local one (`DB_HOST=localhost`, `DB_NAME=distribution_management`, `DB_SSLMODE=disable`) and create that database first.
-- **Email:** set `SMTP_EMAIL` and `SMTP_PASSWORD` (a Google App Password) for registration and password-reset codes.
-- **Production:** change `JWT_SECRET`.
 
-Never commit `backend/.env`; git already ignores it.
+| Setting | What to do |
+|---|---|
+| `DB_PASSWORD` | **Neon (default):** host, user and database are already filled in; get the password privately from the project owner. |
+| `DB_*` | **Local PostgreSQL:** use the commented local block (`DB_HOST=localhost`, `DB_NAME=distribution_management`, `DB_SSLMODE=disable`) and create that database first. |
+| `SMTP_EMAIL`, `SMTP_PASSWORD` | A Gmail address and a Google App Password, for registration and password-reset codes. |
+| `JWT_SECRET` | Any long random value. Required (32+ characters) when `SERVER_ENV=production`. |
 
-### 3. Configure the frontend
+> [!CAUTION]
+> Never commit `.env` files. Git already ignores them.
+
+### 2. Configure the frontend
 ```bash
 cd frontend
 cp .env.example .env
 npm install
 ```
 
-### 4. Run
-In one terminal:
+### 3. Run
 ```bash
+# Terminal 1: API on http://127.0.0.1:8081/api/v1 (health check: /api/v1/health)
 cd backend
-go run cmd/api/main.go
-```
-- API: `http://127.0.0.1:8081/api/v1`, health check at `/api/v1/health`
-- Migrations run automatically on startup (or run `go run cmd/migrate/main.go`)
+go run ./cmd/api
 
-In a second terminal:
-```bash
+# Terminal 2: storefront & admin on http://localhost:5173
 cd frontend
 npm run dev
 ```
-- Storefront & admin portal: **http://localhost:5173**
+Migrations run automatically when the API starts (or run `go run ./cmd/migrate`). On Windows, use the same commands in PowerShell, with `copy` instead of `cp`.
 
-On Windows, use the same commands in PowerShell (`copy` instead of `cp`).
-
-### Working with the shared Neon database
-- Everyone sees the same products, orders and customers.
-- Starting the server applies any new migration to the shared database straight away, even from an unmerged branch. Only start a branch with a new migration against Neon when the team expects it, or give each developer their own [Neon branch](https://neon.tech/docs/introduction/branching) (only `DB_HOST` changes).
-- The database is in `us-east-2`; queries from Sri Lanka take a few hundred milliseconds each, and the full test suite takes several minutes. A local PostgreSQL is much faster for development and tests.
-
----
-
-## Default Admin Login
+### Default admin login (new databases)
 
 | Role | Username | Email | Password |
 |---|---|---|---|
-| **Super Administrator** | `superadmin` | `admin@imanya.local` | `Admin@123456` |
+| Super Administrator | `superadmin` | `admin@imanya.local` | `Admin@123456` |
 
-**Change this password before going live.** Anyone who can read this repository knows it.
+> [!WARNING]
+> This password is public. On any shared or live database, sign in and change it straight away with the 🔑 button in the admin header.
 
----
-
-## Key Features
-
-1. **Storefront (`/`, `/shop`, `/categories`, `/products/:slug`, `/categories/:slug`)**: product browsing, search and filters, quick view, product and category pages, wishlist (stored in the browser), and a cart that enforces minimum order quantities and live stock.
-2. **Guest checkout & tracking (`/checkout`, `/order-confirmation/:orderNumber`, `/track-order`)**: order without an account; server-side pricing; tracking by order number and phone, including courier and tracking details once shipped.
-3. **Customer portal (`/register`, `/login`, `/forgot-password`, `/profile`, `/orders`, `/membership`)**: email-OTP registration and email change, password reset by emailed code, addresses, profile photo, order history with parcel tracking, automatic loyalty tiers.
-4. **Admin (`/admin/*`)**: dashboard, products and time-limited discounts, inventory adjustments and ledger, suppliers, purchase orders and goods receiving, order processing (payment verification, shipping and tracking, Pending → Confirmed → Processing → Shipped → Completed), customers, reports, staff roles and audit log.
-5. **SEO**: per-page titles and meta tags, Product/Breadcrumb structured data, `/sitemap.xml`, `robots.txt`, and server-side tags for link previews (see below).
+### Working with the shared Neon database
+- Everyone sees the same products, orders and customers, including the live site.
+- Starting the API applies any new migration to that database immediately, even from an unmerged branch. Use a local PostgreSQL or your own [Neon branch](https://neon.tech/docs/introduction/branching) when working on migrations.
+- Neon is in `us-east-2`, so it is slow from Sri Lanka (a few seconds per page locally). A local PostgreSQL is much faster for development and tests.
 
 ---
 
-## Production: SEO & Link Previews
+## ☁️ Deployment
 
-The Go server can serve the built storefront itself and fill in each page's SEO tags (title, description, preview image, structured data) before sending it. WhatsApp, Facebook and most AI crawlers don't run JavaScript, so without this every shared link previews as the home page.
+The live site runs entirely on free plans.
 
-1. Build the frontend with your public domain:
+| Service | Role | Configuration |
+|---|---|---|
+| [**Vercel**](https://vercel.com) | Builds and serves the frontend | Root directory `frontend`, production branch `Developer`, env `VITE_SITE_URL`, `VITE_WHATSAPP_STORE_NUMBER` |
+| [**Render**](https://render.com) | Runs the Go API | Root directory `backend`, region Ohio (next to Neon), health check `/api/v1/health`; see [`render.yaml`](render.yaml) |
+| [**Neon**](https://neon.tech) | PostgreSQL | Shared database, `DB_SSLMODE=require` |
+| [**Cloudinary**](https://cloudinary.com) | Image storage | `CLOUDINARY_URL` |
+| [**Brevo**](https://brevo.com) | Email delivery | `BREVO_API_KEY`; the sender (`SMTP_EMAIL`) must be verified in Brevo |
+
+[`frontend/vercel.json`](frontend/vercel.json) forwards `/api`, `/uploads` and `/sitemap.xml` to the Render API, so the browser only ever talks to one domain.
+
+<details>
+<summary><b>Render environment variables</b></summary>
+
+| Variable | Value |
+|---|---|
+| `SERVER_ENV` | `production` |
+| `GIN_MODE` | `release` |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Neon connection |
+| `DB_SSLMODE` | `require` |
+| `JWT_SECRET` | Generated random value (32+ characters) |
+| `SITE_URL` | Public storefront address, e.g. `https://imanya-fancy-goods.vercel.app` |
+| `CORS_ALLOWED_ORIGINS` | Same as `SITE_URL` |
+| `CLOUDINARY_URL` | `cloudinary://<api_key>:<api_secret>@<cloud_name>`; the key needs permission to create and delete assets |
+| `BREVO_API_KEY` | Brevo API key (`xkeysib-…`) with Transactional email access |
+| `SMTP_EMAIL` | Verified sender address |
+| `SMTP_FROM_NAME` | `Imanya Fancy Goods` |
+
+Render's free plan blocks outgoing SMTP, which is why live email goes through Brevo's HTTPS API. Free instances also sleep after about 15 minutes without traffic; the first request afterwards takes up to a minute.
+
+</details>
+
+<details>
+<summary><b>Single-server mode with per-product link previews</b></summary>
+
+The Go API can also serve the built storefront itself and write each page's title, description, preview image and structured data into the HTML. WhatsApp, Facebook and most AI crawlers don't run JavaScript, so this is what makes a shared product link preview as that product.
+
+1. Build the frontend with the public domain:
    ```bash
    cd frontend
    VITE_SITE_URL=https://www.your-domain.lk npm run build
    ```
-2. In `backend/.env` set:
+2. Set on the backend:
    ```
    SITE_URL=https://www.your-domain.lk
    FRONTEND_DIST_DIR=../frontend/dist
    ```
-3. Start the backend and point your domain at it. It serves the storefront, `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` from one port.
+3. Point the domain at the backend. It then serves the storefront, `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` from one port.
 
-Product and category pages get their own tags; missing products and unknown pages return HTTP 404; cart, checkout, account and admin pages are `noindex`. Test a link preview with Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/).
+Unknown pages and missing products return HTTP 404; cart, checkout, account and admin pages are `noindex`. Check previews with Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/).
 
-If `FRONTEND_DIST_DIR` is not set, the backend serves only the API, and local development with `npm run dev` works as before.
+</details>
+
+### Branches & releases
+- Work on a feature branch and open a pull request into **`Developer`**.
+- Merging into `Developer` deploys **both** the website (Vercel) and the API (Render), and the API applies new migrations to the live database. Review before merging.
+- `main` is updated from `Developer` when a release is complete.
 
 ---
 
-## Testing & Build
+## 🧪 Testing
 
 ```bash
-# Backend tests (need the database configured in backend/.env)
+# Backend: unit tests plus PostgreSQL integration tests
 cd backend
 go test -count=1 ./...
 
-# Frontend type-check & production build
+# Frontend: type-check and production build
 cd frontend
 npm run build
 ```
 
-Some backend tests are integration tests: they create their own test data in the configured database and delete it afterwards. Run them against a database that has all migrations applied (start the server once, or run `go run cmd/migrate/main.go`).
+Integration tests create their own data in the configured database and delete it afterwards. Run them against a database with all migrations applied. For speed, point them at a local PostgreSQL:
+
+```bash
+DB_HOST=localhost DB_PORT=5432 DB_USER=postgres DB_PASSWORD=postgres \
+DB_NAME=distribution_management DB_SSLMODE=disable go test -count=1 ./...
+```
 
 ---
 
-## Further Documentation
+## 📚 Further documentation
 
-In `docs/`:
-- [PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) · [PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) · [COMPLETE_SYSTEM_WORKFLOW.md](docs/COMPLETE_SYSTEM_WORKFLOW.md)
-- [FINAL_IMPLEMENTATION_STATUS.md](docs/FINAL_IMPLEMENTATION_STATUS.md) · [FUNCTIONAL_TESTING_REPORT.md](docs/FUNCTIONAL_TESTING_REPORT.md) · [END_TO_END_TEST_REPORT.md](docs/END_TO_END_TEST_REPORT.md)
+| Document | Contents |
+|---|---|
+| [PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | Business scope and modules |
+| [PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) | Backend and frontend design |
+| [COMPLETE_SYSTEM_WORKFLOW.md](docs/COMPLETE_SYSTEM_WORKFLOW.md) | End-to-end business workflows |
+| [FINAL_IMPLEMENTATION_STATUS.md](docs/FINAL_IMPLEMENTATION_STATUS.md) | What is built and what remains |
+| [FUNCTIONAL_TESTING_REPORT.md](docs/FUNCTIONAL_TESTING_REPORT.md) | Functional test results |
+| [END_TO_END_TEST_REPORT.md](docs/END_TO_END_TEST_REPORT.md) | End-to-end test results |
+
+---
+
+<div align="center">
+
+**Imanya Fancy Goods** · Sea Street / Keyzer Street, Pettah, Colombo 11, Sri Lanka
+
+[Website](https://imanya-fancy-goods.vercel.app) · [WhatsApp](https://wa.me/94766611606) · [Email](mailto:Imanyafancygoods@gmail.com)
+
+</div>
