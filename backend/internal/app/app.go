@@ -17,54 +17,54 @@ import (
 	"distribution-management/internal/platform/storage"
 
 	// Module layers
+	auditHandler "distribution-management/internal/audit/handler"
 	auditRepo "distribution-management/internal/audit/repository"
 	auditService "distribution-management/internal/audit/service"
-	auditHandler "distribution-management/internal/audit/handler"
 
+	userHandler "distribution-management/internal/users/handler"
 	userRepo "distribution-management/internal/users/repository"
 	userService "distribution-management/internal/users/service"
-	userHandler "distribution-management/internal/users/handler"
 
-	authService "distribution-management/internal/auth/service"
 	authHandler "distribution-management/internal/auth/handler"
+	authService "distribution-management/internal/auth/service"
 
+	invHandler "distribution-management/internal/inventory/handler"
 	invRepo "distribution-management/internal/inventory/repository"
 	invService "distribution-management/internal/inventory/service"
-	invHandler "distribution-management/internal/inventory/handler"
 
+	catalogHandler "distribution-management/internal/catalog/handler"
 	catalogRepo "distribution-management/internal/catalog/repository"
 	catalogService "distribution-management/internal/catalog/service"
-	catalogHandler "distribution-management/internal/catalog/handler"
 	"distribution-management/internal/storefront"
 
+	supplierHandler "distribution-management/internal/suppliers/handler"
 	supplierRepo "distribution-management/internal/suppliers/repository"
 	supplierService "distribution-management/internal/suppliers/service"
-	supplierHandler "distribution-management/internal/suppliers/handler"
 
+	procurementHandler "distribution-management/internal/procurement/handler"
 	procurementRepo "distribution-management/internal/procurement/repository"
 	procurementService "distribution-management/internal/procurement/service"
-	procurementHandler "distribution-management/internal/procurement/handler"
 
+	customerHandler "distribution-management/internal/customers/handler"
 	customerRepo "distribution-management/internal/customers/repository"
 	customerService "distribution-management/internal/customers/service"
-	customerHandler "distribution-management/internal/customers/handler"
 
+	cartHandler "distribution-management/internal/carts/handler"
 	cartRepo "distribution-management/internal/carts/repository"
 	cartService "distribution-management/internal/carts/service"
-	cartHandler "distribution-management/internal/carts/handler"
 
 	whatsappService "distribution-management/internal/whatsapp/service"
 
+	orderHandler "distribution-management/internal/orders/handler"
 	orderRepo "distribution-management/internal/orders/repository"
 	orderService "distribution-management/internal/orders/service"
-	orderHandler "distribution-management/internal/orders/handler"
 
-	reportService "distribution-management/internal/reports/service"
 	reportHandler "distribution-management/internal/reports/handler"
+	reportService "distribution-management/internal/reports/service"
 
+	loyaltyHandler "distribution-management/internal/loyalty/handler"
 	loyaltyRepo "distribution-management/internal/loyalty/repository"
 	loyaltyService "distribution-management/internal/loyalty/service"
-	loyaltyHandler "distribution-management/internal/loyalty/handler"
 
 	otpRepoPkg "distribution-management/internal/otp/repository"
 	otpSvc "distribution-management/internal/otp/service"
@@ -98,9 +98,23 @@ func Bootstrap() (*Application, error) {
 	}
 
 	// Storage
-	diskStorage, err := storage.NewDiskStorage(cfg.UploadDir, cfg.MaxUploadSizeMB)
-	if err != nil {
-		return nil, fmt.Errorf("failed to setup file storage: %w", err)
+	// Storage: Cloudinary when CLOUDINARY_URL is set (needed on hosts whose disk is wiped on
+	// redeploy), otherwise the local upload directory.
+	var imageStore storage.ImageStore
+	if cfg.CloudinaryURL != "" {
+		cloud, err := storage.NewCloudinaryStorage(cfg.CloudinaryURL, cfg.CloudinaryFolder, cfg.MaxUploadSizeMB)
+		if err != nil {
+			return nil, fmt.Errorf("failed to setup Cloudinary storage: %w", err)
+		}
+		imageStore = cloud
+		logger.Log.Infof("Image uploads: Cloudinary (cloud=%s folder=%s)", cloud.CloudName, cloud.Folder)
+	} else {
+		disk, err := storage.NewDiskStorage(cfg.UploadDir, cfg.MaxUploadSizeMB)
+		if err != nil {
+			return nil, fmt.Errorf("failed to setup file storage: %w", err)
+		}
+		imageStore = disk
+		logger.Log.Infof("Image uploads: local disk (%s)", cfg.UploadDir)
 	}
 
 	// RBAC Casbin
@@ -149,12 +163,12 @@ func Bootstrap() (*Application, error) {
 	authSvc := authService.NewAuthService(uRepo, custRepo, otpService, aService, cfg.JWTSecret, cfg.JWTExpirationHours, db.DB)
 	iService := invService.NewInventoryService(iRepo, aService, db.DB)
 	catService := catalogService.NewCategoryService(catRepo, aService)
-	prodService := catalogService.NewProductService(prodRepo, catRepo, iService, aService, diskStorage, db.DB)
+	prodService := catalogService.NewProductService(prodRepo, catRepo, iService, aService, imageStore, db.DB)
 	sService := supplierService.NewSupplierService(sRepo, aService)
 	procService := procurementService.NewProcurementService(procRepo, sRepo, iService, aService, db.DB)
 	custService := customerService.NewCustomerService(custRepo, aService)
 	custService.ConfigureEmailVerification(otpService, oOTPRepo, db.DB)
-	custService.ConfigureStorage(diskStorage)
+	custService.ConfigureStorage(imageStore)
 	cService := cartService.NewCartService(cRepo, prodRepo, iService)
 	waService := whatsappService.NewWhatsAppService(cfg.WhatsAppPhoneNumber, cfg.WhatsAppPrefix)
 	waService.ConfigureCloudAPI(cfg.WhatsAppCloudAPIToken, cfg.WhatsAppPhoneNumberID, cfg.WhatsAppAPIVersion)

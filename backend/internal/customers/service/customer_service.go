@@ -23,7 +23,7 @@ import (
 
 type CustomerService interface {
 	ConfigureEmailVerification(otpService otpSvc.OTPService, otpRepo otpRepoPkg.OTPRepository, db *gorm.DB)
-	ConfigureStorage(storage *storage.DiskStorage)
+	ConfigureStorage(store storage.ImageStore)
 	GetOrCreateByPhone(ctx context.Context, name, phone, email, address string) (*model.Customer, error)
 	GetProfileByUserID(ctx context.Context, userID string) (*dto.CustomerResponse, error)
 	UpdateProfile(ctx context.Context, userID string, req *dto.CustomerProfileRequest, ip, ua string) (*dto.CustomerResponse, error)
@@ -45,7 +45,7 @@ type customerService struct {
 	auditService service.AuditService
 	otpService   otpSvc.OTPService
 	otpRepo      otpRepoPkg.OTPRepository
-	storage      *storage.DiskStorage
+	storage      storage.ImageStore
 	db           *gorm.DB
 }
 
@@ -59,8 +59,8 @@ func (s *customerService) ConfigureEmailVerification(otpService otpSvc.OTPServic
 	s.db = db
 }
 
-func (s *customerService) ConfigureStorage(diskStorage *storage.DiskStorage) {
-	s.storage = diskStorage
+func (s *customerService) ConfigureStorage(store storage.ImageStore) {
+	s.storage = store
 }
 
 func countPhoneDigits(phone string) int {
