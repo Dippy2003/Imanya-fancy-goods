@@ -36,7 +36,7 @@ type productService struct {
 	categoryRepo repository.CategoryRepository
 	invService   invService.InventoryService
 	auditService service.AuditService
-	storage      *storage.DiskStorage
+	storage      storage.ImageStore
 	db           *gorm.DB
 }
 
@@ -45,7 +45,7 @@ func NewProductService(
 	categoryRepo repository.CategoryRepository,
 	invService invService.InventoryService,
 	auditService service.AuditService,
-	storage *storage.DiskStorage,
+	storage storage.ImageStore,
 	db *gorm.DB,
 ) ProductService {
 	return &productService{
@@ -376,6 +376,10 @@ func (s *productService) DeleteImage(ctx context.Context, actorID string, produc
 
 	if err := s.repo.DeleteImage(ctx, imageID); err != nil {
 		return err
+	}
+	// Remove the stored file too; a failure here only leaves an orphaned file behind.
+	if s.storage != nil && img.ImageURL != "" {
+		_ = s.storage.DeleteImage(img.ImageURL)
 	}
 	s.auditService.LogAction(ctx, &actorID, "DELETE_PRODUCT_IMAGE", "product_images", imageID, map[string]string{"product_id": productID}, nil, ip, ua)
 	return nil

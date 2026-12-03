@@ -20,6 +20,7 @@ type UserService interface {
 	GetUserByID(ctx context.Context, id string) (*dto.UserResponse, error)
 	UpdateUserStatus(ctx context.Context, actorID, targetID string, isActive bool, ip, ua string) error
 	GetRoles(ctx context.Context) ([]model.Role, error)
+	ChangeOwnPassword(ctx context.Context, userID string, req *dto.ChangeOwnPasswordRequest, ip, ua string) error
 }
 
 type userService struct {
@@ -145,3 +146,43 @@ func toUserResponse(u *model.User) *dto.UserResponse {
 		CreatedAt: u.CreatedAt,
 	}
 }
+
+// ChangeOwnPassword replaces the signed-in user's password after checking the current one.
+func (s *userService) ChangeOwnPassword(ctx context.Context, userID string, req *dto.ChangeOwnPasswordRequest, ip, ua string) error {
+	if userID == "" {
+		return errors.New("authenticated user identity is required")
+	}
+	if req.NewPassword != req.ConfirmPassword {
+		return errors.New("new password and confirmation do not match")
+	}
+	if len(req.NewPassword) < 8 {
+		return errors.New("new password must be at least 8 characters long")
+	}
+	if len(req.NewPassword) > 72 {
+		return errors.New("new password must be at most 72 characters long")
+	}
+
+	user, err := s.repo.GetByID(ctx, userID)
+	if err != nil || user == nil {
+		return errors.New("user not found")
+	}
+	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.CurrentPassword)) != nil {
+		return ErrWrongCurrentPassword
+	}
+	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.NewPassword)) == nil {
+		return errors.New("new password must be different from your current password")
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), 10)
+	if err != nil {
+		return fmt.Errorf("failed to hash password: %w", err)
+	}
+	if err := s.repo.UpdatePassword(ctx, userID, string(hash)); err != nil {
+		return fmt.Errorf("failed to update password: %w", err)
+	}
+	s.auditService.LogAction(ctx, &userID, "CHANGE_OWN_PASSWORD", "users", userID, nil, nil, ip, ua)
+	return nil
+}
+
+// ErrWrongCurrentPassword is returned when the current password does not match.
+var ErrWrongCurrentPassword = errors.New("current password is incorrect")

@@ -120,3 +120,39 @@ func TestListUsersAndRoles(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, roles, 4)
 }
+
+func TestChangeOwnPassword(t *testing.T) {
+	svc, db := newUserTestEnv(t)
+	ctx := context.Background()
+
+	admin, err := svc.CreateUser(ctx, "seed", &dto.CreateUserRequest{
+		RoleID: 1, Username: "boss", Email: "boss@imanya.local", Password: "Admin@123456", FirstName: "Head", LastName: "Admin",
+	}, "127.0.0.1", "test")
+	require.NoError(t, err)
+
+	change := func(current, next, confirm string) error {
+		return svc.ChangeOwnPassword(ctx, admin.ID, &dto.ChangeOwnPasswordRequest{
+			CurrentPassword: current, NewPassword: next, ConfirmPassword: confirm,
+		}, "127.0.0.1", "test")
+	}
+
+	require.ErrorIs(t, change("wrong-password", "Fresh#Pass2026", "Fresh#Pass2026"), service.ErrWrongCurrentPassword)
+	require.Error(t, change("Admin@123456", "Fresh#Pass2026", "Different#2026"), "confirmation must match")
+	require.Error(t, change("Admin@123456", "short", "short"), "too short")
+	require.Error(t, change("Admin@123456", "Admin@123456", "Admin@123456"), "must differ from current")
+
+	require.NoError(t, change("Admin@123456", "Fresh#Pass2026", "Fresh#Pass2026"))
+
+	var stored model.User
+	require.NoError(t, db.Where("id = ?", admin.ID).First(&stored).Error)
+	require.NoError(t, bcrypt.CompareHashAndPassword([]byte(stored.PasswordHash), []byte("Fresh#Pass2026")))
+	require.Error(t, bcrypt.CompareHashAndPassword([]byte(stored.PasswordHash), []byte("Admin@123456")))
+
+	var audits int64
+	db.Table("audit_logs").Where("action = ?", "CHANGE_OWN_PASSWORD").Count(&audits)
+	require.Equal(t, int64(1), audits)
+
+	require.Error(t, svc.ChangeOwnPassword(ctx, "no-such-user", &dto.ChangeOwnPasswordRequest{
+		CurrentPassword: "x", NewPassword: "Fresh#Pass2026", ConfirmPassword: "Fresh#Pass2026",
+	}, "127.0.0.1", "test"))
+}

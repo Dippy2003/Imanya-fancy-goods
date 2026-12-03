@@ -94,3 +94,18 @@ func (h *UserHandler) GetRoles(c *gin.Context) {
 	}
 	response.Success(c, http.StatusOK, roles)
 }
+
+// ChangeMyPassword lets any signed-in user change their own password.
+func (h *UserHandler) ChangeMyPassword(c *gin.Context) {
+	var req dto.ChangeOwnPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid password change payload", err.Error())
+		return
+	}
+	userID := middleware.GetCurrentUserID(c)
+	if err := h.userService.ChangeOwnPassword(c.Request.Context(), userID, &req, c.ClientIP(), c.Request.UserAgent()); err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+	response.Success(c, http.StatusOK, gin.H{"message": "Password changed successfully"})
+}

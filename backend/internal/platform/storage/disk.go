@@ -17,10 +17,25 @@ import (
 	"github.com/google/uuid"
 )
 
+// ImageStore saves validated uploads and returns the URL to store and show; DeleteImage
+// ignores URLs it does not own, so images from another store are left alone.
+type ImageStore interface {
+	SaveImage(fileHeader *multipart.FileHeader) (string, error)
+	DeleteImage(publicURL string) error
+}
+
+func defaultAllowedTypes() map[string]string {
+	return map[string]string{
+		"image/jpeg": ".jpg",
+		"image/png":  ".png",
+		"image/webp": ".webp",
+	}
+}
+
 type DiskStorage struct {
-	UploadDir     string
-	MaxSizeBytes  int64
-	AllowedTypes  map[string]string // Content-Type -> Extension
+	UploadDir    string
+	MaxSizeBytes int64
+	AllowedTypes map[string]string // Content-Type -> Extension
 }
 
 func NewDiskStorage(uploadDir string, maxSizeMB int64) (*DiskStorage, error) {
@@ -31,51 +46,16 @@ func NewDiskStorage(uploadDir string, maxSizeMB int64) (*DiskStorage, error) {
 	return &DiskStorage{
 		UploadDir:    uploadDir,
 		MaxSizeBytes: maxSizeMB * 1024 * 1024,
-		AllowedTypes: map[string]string{
-			"image/jpeg": ".jpg",
-			"image/png":  ".png",
-			"image/webp": ".webp",
-		},
+		AllowedTypes: defaultAllowedTypes(),
 	}, nil
 }
 
 func (s *DiskStorage) SaveImage(fileHeader *multipart.FileHeader) (string, error) {
-	if fileHeader.Size > s.MaxSizeBytes {
-		return "", fmt.Errorf("file size exceeds maximum allowed size of %d MB", s.MaxSizeBytes/(1024*1024))
-	}
-
-	src, err := fileHeader.Open()
+	src, ext, err := openValidatedImage(fileHeader, s.MaxSizeBytes, s.AllowedTypes)
 	if err != nil {
-		return "", fmt.Errorf("failed to open uploaded file: %w", err)
-	}
-	defer src.Close()
-
-	// Sniff first 512 bytes for genuine MIME type
-	buffer := make([]byte, 512)
-	n, err := src.Read(buffer)
-	if err != nil && err != io.EOF {
-		return "", fmt.Errorf("failed to inspect file header: %w", err)
-	}
-
-	contentType := http.DetectContentType(buffer[:n])
-	ext, allowed := s.AllowedTypes[contentType]
-	if !allowed {
-		return "", errors.New("unsupported file format. Allowed formats: JPEG, PNG, WEBP")
-	}
-
-	// Reset seek pointer to beginning and verify actual image content (not just magic bytes/extension)
-	if _, err := src.Seek(0, io.SeekStart); err != nil {
-		return "", fmt.Errorf("failed to reset file pointer: %w", err)
-	}
-
-	if err := validateDecodedImage(src, contentType); err != nil {
 		return "", err
 	}
-
-	// Reset seek pointer to beginning for copying
-	if _, err := src.Seek(0, io.SeekStart); err != nil {
-		return "", fmt.Errorf("failed to reset file pointer: %w", err)
-	}
+	defer src.Close()
 
 	filename := fmt.Sprintf("%s%s", uuid.New().String(), ext)
 	targetPath := filepath.Join(s.UploadDir, filename)
@@ -118,6 +98,48 @@ func (s *DiskStorage) DeleteImage(publicURL string) error {
 		return err
 	}
 	return nil
+}
+
+// openValidatedImage checks the size, sniffs the real content type and decodes the image header,
+// then returns the file rewound to the start with the extension for its type.
+func openValidatedImage(fileHeader *multipart.FileHeader, maxSizeBytes int64, allowedTypes map[string]string) (multipart.File, string, error) {
+	if fileHeader.Size > maxSizeBytes {
+		return nil, "", fmt.Errorf("file size exceeds maximum allowed size of %d MB", maxSizeBytes/(1024*1024))
+	}
+
+	src, err := fileHeader.Open()
+	if err != nil {
+		return nil, "", fmt.Errorf("failed to open uploaded file: %w", err)
+	}
+	fail := func(e error) (multipart.File, string, error) {
+		src.Close()
+		return nil, "", e
+	}
+
+	// Sniff first 512 bytes for genuine MIME type
+	buffer := make([]byte, 512)
+	n, err := src.Read(buffer)
+	if err != nil && err != io.EOF {
+		return fail(fmt.Errorf("failed to inspect file header: %w", err))
+	}
+
+	contentType := http.DetectContentType(buffer[:n])
+	ext, allowed := allowedTypes[contentType]
+	if !allowed {
+		return fail(errors.New("unsupported file format. Allowed formats: JPEG, PNG, WEBP"))
+	}
+
+	// Verify actual image content (not just magic bytes/extension)
+	if _, err := src.Seek(0, io.SeekStart); err != nil {
+		return fail(fmt.Errorf("failed to reset file pointer: %w", err))
+	}
+	if err := validateDecodedImage(src, contentType); err != nil {
+		return fail(err)
+	}
+	if _, err := src.Seek(0, io.SeekStart); err != nil {
+		return fail(fmt.Errorf("failed to reset file pointer: %w", err))
+	}
+	return src, ext, nil
 }
 
 func validateDecodedImage(r io.Reader, contentType string) error {

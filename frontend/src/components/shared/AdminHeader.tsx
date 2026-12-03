@@ -1,7 +1,8 @@
-import React from 'react';
-import { LogOut, User as UserIcon, Menu } from 'lucide-react';
+import React, { useState } from 'react';
+import { KeyRound, LogOut, Menu } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { ChangePasswordModal } from './ChangePasswordModal';
 
 interface AdminHeaderProps {
   title: string;
@@ -12,6 +13,7 @@ interface AdminHeaderProps {
 export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onToggleSidebar }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -53,6 +55,16 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onTog
           </div>
         </div>
 
+        <button
+          type="button"
+          onClick={() => setPasswordOpen(true)}
+          title="Change Password"
+          aria-label="Change password"
+          className="p-2 text-gray-400 hover:text-[#2C6291] hover:bg-[#EBF2F7] rounded-xl transition-colors"
+        >
+          <KeyRound className="h-4 w-4" />
+        </button>
+
         {/* Logout Button */}
         <button
           onClick={handleLogout}
@@ -62,6 +74,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onTog
           <LogOut className="h-4 w-4" />
         </button>
       </div>
+      <ChangePasswordModal isOpen={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </header>
   );
 };

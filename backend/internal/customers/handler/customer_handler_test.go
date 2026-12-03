@@ -31,7 +31,7 @@ type StubCustomerService struct {
 func (s *StubCustomerService) ConfigureEmailVerification(otpService otpSvc.OTPService, otpRepo otpRepoPkg.OTPRepository, db *gorm.DB) {
 }
 
-func (s *StubCustomerService) ConfigureStorage(diskStorage *storage.DiskStorage) {
+func (s *StubCustomerService) ConfigureStorage(store storage.ImageStore) {
 }
 
 func (s *StubCustomerService) UploadProfilePhoto(ctx context.Context, userID string, file *multipart.FileHeader, ip, ua string) (*dto.CustomerResponse, error) {
