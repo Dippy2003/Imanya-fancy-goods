@@ -8,7 +8,8 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     plan: free
-    region: singapore
+    # Same area as the Neon database (AWS us-east-2), so each query is a short hop
+    region: ohio
     branch: Developer
     healthCheckPath: /api/v1/health
     envVars:
