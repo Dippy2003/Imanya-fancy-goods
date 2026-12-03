@@ -13,33 +13,35 @@ import (
 )
 
 type Config struct {
-	ServerPort          string
-	ServerEnv           string
-	DBHost              string
-	DBPort              string
-	DBUser              string
-	DBPassword          string
-	DBName              string
-	DBSSLMode           string
-	JWTSecret           string
-	JWTExpirationHours  int
-	WhatsAppPhoneNumber   string
-	WhatsAppPrefix        string
+	ServerPort                 string
+	ServerEnv                  string
+	DBHost                     string
+	DBPort                     string
+	DBUser                     string
+	DBPassword                 string
+	DBName                     string
+	DBSSLMode                  string
+	JWTSecret                  string
+	JWTExpirationHours         int
+	WhatsAppPhoneNumber        string
+	WhatsAppPrefix             string
 	WhatsAppCloudAPIToken      string
 	WhatsAppPhoneNumberID      string
 	WhatsAppAPIVersion         string
 	WhatsAppWebhookVerifyToken string
-	UploadDir           string
-	MaxUploadSizeMB     int64
-	CORSAllowedOrigins  []string
-	SiteURL             string
-	FrontendDistDir     string
-	SMTPHost            string
-	SMTPPort            int
-	SMTPEmail           string
-	SMTPPassword        string
-	SMTPFromName        string
-	LoadedEnvFiles      []string
+	UploadDir                  string
+	MaxUploadSizeMB            int64
+	CORSAllowedOrigins         []string
+	SiteURL                    string
+	FrontendDistDir            string
+	CloudinaryURL              string
+	CloudinaryFolder           string
+	SMTPHost                   string
+	SMTPPort                   int
+	SMTPEmail                  string
+	SMTPPassword               string
+	SMTPFromName               string
+	LoadedEnvFiles             []string
 }
 
 func cleanEnvValue(v string) string {
@@ -123,37 +125,47 @@ func LoadConfig() (*Config, error) {
 	loadedFiles := loadEnvFiles()
 
 	cfg := &Config{
-		ServerPort:          getEnv("SERVER_PORT", "8080"),
-		ServerEnv:           getEnv("SERVER_ENV", "development"),
-		DBHost:              getEnv("DB_HOST", "localhost"),
-		DBPort:              getEnv("DB_PORT", "5432"),
-		DBUser:              getEnv("DB_USER", "postgres"),
-		DBPassword:          getEnv("DB_PASSWORD", "postgres"),
-		DBName:              getEnv("DB_NAME", "distribution_management"),
-		DBSSLMode:           getEnv("DB_SSLMODE", "disable"),
-		JWTSecret:           getEnv("JWT_SECRET", "super-secret-key-change-in-production-min-32-chars-long!"),
-		JWTExpirationHours:  getEnvAsInt("JWT_EXPIRATION_HOURS", 24),
-		WhatsAppPhoneNumber:   cleanWhatsAppNumber(getEnv("WHATSAPP_STORE_NUMBER", getEnv("WHATSAPP_PHONE_NUMBER", "94766611606"))),
-		WhatsAppPrefix:        getEnv("WHATSAPP_MESSAGE_PREFIX", "Hello Sales Team, I would like to confirm my order:"),
+		ServerPort:                 getEnv("SERVER_PORT", getEnv("PORT", "8080")), // PORT is set by Render and similar hosts
+		ServerEnv:                  getEnv("SERVER_ENV", "development"),
+		DBHost:                     getEnv("DB_HOST", "localhost"),
+		DBPort:                     getEnv("DB_PORT", "5432"),
+		DBUser:                     getEnv("DB_USER", "postgres"),
+		DBPassword:                 getEnv("DB_PASSWORD", "postgres"),
+		DBName:                     getEnv("DB_NAME", "distribution_management"),
+		DBSSLMode:                  getEnv("DB_SSLMODE", "disable"),
+		JWTSecret:                  getEnv("JWT_SECRET", defaultJWTSecret),
+		JWTExpirationHours:         getEnvAsInt("JWT_EXPIRATION_HOURS", 24),
+		WhatsAppPhoneNumber:        cleanWhatsAppNumber(getEnv("WHATSAPP_STORE_NUMBER", getEnv("WHATSAPP_PHONE_NUMBER", "94766611606"))),
+		WhatsAppPrefix:             getEnv("WHATSAPP_MESSAGE_PREFIX", "Hello Sales Team, I would like to confirm my order:"),
 		WhatsAppCloudAPIToken:      cleanEnvValue(getEnv("WHATSAPP_CLOUD_API_TOKEN", "")),
 		WhatsAppPhoneNumberID:      cleanEnvValue(getEnv("WHATSAPP_PHONE_NUMBER_ID", "")),
 		WhatsAppAPIVersion:         cleanEnvValue(getEnv("WHATSAPP_API_VERSION", "v19.0")),
 		WhatsAppWebhookVerifyToken: cleanEnvValue(getEnv("WHATSAPP_WEBHOOK_VERIFY_TOKEN", "")),
-		UploadDir:           getEnv("UPLOAD_DIR", "./uploads"),
-		MaxUploadSizeMB:     int64(getEnvAsInt("MAX_UPLOAD_SIZE_MB", 5)),
-		CORSAllowedOrigins:  strings.Split(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000"), ","),
-		SiteURL:             strings.TrimRight(cleanEnvValue(getEnv("SITE_URL", "http://localhost:5173")), "/"),
-		FrontendDistDir:     cleanEnvValue(getEnv("FRONTEND_DIST_DIR", "")),
-		SMTPHost:            cleanEnvValue(getEnv("SMTP_HOST", "smtp.gmail.com")),
-		SMTPPort:            getEnvAsInt("SMTP_PORT", 587),
-		SMTPEmail:           cleanEnvValue(getEnv("SMTP_EMAIL", "")),
-		SMTPPassword:        cleanEnvValue(getEnv("SMTP_PASSWORD", "")),
-		SMTPFromName:        cleanEnvValue(getEnv("SMTP_FROM_NAME", "Imanya Fancy Goods")),
-		LoadedEnvFiles:      loadedFiles,
+		UploadDir:                  getEnv("UPLOAD_DIR", "./uploads"),
+		MaxUploadSizeMB:            int64(getEnvAsInt("MAX_UPLOAD_SIZE_MB", 5)),
+		CORSAllowedOrigins:         strings.Split(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000"), ","),
+		SiteURL:                    strings.TrimRight(cleanEnvValue(getEnv("SITE_URL", "http://localhost:5173")), "/"),
+		FrontendDistDir:            cleanEnvValue(getEnv("FRONTEND_DIST_DIR", "")),
+		CloudinaryURL:              cleanEnvValue(getEnv("CLOUDINARY_URL", "")),
+		CloudinaryFolder:           cleanEnvValue(getEnv("CLOUDINARY_FOLDER", "imanya")),
+		SMTPHost:                   cleanEnvValue(getEnv("SMTP_HOST", "smtp.gmail.com")),
+		SMTPPort:                   getEnvAsInt("SMTP_PORT", 587),
+		SMTPEmail:                  cleanEnvValue(getEnv("SMTP_EMAIL", "")),
+		SMTPPassword:               cleanEnvValue(getEnv("SMTP_PASSWORD", "")),
+		SMTPFromName:               cleanEnvValue(getEnv("SMTP_FROM_NAME", "Imanya Fancy Goods")),
+		LoadedEnvFiles:             loadedFiles,
+	}
+
+	if strings.EqualFold(cfg.ServerEnv, "production") {
+		if cfg.JWTSecret == defaultJWTSecret || len(cfg.JWTSecret) < 32 {
+			return nil, fmt.Errorf("JWT_SECRET must be set to a random value of at least 32 characters in production")
+		}
 	}
 
 	return cfg, nil
 }
+
+const defaultJWTSecret = "super-secret-key-change-in-production-min-32-chars-long!"
 
 // ValidateSMTPConfig verifies that required SMTP credentials are configured cleanly
 func (c *Config) ValidateSMTPConfig() error {
