@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/logo.jpg" alt="Imanya Fancy Goods logo" width="180" />
+<img src="docs/logo.png" alt="Imanya Fancy Goods logo" width="180" />
 
 # Imanya Fancy Goods
 
