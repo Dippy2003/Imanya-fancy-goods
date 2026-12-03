@@ -123,8 +123,19 @@ func Bootstrap() (*Application, error) {
 		return nil, fmt.Errorf("failed to initialize casbin enforcer: %w", err)
 	}
 
-	// Email / SMTP Validation & Safe Diagnostic Logging (never log SMTP_PASSWORD or full secrets)
-	emailSender := email.NewSMTPMailer(cfg)
+	// Email: Brevo's HTTPS API when BREVO_API_KEY is set (for hosts that block SMTP ports),
+	// otherwise SMTP. Never log passwords or API keys.
+	var emailSender email.EmailSender
+	if cfg.BrevoAPIKey != "" {
+		emailSender = email.NewBrevoMailer(cfg.BrevoAPIKey, cfg.SMTPEmail, cfg.SMTPFromName)
+		if err := emailSender.ValidateConfig(); err != nil {
+			logger.Log.Warnf("Brevo email configuration incomplete: %v", err)
+		} else {
+			logger.Log.Infof("Email delivery: Brevo API as %s", cfg.MaskedSMTPEmail())
+		}
+	} else {
+		emailSender = email.NewSMTPMailer(cfg)
+	}
 	smtpErr := emailSender.ValidateConfig()
 	logger.Log.Infof(
 		"Startup env diagnostics: env_files_loaded=%v smtp_host=%s smtp_port=%d smtp_email_loaded=%t smtp_sender=%s smtp_password_configured=%t smtp_valid=%t",

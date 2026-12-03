@@ -36,6 +36,7 @@ type Config struct {
 	FrontendDistDir            string
 	CloudinaryURL              string
 	CloudinaryFolder           string
+	BrevoAPIKey                string
 	SMTPHost                   string
 	SMTPPort                   int
 	SMTPEmail                  string
@@ -148,6 +149,7 @@ func LoadConfig() (*Config, error) {
 		FrontendDistDir:            cleanEnvValue(getEnv("FRONTEND_DIST_DIR", "")),
 		CloudinaryURL:              cleanEnvValue(getEnv("CLOUDINARY_URL", "")),
 		CloudinaryFolder:           cleanEnvValue(getEnv("CLOUDINARY_FOLDER", "imanya")),
+		BrevoAPIKey:                cleanEnvValue(getEnv("BREVO_API_KEY", "")),
 		SMTPHost:                   cleanEnvValue(getEnv("SMTP_HOST", "smtp.gmail.com")),
 		SMTPPort:                   getEnvAsInt("SMTP_PORT", 587),
 		SMTPEmail:                  cleanEnvValue(getEnv("SMTP_EMAIL", "")),
