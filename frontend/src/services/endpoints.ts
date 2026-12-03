@@ -52,6 +52,11 @@ export interface RegisterInitiatePayload {
 }
 
 export const authApi = {
+  /** Change the signed-in user's own password (staff and customers). */
+  changeOwnPassword: async (data: ChangePasswordPayload) => {
+    const res = await api.post<ApiResponse<{ message: string }>>('/account/password', data);
+    return res.data;
+  },
   login: async (email: string, password: string) => {
     const res = await api.post<ApiResponse<{
       token: string;
