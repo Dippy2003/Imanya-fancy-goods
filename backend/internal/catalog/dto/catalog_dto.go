@@ -115,3 +115,23 @@ type ProductPublicResponse struct {
 	AvailableStock    int                    `json:"available_stock"`
 	Images            []ProductImageResponse `json:"images"`
 }
+
+// ProductImportIssue points at a problem in one spreadsheet row (Row is the Excel row number).
+type ProductImportIssue struct {
+	Row     int    `json:"row"`
+	SKU     string `json:"sku,omitempty"`
+	Column  string `json:"column,omitempty"`
+	Message string `json:"message"`
+}
+
+// ProductImportResult describes what a spreadsheet import will do (preview) or did (import).
+// Nothing is saved when Errors is not empty.
+type ProductImportResult struct {
+	TotalRows     int                  `json:"total_rows"`
+	ToCreate      int                  `json:"to_create"`
+	ToUpdate      int                  `json:"to_update"`
+	NewCategories []string             `json:"new_categories"`
+	Errors        []ProductImportIssue `json:"errors"`
+	Warnings      []ProductImportIssue `json:"warnings"`
+	Imported      bool                 `json:"imported"`
+}

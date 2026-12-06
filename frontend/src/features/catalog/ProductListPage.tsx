@@ -9,9 +9,12 @@ import { Badge } from '../../components/ui/Badge';
 import { Spinner } from '../../components/ui/Spinner';
 import { Modal } from '../../components/ui/Modal';
 import { ProductModal } from './ProductModal';
-import { Plus, Edit2, Trash2, Search, Package, AlertTriangle, Images, X, Percent } from 'lucide-react';
+import { ProductImportModal } from './ProductImportModal';
+import { Plus, Edit2, Trash2, Search, Package, AlertTriangle, Images, X, Percent, FileSpreadsheet, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { notifyCatalogUpdated } from '../../utils/catalogSync';
+
+const PAGE_SIZE = 50;
 
 export const ProductListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,6 +30,10 @@ export const ProductListPage: React.FC = () => {
   const debouncedSearch = useDebounce(search, 300);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
   const [editingProduct, setEditingProduct] = useState<ProductAdmin | null>(null);
   const [previewProduct, setPreviewProduct] = useState<ProductAdmin | null>(null);
   const [activePhotoIdx, setActivePhotoIdx] = useState<number>(0);
@@ -42,9 +49,14 @@ export const ProductListPage: React.FC = () => {
     }
   }, [searchParams]);
 
+  // Go back to the first page whenever the filters change
+  useEffect(() => {
+    setPage(1);
+  }, [selectedCategory, debouncedSearch]);
+
   useEffect(() => {
     loadProducts();
-  }, [selectedCategory, debouncedSearch]);
+  }, [selectedCategory, debouncedSearch, page]);
 
   const loadCategories = async () => {
     try {
@@ -63,9 +75,13 @@ export const ProductListPage: React.FC = () => {
       const res = await adminApi.getProducts({
         category_id: selectedCategory,
         search: debouncedSearch || undefined,
+        page,
+        limit: PAGE_SIZE,
       });
       if (res.success && res.data) {
         setProducts(res.data);
+        setTotalPages(Math.max(1, res.meta?.total_pages || 1));
+        setTotalItems(res.meta?.total_items ?? res.data.length);
       }
     } catch (err) {
       console.error(err);
@@ -94,16 +110,26 @@ export const ProductListPage: React.FC = () => {
             Manage SKUs, product pricing (Rs.), stock indicators, and photo galleries (up to 5 photos)
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setEditingProduct(null);
-            setIsModalOpen(true);
-          }}
-          className="flex items-center gap-1.5"
-        >
-          <Plus className="h-4 w-4" />
-          <span>New Product</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setIsImportOpen(true)}
+            className="flex items-center gap-1.5"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            <span>Import from Excel</span>
+          </Button>
+          <Button
+            onClick={() => {
+              setEditingProduct(null);
+              setIsModalOpen(true);
+            }}
+            className="flex items-center gap-1.5"
+          >
+            <Plus className="h-4 w-4" />
+            <span>New Product</span>
+          </Button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -131,7 +157,7 @@ export const ProductListPage: React.FC = () => {
                   : 'text-gray-500 hover:text-gray-900'
               }`}
             >
-              All Items ({products.length})
+              All Items ({totalItems})
             </button>
             <button
               type="button"
@@ -359,6 +385,33 @@ export const ProductListPage: React.FC = () => {
             </table>
           </div>
         )}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between pt-4 mt-2 border-t border-gray-100 text-xs text-gray-500">
+            <span>
+              Page {page} of {totalPages} · {totalItems} products
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1 || isLoading}
+                className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages || isLoading}
+                className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40"
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </Card>
 
       {/* Multi-Photo Viewer Modal for Admin Inspection */}
@@ -408,6 +461,16 @@ export const ProductListPage: React.FC = () => {
           </div>
         </Modal>
       )}
+
+      <ProductImportModal
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        onImported={() => {
+          notifyCatalogUpdated();
+          loadProducts();
+          loadCategories();
+        }}
+      />
 
       <ProductModal
         isOpen={isModalOpen}

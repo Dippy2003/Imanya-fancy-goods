@@ -163,6 +163,8 @@ func SetupRouter(
 			// Products
 			admin.GET("/products", prodHdlr.List)
 			admin.POST("/products", prodHdlr.Create)
+			admin.GET("/products/import/template", prodHdlr.ImportTemplate)
+			admin.POST("/products/import", prodHdlr.Import)
 			admin.GET("/products/:id", prodHdlr.GetByID)
 			admin.PUT("/products/:id", prodHdlr.Update)
 			admin.DELETE("/products/:id", prodHdlr.Delete)

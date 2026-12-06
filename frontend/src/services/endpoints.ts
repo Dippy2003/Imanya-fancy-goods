@@ -7,6 +7,7 @@ import {
   Product,
   ProductAdmin,
   ProductImage,
+  ProductImportResult,
   StockMovement,
   Supplier,
   PurchaseOrder,
@@ -238,6 +239,21 @@ export const adminApi = {
     const res = await api.post<ApiResponse<ProductImage>>(`/products/${productId}/images`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+    return res.data;
+  },
+  /** Checks (dryRun) or imports an .xlsx/.csv product sheet. Nothing is saved if a row has errors. */
+  importProducts: async (file: File, dryRun: boolean) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await api.post<ApiResponse<ProductImportResult>>('/products/import', formData, {
+      params: dryRun ? { dry_run: 'true' } : undefined,
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 180000,
+    });
+    return res.data;
+  },
+  downloadProductImportTemplate: async () => {
+    const res = await api.get<Blob>('/products/import/template', { responseType: 'blob' });
     return res.data;
   },
   deleteProductImage: async (productId: string, imageId: string) => {

@@ -29,6 +29,8 @@ type ProductService interface {
 	ListPublic(ctx context.Context, filter repository.ProductFilter) ([]dto.ProductPublicResponse, int64, error)
 	UploadImage(ctx context.Context, actorID string, productID string, file *multipart.FileHeader, isPrimary bool, ip, ua string) (*dto.ProductImageResponse, error)
 	DeleteImage(ctx context.Context, actorID string, productID, imageID string, ip, ua string) error
+	ImportProducts(ctx context.Context, actorID, filename string, data []byte, dryRun bool, ip, ua string) (*dto.ProductImportResult, error)
+	ImportTemplate(ctx context.Context) ([]byte, error)
 }
 
 type productService struct {

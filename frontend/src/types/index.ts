@@ -421,6 +421,23 @@ export interface SalesReport {
   }[];
 }
 
+export interface ProductImportIssue {
+  row: number;
+  sku?: string;
+  column?: string;
+  message: string;
+}
+
+export interface ProductImportResult {
+  total_rows: number;
+  to_create: number;
+  to_update: number;
+  new_categories: string[];
+  errors: ProductImportIssue[];
+  warnings: ProductImportIssue[];
+  imported: boolean;
+}
+
 export interface PaginationMeta {
   current_page: number;
   per_page: number;
