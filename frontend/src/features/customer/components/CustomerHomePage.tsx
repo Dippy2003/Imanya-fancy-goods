@@ -1,7 +1,21 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Crown,
+  Diamond,
+  Flower2,
+  Gem,
+  Gift,
+  Glasses,
+  Heart,
+  Palette,
+  Pencil,
+  Ribbon,
+  Scissors,
+  Sparkles,
+  Star,
+  Watch,
   Award,
   CreditCard,
   Layers,
@@ -35,6 +49,11 @@ const imageOf = (p?: Product) => {
 };
 
 const couriers = DELIVERY.couriers.join(' & ');
+
+/** Drop a photo at frontend/public/hero.jpg to show it behind the hero text. */
+const HERO_PHOTO = '/hero.jpg';
+
+const WALLPAPER_ICONS = [Gift, Gem, Sparkles, Pencil, Heart, ShoppingBag, Star, Crown, Watch, Glasses, Palette, Ribbon, Flower2, Scissors, Diamond];
 
 /** Heading used by every section, so they all line up the same way. */
 const SectionHeader: React.FC<{ title: string; subtitle?: string; action?: React.ReactNode }> = ({ title, subtitle, action }) => (
@@ -73,6 +92,14 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
   onQuickView,
 }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [heroPhoto, setHeroPhoto] = useState(false);
+
+  // Only show the hero photo layer once the file has actually loaded
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setHeroPhoto(true);
+    img.src = HERO_PHOTO;
+  }, []);
   const deals = products.filter((p) => p.is_discount_active);
 
   // Categories that have products come first; empty ones are left out unless none have products yet
@@ -92,40 +119,87 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
       {/* ===================================================================== */}
       {/* 1. HERO (full width)                                                  */}
       {/* ===================================================================== */}
-      <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden border-b border-slate-200 bg-gradient-to-b from-[#EEF3F8] to-white">
-        <div className="pointer-events-none absolute -top-48 left-1/2 h-[30rem] w-[56rem] -translate-x-1/2 rounded-full bg-[#2C6291]/10 blur-3xl" />
+      <section className="relative left-1/2 -mt-6 flex w-screen -translate-x-1/2 flex-col overflow-hidden border-b border-slate-200 bg-[#F4F8FB] min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-70px)]">
+        {/* Optional real photo: put a file at frontend/public/hero.jpg and it shows here automatically */}
+        {heroPhoto && (
+          <>
+            <img
+              src={HERO_PHOTO}
+              alt=""
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-white/75" />
+          </>
+        )}
 
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center px-6 pt-16 pb-14 text-center sm:pt-24 sm:pb-20 motion-safe:animate-fade-up">
-          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[#4C9091]">
-            Wholesale &amp; retail · Pettah, Colombo
-          </p>
+        {/* soft brand-colour glows */}
+        <div className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[#2C6291]/20 blur-[110px]" />
+        <div className="pointer-events-none absolute -right-32 top-1/4 h-[30rem] w-[30rem] rounded-full bg-[#4C9091]/20 blur-[110px]" />
+        <div className="pointer-events-none absolute -bottom-40 left-1/3 h-[28rem] w-[40rem] rounded-full bg-[#9AC640]/20 blur-[110px]" />
 
-          <h1 className="mt-5 font-display text-4xl sm:text-6xl font-bold leading-[1.08] tracking-tight text-slate-900">
-            Fancy goods for every shop, at <span className="text-[#2C6291]">import prices</span>
-          </h1>
+        {/* wallpaper of fancy-goods line icons, clear in the middle behind the text */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 grid grid-cols-6 grid-rows-[repeat(9,minmax(0,1fr))] place-items-center sm:grid-cols-9 sm:grid-rows-6 lg:grid-cols-12 [mask-image:radial-gradient(ellipse_55%_50%_at_50%_45%,transparent_35%,black_85%)]"
+        >
+          {Array.from({ length: 72 }, (_, i) => {
+            const Icon = WALLPAPER_ICONS[(i * 7) % WALLPAPER_ICONS.length];
+            return (
+              <Icon
+                key={i}
+                className={`h-6 w-6 sm:h-7 sm:w-7 ${i % 3 === 0 ? 'text-[#4C9091]' : i % 3 === 1 ? 'text-[#2C6291]' : 'text-[#6F9128]'}`}
+                strokeWidth={1.4}
+                style={{ transform: `rotate(${((i * 37) % 50) - 25}deg)`, opacity: 0.16 + ((i * 13) % 5) * 0.03 }}
+              />
+            );
+          })}
+        </div>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600">
-            Gifts, jewellery, hair accessories and stationery, sent from our Pettah warehouse to anywhere in Sri Lanka.
-          </p>
+        <div className="relative flex flex-1 items-center justify-center px-6 py-16">
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center motion-safe:animate-fade-up">
+            <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[#4C9091] shadow-sm backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#9AC640]" />
+              Wholesale &amp; retail<span className="hidden sm:inline">&nbsp;· Pettah, Colombo</span>
+            </p>
 
-          <div className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-            <button
-              onClick={() => onNavigateTab('shop')}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2C6291] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#235077] active:scale-[0.99] sm:w-auto"
-            >
-              Shop all products <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => onNavigateTab('categories')}
-              className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-7 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 sm:w-auto"
-            >
-              Browse categories
-            </button>
+            <h1 className="mt-6 font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900">
+              Fancy goods for every shop, at{' '}
+              <span className="relative whitespace-nowrap text-[#2C6291]">
+                import prices
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 300 12"
+                  preserveAspectRatio="none"
+                  className="absolute -bottom-2 left-0 h-3 w-full text-[#9AC640]"
+                >
+                  <path d="M2 9C60 3 140 1 298 6" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+                </svg>
+              </span>
+            </h1>
+
+            <p className="mt-7 max-w-xl text-base sm:text-lg leading-relaxed text-slate-600">
+              Gifts, jewellery, hair accessories and stationery, sent from our Pettah warehouse to anywhere in Sri Lanka.
+            </p>
+
+            <div className="mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+              <button
+                onClick={() => onNavigateTab('shop')}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2C6291] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#2C6291]/25 transition hover:bg-[#235077] active:scale-[0.99] sm:w-auto"
+              >
+                Shop all products <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => onNavigateTab('categories')}
+                className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-8 py-4 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 sm:w-auto"
+              >
+                Browse categories
+              </button>
+            </div>
           </div>
         </div>
 
         {/* trust strip */}
-        <div className="relative border-t border-slate-200/80 bg-white/70 backdrop-blur">
+        <div className="relative border-t border-slate-200/80 bg-white/85 backdrop-blur">
           <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-slate-200/80 px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
             {[
               { icon: Truck, title: 'Island-wide delivery', text: `${couriers} · ${DELIVERY.days}` },
