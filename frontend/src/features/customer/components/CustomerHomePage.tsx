@@ -21,7 +21,7 @@ import {
 import { Product, Category } from '../../../types';
 import { ProductCard, ProductGrid } from './ProductCard';
 import { formatCurrency } from '../../../utils/formatters';
-import { CONTACT, DELIVERY, FREE_SHIPPING_THRESHOLD } from '../../../config/store';
+import { CONTACT, DELIVERY } from '../../../config/store';
 import { ALL_FAQS } from '../../info/faqContent';
 
 interface CustomerHomePageProps {
@@ -76,125 +76,90 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
       {/* ===================================================================== */}
       {/* 1. HERO                                                               */}
       {/* ===================================================================== */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-[#E6EEF6] via-[#F7F9FC] to-[#E3F1EF] shadow-[0_30px_80px_-40px_rgba(44,98,145,0.45)]">
-        {/* soft light */}
-        <div className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-[#2C6291]/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 right-0 h-[28rem] w-[28rem] rounded-full bg-[#9AC640]/20 blur-3xl" />
-        <div className="pointer-events-none absolute top-10 right-1/3 h-64 w-64 rounded-full bg-[#4C9091]/15 blur-3xl" />
+      <section className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-b from-[#E8EFF7] via-[#F6F9FC] to-[#EAF4EC] shadow-[0_30px_80px_-40px_rgba(44,98,145,0.4)]">
+        {/* faint dot pattern, fading out towards the edges */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
+          style={{ backgroundImage: 'radial-gradient(rgba(44,98,145,0.18) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
+        />
+        <div className="pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[48rem] -translate-x-1/2 rounded-full bg-[#2C6291]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-48 left-1/2 h-[24rem] w-[60rem] -translate-x-1/2 rounded-full bg-[#9AC640]/20 blur-3xl" />
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-20">
-          {/* Left: message */}
-          <div className="lg:col-span-6 flex flex-col justify-center motion-safe:animate-fade-up">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white bg-white/70 py-1 pl-1 pr-3 text-xs text-slate-600 shadow-sm backdrop-blur">
-              <span className="rounded-full bg-[#2C6291] px-2 py-0.5 text-[11px] font-bold text-white">New</span>
-              <span>
-                Island-wide delivery with <strong className="text-slate-900">{DELIVERY.couriers.join(' & ')}</strong>
-              </span>
-            </div>
+        {/* what we sell, floating at the edges (large screens only) */}
+        {[
+          { icon: Gift, label: 'Gifts', pos: 'left-[6%] top-[22%]', tint: 'text-[#2C6291] bg-[#EBF2F7]' },
+          { icon: Sparkles, label: 'Jewellery', pos: 'right-[7%] top-[18%]', tint: 'text-[#4C9091] bg-[#EEF6F6]' },
+          { icon: Award, label: 'Hair accessories', pos: 'left-[9%] bottom-[20%]', tint: 'text-[#6F9128] bg-[#F4F9EC]' },
+          { icon: Layers, label: 'Stationery', pos: 'right-[9%] bottom-[24%]', tint: 'text-[#2C6291] bg-[#EBF2F7]' },
+        ].map(({ icon: Icon, label, pos, tint }, i) => (
+          <div
+            key={label}
+            aria-hidden="true"
+            className={`absolute ${pos} hidden xl:flex items-center gap-2 rounded-2xl border border-white/80 bg-white/70 py-2 pl-2 pr-3.5 text-xs font-semibold text-slate-700 shadow-xl shadow-slate-900/5 backdrop-blur-xl motion-safe:animate-float`}
+            style={{ animationDelay: `${i * 0.9}s` }}
+          >
+            <span className={`grid h-7 w-7 place-items-center rounded-lg ${tint}`}>
+              <Icon className="h-4 w-4" />
+            </span>
+            {label}
+          </div>
+        ))}
 
-            <h1 className="mt-6 font-display text-4xl sm:text-5xl lg:text-6xl font-light leading-[1.05] tracking-tight text-slate-800">
-              Fancy goods for <span className="font-extrabold text-slate-900">every shop</span>
-              <br />
-              <span className="bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#6F9128] bg-clip-text font-extrabold text-transparent">
-                at import prices
-              </span>
-            </h1>
-
-            <p className="mt-5 max-w-md text-sm sm:text-base leading-relaxed text-slate-600">
-              Gifts, jewellery, hair accessories and stationery, straight from our Pettah warehouse to your door. Order online, pay by bank
-              transfer and confirm on WhatsApp.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => onNavigateTab('shop')}
-                className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2C6291] to-[#3D7FB4] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#2C6291]/30 transition hover:shadow-xl hover:shadow-[#2C6291]/40 active:scale-[0.98]"
-              >
-                Shop now
-                <span className="grid h-5 w-5 place-items-center rounded-md bg-white/20 transition group-hover:translate-x-0.5">
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </button>
-              <a
-                href={CONTACT.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
-              >
-                <MessageCircle className="h-4 w-4 text-emerald-600" />
-                Ask on WhatsApp
-              </a>
-            </div>
-
-            <div className="mt-10 grid grid-cols-3 gap-4 text-xs text-slate-500 sm:flex sm:items-center sm:gap-8">
-              <div>
-                <p className="font-display text-xl sm:text-2xl font-bold text-slate-900">{products.length || '—'}</p>
-                <p>products in stock</p>
-              </div>
-              <div className="hidden h-8 w-px bg-slate-200 sm:block" />
-              <div>
-                <p className="font-display text-xl sm:text-2xl font-bold text-slate-900">{categories.length || '—'}</p>
-                <p>categories</p>
-              </div>
-              <div className="hidden h-8 w-px bg-slate-200 sm:block" />
-              <div>
-                <p className="font-display text-xl sm:text-2xl font-bold text-slate-900">{DELIVERY.days}</p>
-                <p>delivery time</p>
-              </div>
-            </div>
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center px-6 py-16 text-center sm:py-24 lg:py-28 motion-safe:animate-fade-up">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white bg-white/70 py-1 pl-1 pr-3 text-xs text-slate-600 shadow-sm backdrop-blur">
+            <span className="rounded-full bg-[#2C6291] px-2 py-0.5 text-[11px] font-bold text-white">New</span>
+            <span>
+              Island-wide delivery with <strong className="text-slate-900">{DELIVERY.couriers.join(' & ')}</strong>
+            </span>
           </div>
 
-          {/* Right: arched "windows" with the logo and what we sell (no product photos) */}
-          <div className="lg:col-span-6 relative min-h-[340px] sm:min-h-[440px]" aria-hidden="true">
-            <div className="absolute inset-x-0 bottom-0 top-6 grid grid-cols-3 items-end gap-3 sm:gap-5">
-              {[
-                'h-[70%] from-[#9DBEDC] via-[#CFE0EE] to-[#F3F7FB]',
-                'h-full from-[#2C6291] via-[#7FA9C9] to-[#E7F0E1]',
-                'h-[70%] from-[#8CC0BF] via-[#D5E9E3] to-[#F4F9EC]',
-              ].map((cls, i) => (
-                <div
-                  key={i}
-                  className={`relative overflow-hidden rounded-t-full border-[6px] border-white/90 bg-gradient-to-b shadow-[0_25px_50px_-20px_rgba(44,98,145,0.45)] ${cls}`}
-                >
-                  {/* soft "horizon" hills inside each window */}
-                  <div className="absolute -bottom-10 -left-6 h-28 w-[140%] rounded-[100%] bg-white/50 blur-sm" />
-                  <div className="absolute -bottom-14 left-1/3 h-28 w-[120%] rounded-[100%] bg-[#9AC640]/25 blur-sm" />
-                  <div className="absolute left-1/2 top-[18%] h-10 w-10 -translate-x-1/2 rounded-full bg-white/60 blur-md" />
-                </div>
-              ))}
-            </div>
+          <h1 className="mt-7 font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-light tracking-tight text-slate-800">
+            Fancy goods for <span className="font-extrabold text-slate-900">every shop</span>
+            <br />
+            <span className="bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#6F9128] bg-clip-text font-extrabold text-transparent">
+              at import prices
+            </span>
+          </h1>
 
-            {/* logo in a glass circle over the middle window */}
-            <div className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2">
-              <div className="grid h-28 w-28 sm:h-36 sm:w-36 place-items-center rounded-full border border-white/80 bg-white/60 shadow-2xl shadow-[#2C6291]/20 backdrop-blur-xl motion-safe:animate-float">
-                <img src="/logo.png" alt="" className="h-20 w-20 sm:h-24 sm:w-24 rounded-full bg-white object-contain p-1" />
-              </div>
-            </div>
+          <p className="mt-6 max-w-xl text-sm sm:text-base leading-relaxed text-slate-600">
+            Gifts, jewellery, hair accessories and stationery, straight from our Pettah warehouse to your door. Order online, pay by bank
+            transfer and confirm on WhatsApp.
+          </p>
 
-            {/* floating labels for what we sell */}
+          <div className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+            <button
+              onClick={() => onNavigateTab('shop')}
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2C6291] to-[#3D7FB4] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#2C6291]/30 transition hover:shadow-xl hover:shadow-[#2C6291]/40 active:scale-[0.98] sm:w-auto"
+            >
+              Shop now
+              <span className="grid h-5 w-5 place-items-center rounded-md bg-white/20 transition group-hover:translate-x-0.5">
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </button>
+            <a
+              href={CONTACT.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-7 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 sm:w-auto"
+            >
+              <MessageCircle className="h-4 w-4 text-emerald-600" />
+              Ask on WhatsApp
+            </a>
+          </div>
+
+          <div className="mt-12 grid w-full max-w-lg grid-cols-3 divide-x divide-slate-200/80 rounded-2xl border border-white bg-white/60 py-4 shadow-sm backdrop-blur">
             {[
-              { icon: Gift, label: 'Gifts', pos: 'left-0 top-[22%]', tint: 'text-[#2C6291] bg-[#EBF2F7]' },
-              { icon: Sparkles, label: 'Jewellery', pos: 'right-0 top-[12%]', tint: 'text-[#4C9091] bg-[#EEF6F6]' },
-              { icon: Award, label: 'Hair accessories', pos: 'right-2 top-[58%]', tint: 'text-[#6F9128] bg-[#F4F9EC]' },
-              { icon: Layers, label: 'Stationery', pos: 'left-3 top-[66%]', tint: 'text-[#2C6291] bg-[#EBF2F7]' },
-            ].map(({ icon: Icon, label, pos, tint }, i) => (
-              <div
-                key={label}
-                className={`absolute ${pos} hidden sm:flex items-center gap-2 rounded-2xl border border-white/80 bg-white/75 py-2 pl-2 pr-3.5 text-xs font-semibold text-slate-700 shadow-xl shadow-slate-900/10 backdrop-blur-xl motion-safe:animate-float`}
-                style={{ animationDelay: `${i * 0.8}s` }}
-              >
-                <span className={`grid h-7 w-7 place-items-center rounded-lg ${tint}`}>
-                  <Icon className="h-4 w-4" />
-                </span>
-                {label}
+              [products.length || '—', 'products'],
+              [categories.length || '—', 'categories'],
+              [DELIVERY.days, 'delivery'],
+            ].map(([value, label]) => (
+              <div key={label as string} className="px-2">
+                <p className="whitespace-nowrap font-display text-lg sm:text-2xl font-bold text-slate-900">{value}</p>
+                <p className="text-[11px] sm:text-xs text-slate-500">{label}</p>
               </div>
             ))}
-
-            <div className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white bg-white/90 px-3.5 py-1.5 text-[11px] font-medium text-slate-600 shadow-lg backdrop-blur">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
-              Free delivery over {formatCurrency(FREE_SHIPPING_THRESHOLD)}
-            </div>
           </div>
+
         </div>
       </section>
 
