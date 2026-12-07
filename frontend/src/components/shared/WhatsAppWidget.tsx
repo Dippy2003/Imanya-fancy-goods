@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MessageSquare, X, ChevronRight, CreditCard, ExternalLink } from 'lucide-react';
+import { chatApi } from '../../services/endpoints';
+import { ShopAssistantWidget } from './ShopAssistant';
 
 interface WhatsAppWidgetProps {
   onOpenBankDetails?: () => void;
@@ -9,6 +11,20 @@ export const WhatsAppWidget: React.FC<WhatsAppWidgetProps> = ({
   onOpenBankDetails,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  // When the server has the shop assistant switched on, it replaces this menu. Its chat
+  // window has its own "Talk to a person" WhatsApp button.
+  const [assistantEnabled, setAssistantEnabled] = useState(false);
+
+  useEffect(() => {
+    chatApi
+      .getStatus()
+      .then((res) => setAssistantEnabled(Boolean(res.data?.enabled)))
+      .catch(() => setAssistantEnabled(false));
+  }, []);
+
+  if (assistantEnabled) {
+    return <ShopAssistantWidget />;
+  }
 
   return (
     <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 font-sans">

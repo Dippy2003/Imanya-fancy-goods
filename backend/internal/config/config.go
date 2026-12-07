@@ -42,6 +42,10 @@ type Config struct {
 	SMTPEmail                  string
 	SMTPPassword               string
 	SMTPFromName               string
+	ChatbotProvider            string
+	ChatbotModel               string
+	AnthropicAPIKey            string
+	GroqAPIKey                 string
 	LoadedEnvFiles             []string
 }
 
@@ -155,6 +159,10 @@ func LoadConfig() (*Config, error) {
 		SMTPEmail:                  cleanEnvValue(getEnv("SMTP_EMAIL", "")),
 		SMTPPassword:               cleanEnvValue(getEnv("SMTP_PASSWORD", "")),
 		SMTPFromName:               cleanEnvValue(getEnv("SMTP_FROM_NAME", "Imanya Fancy Goods")),
+		ChatbotProvider:            cleanEnvValue(getEnv("CHATBOT_PROVIDER", "")),
+		ChatbotModel:               cleanEnvValue(getEnv("CHATBOT_MODEL", "")),
+		AnthropicAPIKey:            cleanEnvValue(getEnv("ANTHROPIC_API_KEY", "")),
+		GroqAPIKey:                 cleanEnvValue(getEnv("GROQ_API_KEY", "")),
 		LoadedEnvFiles:             loadedFiles,
 	}
 

@@ -37,6 +37,7 @@ An online storefront for customers and a full back office for staff: catalogue, 
 - Order tracking by order number and WhatsApp number, with courier and tracking number once shipped
 - Bank transfer payment, confirmed over WhatsApp
 - FAQ, Shipping & Delivery and About pages
+- **Shop assistant**: an AI chatbot (gpt-oss-120b on Groq, or Claude) that answers questions about products, prices, delivery, payment and order status
 
 </td>
 <td width="50%" valign="top">
@@ -106,6 +107,7 @@ flowchart LR
 | **Images** | Cloudinary when `CLOUDINARY_URL` is set, otherwise the local `uploads/` folder |
 | **Email** | Brevo HTTPS API when `BREVO_API_KEY` is set, otherwise Gmail SMTP |
 | **Messaging** | Prefilled `wa.me` order links, optional WhatsApp Business Cloud API |
+| **Shop assistant** | Groq (`openai/gpt-oss-120b`) or the Claude API, chosen with `CHATBOT_PROVIDER`; off until that provider's key is set |
 | **Hosting** | Vercel (frontend) and Render (API) |
 
 The backend has one package per business area (`catalog`, `orders`, `inventory`, `procurement` and so on), each split into `model`, `repository`, `service`, `handler` and `dto`.
@@ -124,6 +126,7 @@ The backend has one package per business area (`catalog`, `orders`, `inventory`,
 │   │   ├── auth/               # Login, JWT, OTP registration, password reset
 │   │   ├── carts/              # Session & customer carts
 │   │   ├── catalog/            # Categories, products, images, discounts, MOQ, sitemap
+│   │   ├── chatbot/            # Shop assistant: store facts, read-only tools, Groq and Claude backends
 │   │   ├── config/             # Environment configuration
 │   │   ├── customers/          # Customer profiles, addresses, photos, admin directory
 │   │   ├── inventory/          # Stock balances & movement ledger
@@ -252,8 +255,30 @@ The live site runs entirely on free plans.
 | `BREVO_API_KEY` | Brevo API key (`xkeysib-…`) with Transactional email access |
 | `SMTP_EMAIL` | Verified sender address |
 | `SMTP_FROM_NAME` | `Imanya Fancy Goods` |
+| `CHATBOT_PROVIDER` | `groq` or `claude`: which AI answers customers in the shop assistant |
+| `GROQ_API_KEY` | Groq API key (`gsk_…`) for the shop assistant |
+| `ANTHROPIC_API_KEY` | Claude API key, if `CHATBOT_PROVIDER=claude` |
+| `CHATBOT_MODEL` | Optional. Default `openai/gpt-oss-120b` on Groq, `claude-opus-5-5` on Claude |
 
 Render's free plan blocks outgoing SMTP, which is why live email goes through Brevo's HTTPS API. Free instances also sleep after about 15 minutes without traffic; the first request afterwards takes up to a minute.
+
+</details>
+
+<details>
+<summary><b>Shop assistant (chatbot)</b></summary>
+
+The help button on the storefront offers an AI shop assistant when the chosen provider's key is set (`CHATBOT_PROVIDER` plus `GROQ_API_KEY` or `ANTHROPIC_API_KEY`). It answers from:
+
+- the store facts in [`backend/internal/chatbot/knowledge.go`](backend/internal/chatbot/knowledge.go) (keep them in step with `frontend/src/config/store.ts` and the FAQ), and
+- four read-only tools: product search, categories, membership tiers, and one order's status, which needs both the order number and the WhatsApp number used for it, like the Track Order page.
+
+Products named in an answer are shown under it as cards with photo, price and a link. Customers can switch the chat to Sinhala (සිංහල); the Sinhala shop words the assistant should use are listed in `knowledge.go`.
+
+It cannot place, change or cancel orders, and it never gives bank account numbers. Questions without a confirmed answer (returns, delivery charges under the free-delivery amount, membership benefits and so on) are sent to WhatsApp; move each into the store facts once the shop confirms it. The browser keeps the conversation (last 12 messages); the server keeps nothing and does not log what customers type. Each visitor can send 30 questions per 10 minutes.
+
+Groq's free plan allows 8,000 tokens a minute and 1,000 requests a day for `openai/gpt-oss-120b`. One answer uses about 3,000–7,000 tokens, so the free plan serves only one or two answers a minute across all visitors; customers then see "busy, try again". Groq's paid Developer plan raises these limits.
+
+To try the assistant against the real provider with made-up shop data: `CHATBOT_LIVE_TEST=1 GROQ_API_KEY=… go test ./internal/chatbot -run TestLiveConversation -v` (from `backend/`).
 
 </details>
 
