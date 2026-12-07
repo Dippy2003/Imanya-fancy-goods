@@ -6,6 +6,23 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+      },
+      keyframes: {
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-8px)' },
+        },
+        'fade-up': {
+          from: { opacity: '0', transform: 'translateY(14px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        float: 'float 6s ease-in-out infinite',
+        'fade-up': 'fade-up 0.7s ease-out both',
+      },
       colors: {
         // Official Brand Color Palette:
         // 1. IMANYA BLUE: #2C6291

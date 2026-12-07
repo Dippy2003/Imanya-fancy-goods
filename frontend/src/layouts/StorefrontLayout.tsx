@@ -55,7 +55,7 @@ export const StorefrontLayout: React.FC = () => {
       <footer className="bg-white border-t border-slate-200 mt-12 text-slate-600 font-sans">
         {/* Top Feature Highlights Bar */}
         <div className="border-b border-slate-100 bg-slate-50/60 py-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-5 sm:gap-6">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-[#EBF2F7] text-[#2C6291] flex items-center justify-center shrink-0 border border-[#2C6291]/20">
                 <Truck className="h-5 w-5" />
@@ -99,9 +99,9 @@ export const StorefrontLayout: React.FC = () => {
         </div>
 
         {/* Main Footer Links */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-8">
           {/* Brand Info */}
-          <div className="space-y-3 md:col-span-1">
+          <div className="space-y-3 col-span-2 lg:col-span-1">
             <div className="flex items-center gap-3">
               <img
                 src="/logo.png"
@@ -223,7 +223,7 @@ export const StorefrontLayout: React.FC = () => {
           </div>
 
           {/* Contact & Desk Info */}
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 col-span-2 lg:col-span-1">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
               Logistics Desk
             </h4>
@@ -258,9 +258,7 @@ export const StorefrontLayout: React.FC = () => {
         <div className="border-t border-slate-100 py-5 pb-20 bg-slate-50/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <p>&copy; {new Date().getFullYear()} Imanya Fancy Goods. All rights reserved.</p>
-            <p className="text-[11px] text-slate-400">
-              Enterprise PostgreSQL 18.7 Transactional Architecture
-            </p>
+            <p className="text-[11px] text-slate-400">Pettah, Colombo 11, Sri Lanka</p>
           </div>
         </div>
       </footer>
