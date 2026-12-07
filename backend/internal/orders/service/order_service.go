@@ -1,5 +1,7 @@
 package service
 
+const farderDomesticCourier = "Farder Domestic"
+
 import (
 	"context"
 	"crypto/rand"
@@ -572,6 +574,9 @@ func (s *orderService) UpdateStatus(ctx context.Context, actorID, orderID, newSt
 			if strings.TrimSpace(order.CourierName) == "" {
 				return errors.New("add the courier details before marking this order as shipped")
 			}
+			if strings.TrimSpace(order.CourierName) != farderDomesticCourier {
+				return errors.New("courier must be Farder Domestic")
+			}
 			// Goods leave the warehouse now: deduct them from physical stock
 			for _, it := range order.Items {
 				refID := fmt.Sprintf("ORD-%s", order.OrderNumber)
@@ -664,6 +669,10 @@ func (s *orderService) UpdateShipping(ctx context.Context, actorID, orderID stri
 	tracking := strings.TrimSpace(req.TrackingNumber)
 	trackingURL := strings.TrimSpace(req.TrackingURL)
 	notes := strings.TrimSpace(req.ShippingNotes)
+
+	if courier != "" && courier != farderDomesticCourier {
+		return nil, errors.New("courier must be Farder Domestic")
+	}
 
 	if trackingURL != "" {
 		u, err := url.Parse(trackingURL)

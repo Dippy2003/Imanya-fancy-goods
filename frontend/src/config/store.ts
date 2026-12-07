@@ -6,7 +6,7 @@ export const FREE_SHIPPING_THRESHOLD = 25000;
 
 export const DELIVERY = {
   area: 'Island-wide (all districts of Sri Lanka)',
-  couriers: ['Domex', 'Pronto'],
+  couriers: ['Farder Domestic'],
   /** Usual time from dispatch to delivery. */
   days: '2–4 days',
 };

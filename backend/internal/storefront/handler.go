@@ -75,11 +75,11 @@ var staticPages = map[string]PageMeta{
 	},
 	"/faq": {
 		Title:       BuildTitle("Frequently Asked Questions"),
-		Description: "How to order, pay by bank transfer, get island-wide delivery with Domex and Pronto, and track your order with Imanya Fancy Goods.",
+		Description: "How to order, pay by bank transfer, get island-wide delivery with Farder Domestic, and track your order with Imanya Fancy Goods.",
 	},
 	"/shipping": {
 		Title:       BuildTitle("Shipping & Delivery"),
-		Description: "Island-wide delivery across Sri Lanka with Domex and Pronto, usually in 2–4 days. Free delivery on orders of Rs. 25,000 or more.",
+		Description: "Island-wide delivery across Sri Lanka with Farder Domestic, usually in 2–4 days. Free delivery on orders of Rs. 25,000 or more.",
 	},
 	"/about": {
 		Title:       BuildTitle("About Us"),

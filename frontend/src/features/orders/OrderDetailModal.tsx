@@ -7,8 +7,7 @@ import { Order } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { MessageSquare, Clock, MapPin, User, CheckCircle2, CreditCard, ShieldCheck, XCircle, FileCheck2, Truck, ExternalLink } from 'lucide-react';
 
-/** Suggestions only: staff can type any courier name. */
-const COURIER_SUGGESTIONS = ['Domex', 'Pronto Lanka', 'Koombiyo', 'Prompt Xpress', 'Certis Lanka', 'Sri Lanka Post', 'Own delivery'];
+const COURIER_NAME = 'Farder Domestic';
 
 interface OrderDetailModalProps {
   isOpen: boolean;
@@ -33,7 +32,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   const [waStatus, setWaStatus] = useState(order.whatsapp_notification_status || '');
   const [waError, setWaError] = useState(order.whatsapp_notification_error || '');
   const [error, setError] = useState<string | null>(null);
-  const [courierName, setCourierName] = useState(order.courier_name || '');
+  const [courierName, setCourierName] = useState(order.courier_name || COURIER_NAME);
   const [trackingNumber, setTrackingNumber] = useState(order.tracking_number || '');
   const [trackingUrl, setTrackingUrl] = useState(order.tracking_url || '');
   const [shippingNotes, setShippingNotes] = useState(order.shipping_notes || '');
@@ -42,7 +41,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
   React.useEffect(() => {
     setCurrentOrder(order);
-    setCourierName(order.courier_name || '');
+    setCourierName(COURIER_NAME);
     setTrackingNumber(order.tracking_number || '');
     setTrackingUrl(order.tracking_url || '');
     setShippingNotes(order.shipping_notes || '');
@@ -334,21 +333,14 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label className="text-[11px] font-semibold text-indigo-950">
               Courier *
-              <input
-                type="text"
-                list="courier-suggestions"
+              <select
                 value={courierName}
                 onChange={(e) => setCourierName(e.target.value)}
-                placeholder="e.g. Domex"
-                maxLength={100}
                 disabled={currentOrder.status === 'CANCELLED' || isSavingShipping}
                 className="mt-1 w-full rounded-lg border border-indigo-200 bg-white p-2 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <datalist id="courier-suggestions">
-                {COURIER_SUGGESTIONS.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
+              >
+                <option value={COURIER_NAME}>{COURIER_NAME}</option>
+              </select>
             </label>
             <label className="text-[11px] font-semibold text-indigo-950">
               Tracking number

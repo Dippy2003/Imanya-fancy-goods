@@ -78,28 +78,35 @@ func TestShippingWorkflow(t *testing.T) {
 		t.Fatalf("expected shipping without courier to fail, got %v", err)
 	}
 
+	if _, err := svc.UpdateShipping(ctx, "admin-1", order.ID, &dto.UpdateShippingRequest{
+		CourierName: "Domex",
+	}, "127.0.0.1", "test"); err == nil ||
+		!strings.Contains(err.Error(), "Farder Domestic") {
+		t.Fatalf("expected another courier name to be rejected, got %v", err)
+	}
+
 	// Tracking links must be http(s)
 	for _, bad := range []string{"javascript:alert(1)", "domex.lk/track", "ftp://x.lk/1"} {
 		if _, err := svc.UpdateShipping(ctx, "admin-1", order.ID, &dto.UpdateShippingRequest{
-			CourierName: "Domex", TrackingURL: bad,
+			CourierName: "Farder Domestic", TrackingURL: bad,
 		}, "127.0.0.1", "test"); err == nil {
 			t.Fatalf("expected tracking link %q to be rejected", bad)
 		}
 	}
 
 	saved, err := svc.UpdateShipping(ctx, "admin-1", order.ID, &dto.UpdateShippingRequest{
-		CourierName: "  Domex  ", TrackingNumber: "DX-55821", TrackingURL: "https://www.domex.lk/track?id=DX-55821",
+		CourierName: "  Farder Domestic  ", TrackingNumber: "DX-55821", TrackingURL: "https://www.domex.lk/track?id=DX-55821",
 		ShippingNotes: "Expected in 2-3 working days",
 	}, "127.0.0.1", "test")
 	if err != nil {
 		t.Fatalf("UpdateShipping: %v", err)
 	}
-	if saved.CourierName != "Domex" || saved.TrackingNumber != "DX-55821" || saved.ShippingNotes == "" || saved.Status != "PROCESSING" {
+	if saved.CourierName != "Farder Domestic" || saved.TrackingNumber != "DX-55821" || saved.ShippingNotes == "" || saved.Status != "PROCESSING" {
 		t.Fatalf("shipping details not saved correctly: %+v", saved)
 	}
 
 	// Ship: stock leaves the warehouse now
-	shipped, err := svc.UpdateStatus(ctx, "admin-1", order.ID, "SHIPPED", "Handed to Domex", "127.0.0.1", "test")
+	shipped, err := svc.UpdateStatus(ctx, "admin-1", order.ID, "SHIPPED", "Handed to Farder Domestic", "127.0.0.1", "test")
 	if err != nil {
 		t.Fatalf("SHIPPED: %v", err)
 	}
@@ -119,7 +126,7 @@ func TestShippingWorkflow(t *testing.T) {
 	}
 	// ...but a typo in the tracking number can still be corrected
 	fixed, err := svc.UpdateShipping(ctx, "admin-1", order.ID, &dto.UpdateShippingRequest{
-		CourierName: "Domex", TrackingNumber: "DX-55812", TrackingURL: "https://www.domex.lk/track?id=DX-55812",
+		CourierName: "Farder Domestic", TrackingNumber: "DX-55812", TrackingURL: "https://www.domex.lk/track?id=DX-55812",
 	}, "127.0.0.1", "test")
 	if err != nil || fixed.TrackingNumber != "DX-55812" || fixed.Status != "SHIPPED" {
 		t.Fatalf("expected tracking correction on shipped order, got err=%v order=%+v", err, fixed)
@@ -130,7 +137,7 @@ func TestShippingWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetGuestOrder: %v", err)
 	}
-	if tracked.CourierName != "Domex" || tracked.TrackingNumber != "DX-55812" || tracked.TrackingURL == "" {
+	if tracked.CourierName != "Farder Domestic" || tracked.TrackingNumber != "DX-55812" || tracked.TrackingURL == "" {
 		t.Fatalf("guest tracking is missing shipment details: %+v", tracked)
 	}
 
@@ -176,7 +183,7 @@ func TestCompleteWithoutShippingStillDeductsOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GuestCheckout: %v", err)
 	}
-	if _, err := svc.UpdateShipping(ctx, "admin-1", pending.ID, &dto.UpdateShippingRequest{CourierName: "Pronto"}, "127.0.0.1", "test"); err != nil {
+	if _, err := svc.UpdateShipping(ctx, "admin-1", pending.ID, &dto.UpdateShippingRequest{CourierName: "Farder Domestic"}, "127.0.0.1", "test"); err != nil {
 		t.Fatalf("shipping details can be prepared early: %v", err)
 	}
 	if _, err := svc.UpdateStatus(ctx, "admin-1", pending.ID, "SHIPPED", "", "127.0.0.1", "test"); err == nil {
@@ -187,7 +194,7 @@ func TestCompleteWithoutShippingStillDeductsOnce(t *testing.T) {
 	if _, err := svc.UpdateStatus(ctx, "admin-1", pending.ID, "CANCELLED", "Out of area", "127.0.0.1", "test"); err != nil {
 		t.Fatalf("CANCELLED: %v", err)
 	}
-	if _, err := svc.UpdateShipping(ctx, "admin-1", pending.ID, &dto.UpdateShippingRequest{CourierName: "Pronto"}, "127.0.0.1", "test"); err == nil {
+	if _, err := svc.UpdateShipping(ctx, "admin-1", pending.ID, &dto.UpdateShippingRequest{CourierName: "Farder Domestic"}, "127.0.0.1", "test"); err == nil {
 		t.Fatal("expected shipping details on a cancelled order to be rejected")
 	}
 }
