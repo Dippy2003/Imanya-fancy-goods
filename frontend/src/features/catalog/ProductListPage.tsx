@@ -93,11 +93,18 @@ export const ProductListPage: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this product?')) return;
+    if (
+      !window.confirm(
+        'Delete this product?\n\nIt will be removed from the shop, admin lists and customer carts. ' +
+          'If it was ordered before, those past orders and stock records will still show its name and price.'
+      )
+    )
+      return;
     try {
-      await adminApi.deleteProduct(id);
+      const res: any = await adminApi.deleteProduct(id);
       notifyCatalogUpdated();
       await loadProducts();
+      alert(res?.message || 'Product deleted.');
     } catch (err: any) {
       alert(err.response?.data?.error?.message || 'Failed to delete product');
     }

@@ -60,12 +60,17 @@ func (h *ProductHandler) Delete(c *gin.Context) {
 	id := c.Param("id")
 	actorID := middleware.GetCurrentUserID(c)
 
-	if err := h.productService.Delete(c.Request.Context(), actorID, id, c.ClientIP(), c.Request.UserAgent()); err != nil {
+	archived, err := h.productService.Delete(c.Request.Context(), actorID, id, c.ClientIP(), c.Request.UserAgent())
+	if err != nil {
 		response.BadRequest(c, err.Error())
 		return
 	}
 
-	response.Success(c, http.StatusOK, gin.H{"message": "Product deleted successfully"})
+	message := "Product deleted."
+	if archived {
+		message = "Product deleted. Past orders and stock records still show its name and price."
+	}
+	response.Success(c, http.StatusOK, gin.H{"message": message, "kept_history": archived})
 }
 
 func (h *ProductHandler) GetByID(c *gin.Context) {

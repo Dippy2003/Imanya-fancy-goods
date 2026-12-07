@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"mime/multipart"
+	"strings"
 	"time"
 
 	"distribution-management/internal/audit/service"
@@ -21,7 +22,7 @@ import (
 type ProductService interface {
 	Create(ctx context.Context, actorID string, req *dto.CreateProductRequest, ip, ua string) (*dto.ProductAdminResponse, error)
 	Update(ctx context.Context, actorID string, id string, req *dto.UpdateProductRequest, ip, ua string) (*dto.ProductAdminResponse, error)
-	Delete(ctx context.Context, actorID string, id string, ip, ua string) error
+	Delete(ctx context.Context, actorID string, id string, ip, ua string) (archived bool, err error)
 	GetAdminByID(ctx context.Context, id string) (*dto.ProductAdminResponse, error)
 	GetPublicByID(ctx context.Context, id string) (*dto.ProductPublicResponse, error)
 	GetPublicBySlug(ctx context.Context, slug string) (*dto.ProductPublicResponse, error)
@@ -249,23 +250,47 @@ func (s *productService) Update(ctx context.Context, actorID string, id string, 
 	return toProductAdminResponse(freshProduct), nil
 }
 
-func (s *productService) Delete(ctx context.Context, actorID string, id string, ip, ua string) error {
+func (s *productService) Delete(ctx context.Context, actorID string, id string, ip, ua string) (bool, error) {
 	product, err := s.repo.GetByID(ctx, id)
 	if err != nil {
-		return errors.New("product not found")
+		return false, errors.New("product not found")
 	}
 
-	if product.Stock != nil && product.Stock.CurrentStock > 0 {
-		return errors.New("cannot delete a product that still has inventory on hand. Please write off or adjust stock to zero first")
+	// Orders that are still being handled need the product to be packed and delivered.
+	// Finished (completed or cancelled) orders keep their own copy of the name, SKU and price.
+	if s.db != nil {
+		var rows []struct{ OrderNumber string }
+		if err := s.db.WithContext(ctx).Table("orders").
+			Select("orders.order_number").
+			Joins("JOIN order_items ON order_items.order_id = orders.id").
+			Where("order_items.product_id = ? AND orders.status NOT IN ?", id, []string{"COMPLETED", "CANCELLED"}).
+			Group("orders.order_number, orders.created_at").
+			Order("orders.created_at").
+			Scan(&rows).Error; err != nil {
+			return false, errors.New("could not check the orders for this product, please try again")
+		}
+		open := make([]string, 0, len(rows))
+		for _, r := range rows {
+			open = append(open, r.OrderNumber)
+		}
+		if len(open) > 0 {
+			return false, fmt.Errorf("%s is in %d unfinished order(s): %s. Complete or cancel them first, then delete the product",
+				product.SKU, len(open), strings.Join(open, ", "))
+		}
 	}
 
-	if err := s.repo.Delete(ctx, id); err != nil {
-		return err
+	archived, err := s.repo.Delete(ctx, id)
+	if err != nil {
+		return false, errors.New("could not delete the product, please try again")
 	}
 
-	s.auditService.LogAction(ctx, &actorID, "DELETE_PRODUCT", "products", id, product, nil, ip, ua)
+	action := "DELETE_PRODUCT"
+	if archived {
+		action = "DELETE_PRODUCT_KEEP_HISTORY"
+	}
+	s.auditService.LogAction(ctx, &actorID, action, "products", id, product, nil, ip, ua)
 
-	return nil
+	return archived, nil
 }
 
 func (s *productService) GetAdminByID(ctx context.Context, id string) (*dto.ProductAdminResponse, error) {
