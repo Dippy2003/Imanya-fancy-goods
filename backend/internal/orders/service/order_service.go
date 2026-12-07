@@ -1,7 +1,5 @@
 package service
 
-const farderDomesticCourier = "Farder Domestic"
-
 import (
 	"context"
 	"crypto/rand"
@@ -31,6 +29,8 @@ import (
 
 	"gorm.io/gorm"
 )
+
+const farderDomesticCourier = "Farder Domestic"
 
 type OrderService interface {
 	Checkout(ctx context.Context, sessionID string, customerIDOpt *string, req *dto.CheckoutRequest, ip, ua string) (*dto.OrderResponse, error)
