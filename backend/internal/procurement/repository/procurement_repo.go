@@ -42,9 +42,9 @@ func (r *procurementRepository) GetPOByID(ctx context.Context, id string) (*mode
 	err := r.db.WithContext(ctx).
 		Preload("Supplier").
 		Preload("Creator").
-		Preload("Items.Product").
+		Preload("Items.Product", withDeletedProducts).
 		Preload("Receipts.Receiver").
-		Preload("Receipts.Items.Product").
+		Preload("Receipts.Items.Product", withDeletedProducts).
 		Where("id = ?", id).
 		First(&po).Error
 	if err != nil {
@@ -99,7 +99,7 @@ func (r *procurementRepository) ListPOs(ctx context.Context, status, supplierID 
 	err := query.
 		Preload("Supplier").
 		Preload("Creator").
-		Preload("Items.Product").
+		Preload("Items.Product", withDeletedProducts).
 		Order("created_at DESC").
 		Limit(limit).
 		Offset(offset).
@@ -126,4 +126,9 @@ func (r *procurementRepository) GetNextReceiptNumber(ctx context.Context) (strin
 	var count int64
 	err := r.db.WithContext(ctx).Table("goods_receipts").Count(&count).Error
 	return fmt.Sprintf("GRN-%s-%04d", time.Now().Format("20060102"), count+1), err
+}
+
+// withDeletedProducts keeps deleted products on old purchase orders and goods receipts.
+func withDeletedProducts(db *gorm.DB) *gorm.DB {
+	return db.Unscoped()
 }

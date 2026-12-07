@@ -46,7 +46,8 @@ func setupGuestCheckoutTestDB(t *testing.T) *gorm.DB {
 			description TEXT, unit_of_measure TEXT, cost_price REAL, selling_price REAL,
 			min_order_quantity INTEGER DEFAULT 1, is_discount_enabled BOOLEAN DEFAULT FALSE,
 			discount_percent REAL DEFAULT 0, discount_start_date DATETIME, discount_end_date DATETIME,
-			is_active BOOLEAN DEFAULT TRUE, created_at DATETIME, updated_at DATETIME
+			is_active BOOLEAN DEFAULT TRUE, created_at DATETIME, updated_at DATETIME,
+			deleted_at DATETIME
 		);
 		CREATE TABLE product_images (
 			id TEXT PRIMARY KEY, product_id TEXT, image_url TEXT, alt_text TEXT,

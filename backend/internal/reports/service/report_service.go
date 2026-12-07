@@ -62,7 +62,7 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 			Valuation  float64
 		}
 		_ = s.db.WithContext(ctx).Table("product_stock").
-			Joins("JOIN products ON products.id = product_stock.product_id").
+			Joins("JOIN products ON products.id = product_stock.product_id AND products.deleted_at IS NULL").
 			Select(`
 				COALESCE(SUM(product_stock.current_stock), 0) AS total_units,
 				COUNT(*) FILTER (WHERE (product_stock.current_stock - product_stock.allocated_stock) <= product_stock.low_stock_threshold) AS low_stock,
@@ -169,7 +169,7 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 	var rawLow []lowStockRaw
 	_ = s.db.WithContext(ctx).Table("product_stock").
 		Select("product_stock.product_id, products.name, products.sku, (product_stock.current_stock - product_stock.allocated_stock) as available_stock, product_stock.low_stock_threshold").
-		Joins("JOIN products ON products.id = product_stock.product_id").
+		Joins("JOIN products ON products.id = product_stock.product_id AND products.deleted_at IS NULL").
 		Where("(product_stock.current_stock - product_stock.allocated_stock) <= product_stock.low_stock_threshold").
 		Order("available_stock ASC").
 		Limit(5).
