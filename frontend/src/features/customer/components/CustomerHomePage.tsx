@@ -76,7 +76,7 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
       {/* ===================================================================== */}
       {/* 1. HERO                                                               */}
       {/* ===================================================================== */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-b from-[#E8EFF7] via-[#F6F9FC] to-[#EAF4EC] shadow-[0_30px_80px_-40px_rgba(44,98,145,0.4)]">
+      <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden bg-gradient-to-b from-[#E8EFF7] via-[#F6F9FC] to-[#F8FAFC]">
         {/* faint dot pattern, fading out towards the edges */}
         <div
           className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
@@ -84,6 +84,8 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
         />
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[48rem] -translate-x-1/2 rounded-full bg-[#2C6291]/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-48 left-1/2 h-[24rem] w-[60rem] -translate-x-1/2 rounded-full bg-[#9AC640]/20 blur-3xl" />
+        {/* fade the bottom into the page background so there is no hard edge */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-slate-50" />
 
         {/* what we sell, floating at the edges (large screens only) */}
         {[
