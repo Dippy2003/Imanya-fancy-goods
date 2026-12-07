@@ -118,11 +118,11 @@ export const Navbar: React.FC = () => {
         {/* RIGHT: Combined Navigation Links, Cart & Customer Menu */}
         <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-xs font-bold text-slate-600 mr-1 xl:mr-2">
+          <nav className="hidden lg:flex items-center gap-0.5 rounded-2xl bg-slate-100/80 p-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200/70 mr-1 xl:mr-2">
             <Link
               to="/"
-              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
-                isNavActive('/') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
+              className={`px-2 xl:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+                isNavActive('/') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
               }`}
             >
               <span>Home</span>
@@ -130,8 +130,8 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/shop"
-              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
-                isNavActive('/shop') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
+              className={`px-2 xl:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+                isNavActive('/shop') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
               }`}
             >
               <ShoppingBag className="h-3.5 w-3.5" />
@@ -140,8 +140,8 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/categories"
-              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
-                isNavActive('/categories') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
+              className={`px-2 xl:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+                isNavActive('/categories') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
@@ -150,8 +150,8 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/membership"
-              className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
-                isNavActive('/membership') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
+              className={`px-2 xl:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+                isNavActive('/membership') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
               }`}
             >
               <Award className="h-3.5 w-3.5 text-[#9AC640]" />
@@ -161,8 +161,8 @@ export const Navbar: React.FC = () => {
             {isAuthenticated && isCustomer && (
               <Link
                 to="/orders"
-                className={`px-2 xl:px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
-                  isNavActive('/orders') ? 'text-[#2C6291] bg-[#EBF2F7] font-black' : 'hover:text-slate-900 hover:bg-slate-100'
+                className={`px-2 xl:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+                  isNavActive('/orders') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
                 }`}
               >
                 <FileText className="h-3.5 w-3.5 text-slate-500" />
