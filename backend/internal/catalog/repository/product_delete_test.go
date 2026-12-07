@@ -2,11 +2,13 @@ package repository
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"distribution-management/internal/catalog/model"
 
 	"github.com/glebarez/sqlite"
+	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 )
 
@@ -111,5 +113,16 @@ func TestDeleteKeepsHistoryForOrderedProduct(t *testing.T) {
 	db.Table("cart_items").Where("product_id = ?", id).Count(&carts)
 	if carts != 0 {
 		t.Fatal("deleted product should be removed from carts")
+	}
+}
+
+func TestIsForeignKeyViolationRecognisesPostgresCodes(t *testing.T) {
+	for _, code := range []string{"23503", "23001"} {
+		if !isForeignKeyViolation(fmt.Errorf("wrapped: %w", &pgconn.PgError{Code: code})) {
+			t.Fatalf("code %s should count as a blocked delete", code)
+		}
+	}
+	if isForeignKeyViolation(&pgconn.PgError{Code: "23505"}) {
+		t.Fatal("a unique violation is not a blocked delete")
 	}
 }

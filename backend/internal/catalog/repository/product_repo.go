@@ -145,7 +145,8 @@ func isForeignKeyViolation(err error) bool {
 	}
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) {
-		return pgErr.Code == "23503"
+		// 23503 = foreign_key_violation (NO ACTION), 23001 = restrict_violation (ON DELETE RESTRICT)
+		return pgErr.Code == "23503" || pgErr.Code == "23001"
 	}
 	msg := strings.ToLower(err.Error())
 	return strings.Contains(msg, "foreign key constraint")
