@@ -436,6 +436,18 @@ export interface ProductImportResult {
   errors: ProductImportIssue[];
   warnings: ProductImportIssue[];
   imported: boolean;
+  image_links: number;
+  image_files: string[] | null;
+  pending_images:
+    | { row: number; sku: string; product_id: string; urls: string[] | null; files: string[] | null; existing_photos: string[] | null }[]
+    | null;
+}
+
+export interface SkuLookupItem {
+  id: string;
+  sku: string;
+  name: string;
+  image_count: number;
 }
 
 export interface PaginationMeta {

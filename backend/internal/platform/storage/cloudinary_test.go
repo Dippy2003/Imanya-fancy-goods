@@ -130,3 +130,32 @@ func TestCloudinaryDeleteImage(t *testing.T) {
 		t.Fatalf("expected exactly one destroy call, got %d", calls)
 	}
 }
+
+func TestCloudinarySaveImageFromURL(t *testing.T) {
+	s := newTestCloudinary(t, func(w http.ResponseWriter, r *http.Request) {
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			t.Fatal(err)
+		}
+		if r.FormValue("file") != "https://example.com/a.jpg" || r.FormValue("public_id") != "shop/link-abc123" {
+			t.Errorf("unexpected upload %q %q", r.FormValue("file"), r.FormValue("public_id"))
+		}
+		want := expectedSignature("allowed_formats=jpg,jpeg,png,webp&public_id=shop/link-abc123&timestamp=1700000000")
+		if r.FormValue("signature") != want {
+			t.Error("bad signature")
+		}
+		_, _ = io.WriteString(w, `{"secure_url":"https://res.cloudinary.com/democloud/image/upload/v1/shop/link-abc123.jpg"}`)
+	})
+
+	got, err := s.SaveImageFromURL("https://example.com/a.jpg", "abc123")
+	if err != nil || !strings.HasSuffix(got, "/shop/link-abc123.jpg") {
+		t.Fatalf("unexpected result %q %v", got, err)
+	}
+	for _, bad := range []string{"http://example.com/a.jpg", "file:///etc/passwd", "ftp://x/y", "not a url"} {
+		if _, err := s.SaveImageFromURL(bad, "abc123"); err == nil {
+			t.Errorf("%q should be rejected", bad)
+		}
+	}
+	if _, err := s.SaveImageFromURL("https://example.com/a.jpg", "../evil"); err == nil {
+		t.Error("unsafe key should be rejected")
+	}
+}

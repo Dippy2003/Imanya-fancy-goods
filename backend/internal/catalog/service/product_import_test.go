@@ -37,6 +37,9 @@ func TestBuildImportPlanValidRows(t *testing.T) {
 	if len(res.NewCategories) != 1 || res.NewCategories[0] != "Mugs" {
 		t.Fatalf("expected only Mugs to be a new category, got %v", res.NewCategories)
 	}
+	if res.ImageLinks != 2 {
+		t.Fatalf("expected 2 image links, got %d", res.ImageLinks)
+	}
 	if len(res.Warnings) != 2 { // example row skipped + stock ignored for existing product
 		t.Fatalf("expected 2 warnings, got %+v", res.Warnings)
 	}
@@ -156,5 +159,35 @@ func TestReadSpreadsheetFormats(t *testing.T) {
 	}
 	if _, err := readSpreadsheet("p.xlsx", []byte("not a zip")); err == nil {
 		t.Error("corrupt xlsx should be rejected")
+	}
+}
+
+func TestBuildImportPlanImageFiles(t *testing.T) {
+	hdr := []string{"SKU", "Name", "Category", "Selling Price", "Image Files", "Image URLs"}
+	plan, err := buildImportPlan([][]string{
+		hdr,
+		{"P1", "Photo one", "Cat", "10", `IMG_1.JPG; C:\Users\me\Photos\IMG 2.png` + "\n" + "img_1.jpg", "https://a.test/x.jpg"},
+	}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Result.Errors) != 0 {
+		t.Fatalf("unexpected errors %+v", plan.Result.Errors)
+	}
+	if got := plan.Rows[0].Files; len(got) != 2 || got[0] != "IMG_1.JPG" || got[1] != "IMG 2.png" {
+		t.Fatalf("file names parsed wrongly: %q", got)
+	}
+	if len(plan.Result.ImageFiles) != 2 || plan.Result.ImageLinks != 1 {
+		t.Fatalf("wrong photo counts: %+v", plan.Result)
+	}
+
+	for _, bad := range []string{"notes.txt", "a.jpg,b.jpg,c.jpg,d.jpg,e.jpg,f.jpg"} {
+		plan, err := buildImportPlan([][]string{hdr, {"P1", "Photo one", "Cat", "10", bad, ""}}, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(plan.Result.Errors) != 1 || plan.Result.Errors[0].Column != "Image Files" {
+			t.Errorf("%q: expected an Image Files error, got %+v", bad, plan.Result.Errors)
+		}
 	}
 }

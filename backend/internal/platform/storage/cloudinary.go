@@ -93,7 +93,40 @@ func (s *CloudinaryStorage) SaveImage(fileHeader *multipart.FileHeader) (string,
 		"public_id": s.Folder + "/" + uuid.New().String(),
 		"timestamp": strconv.FormatInt(s.now().Unix(), 10),
 	}
+	return s.upload(params, func(w *multipart.Writer) error {
+		part, err := w.CreateFormFile("file", "upload"+ext)
+		if err != nil {
+			return err
+		}
+		_, err = io.Copy(part, src)
+		return err
+	})
+}
 
+var remoteKey = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
+
+// SaveImageFromURL asks Cloudinary to download a public https image itself, so this server never
+// fetches user-supplied URLs. key makes the stored name stable: the same key overwrites, never duplicates.
+func (s *CloudinaryStorage) SaveImageFromURL(sourceURL, key string) (string, error) {
+	u, err := url.Parse(sourceURL)
+	if err != nil || u.Scheme != "https" || u.Host == "" {
+		return "", errors.New("image link must start with https://")
+	}
+	if !remoteKey.MatchString(key) {
+		return "", errors.New("invalid image key")
+	}
+	params := map[string]string{
+		"public_id":       s.Folder + "/link-" + key,
+		"timestamp":       strconv.FormatInt(s.now().Unix(), 10),
+		"allowed_formats": "jpg,jpeg,png,webp",
+	}
+	return s.upload(params, func(w *multipart.Writer) error {
+		return w.WriteField("file", sourceURL)
+	})
+}
+
+// upload sends a signed upload request; writeFile adds the "file" field (bytes or a URL).
+func (s *CloudinaryStorage) upload(params map[string]string, writeFile func(*multipart.Writer) error) (string, error) {
 	var body bytes.Buffer
 	w := multipart.NewWriter(&body)
 	for k, v := range params {
@@ -101,12 +134,8 @@ func (s *CloudinaryStorage) SaveImage(fileHeader *multipart.FileHeader) (string,
 	}
 	_ = w.WriteField("api_key", s.APIKey)
 	_ = w.WriteField("signature", s.sign(params))
-	part, err := w.CreateFormFile("file", "upload"+ext)
-	if err != nil {
+	if err := writeFile(w); err != nil {
 		return "", fmt.Errorf("failed to prepare upload: %w", err)
-	}
-	if _, err := io.Copy(part, src); err != nil {
-		return "", fmt.Errorf("failed to read uploaded file: %w", err)
 	}
 	if err := w.Close(); err != nil {
 		return "", fmt.Errorf("failed to prepare upload: %w", err)
@@ -120,9 +149,6 @@ func (s *CloudinaryStorage) SaveImage(fileHeader *multipart.FileHeader) (string,
 
 	var out struct {
 		SecureURL string `json:"secure_url"`
-		Error     *struct {
-			Message string `json:"message"`
-		} `json:"error"`
 	}
 	if err := s.do(req, &out); err != nil {
 		return "", err
