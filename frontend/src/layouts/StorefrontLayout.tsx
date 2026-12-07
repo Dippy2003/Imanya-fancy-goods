@@ -258,9 +258,7 @@ export const StorefrontLayout: React.FC = () => {
         <div className="border-t border-slate-100 py-5 pb-20 bg-slate-50/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <p>&copy; {new Date().getFullYear()} Imanya Fancy Goods. All rights reserved.</p>
-            <p className="text-[11px] text-slate-400">
-              Enterprise PostgreSQL 18.7 Transactional Architecture
-            </p>
+            <p className="text-[11px] text-slate-400">Pettah, Colombo 11, Sri Lanka</p>
           </div>
         </div>
       </footer>
