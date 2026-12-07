@@ -64,8 +64,10 @@ var importColumns = []importColumn{
 		Help: "Optional. Yes to show in the shop, No to hide (default Yes)."},
 	{Key: "description", Header: "Description", Aliases: []string{"details"}, Example: "8x10 inch frame with a rose gold finish.",
 		Help: "Optional. Product description."},
-	{Key: "images", Header: "Image URLs", Aliases: []string{"image url", "image", "images", "image link", "photo"}, Example: "https://example.com/frame.jpg",
-		Help: "Optional. Up to 5 public https:// image links, separated by commas. Each photo is copied to the shop's image storage after the import. Do not paste pictures into Excel; for photos on your computer use Products → Upload Photos (name each file by its SKU)."},
+	{Key: "image_files", Header: "Image Files", Aliases: []string{"image file", "photo file", "photo files", "file name", "photo name", "photos"}, Example: "IMG_4521.jpg, IMG_4522.jpg",
+		Help: "Optional. File names of this product's photos on your computer, separated by commas (for example IMG_4521.jpg, IMG_4522.jpg). The first one is the main photo. When you upload the sheet you also select these photos, and they are uploaded for you. Do not paste pictures into Excel."},
+	{Key: "images", Header: "Image URLs", Aliases: []string{"image url", "image", "images", "image link"}, Example: "",
+		Help: "Optional. Public https:// links to photos that are already online, separated by commas. Each photo is copied to the shop's image storage after the import."},
 }
 
 type importRow struct {
@@ -83,6 +85,7 @@ type importRow struct {
 	Active       bool
 	Description  string
 	Images       []string
+	Files        []string
 	Existing     *model.Product
 	ProductID    string // set once saved
 }
@@ -152,13 +155,15 @@ func (s *productService) ImportProducts(ctx context.Context, actorID, filename s
 	}
 
 	plan.Result.Imported = true
+	plan.Result.PendingImages = []dto.ProductImportImages{}
 	for _, r := range plan.Rows {
-		if len(r.Images) > 0 {
+		if len(r.Images) > 0 || len(r.Files) > 0 {
 			plan.Result.PendingImages = append(plan.Result.PendingImages, dto.ProductImportImages{
-				Row: r.Row, SKU: r.SKU, ProductID: r.ProductID, URLs: r.Images,
+				Row: r.Row, SKU: r.SKU, ProductID: r.ProductID, URLs: r.Images, Files: r.Files, ExistingPhotos: []string{},
 			})
 		}
 	}
+	s.attachExistingPhotoNames(ctx, plan.Result.PendingImages)
 	s.auditService.LogAction(ctx, &actorID, "IMPORT_PRODUCTS", "products", "", nil, map[string]any{
 		"file":           filepath.Base(filename),
 		"created":        plan.Result.ToCreate,
@@ -166,6 +171,37 @@ func (s *productService) ImportProducts(ctx context.Context, actorID, filename s
 		"new_categories": plan.Result.NewCategories,
 	}, ip, ua)
 	return &plan.Result, nil
+}
+
+// attachExistingPhotoNames lists the photo names products already have, so importing the same
+// sheet twice does not upload the same photo files again.
+func (s *productService) attachExistingPhotoNames(ctx context.Context, pending []dto.ProductImportImages) {
+	ids := make([]string, 0, len(pending))
+	for _, p := range pending {
+		if len(p.Files) > 0 {
+			ids = append(ids, p.ProductID)
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	var rows []struct {
+		ProductID string
+		AltText   string
+	}
+	if err := s.db.WithContext(ctx).Model(&model.ProductImage{}).Select("product_id, alt_text").
+		Where("product_id IN ?", ids).Scan(&rows).Error; err != nil {
+		return
+	}
+	names := map[string][]string{}
+	for _, r := range rows {
+		names[r.ProductID] = append(names[r.ProductID], r.AltText)
+	}
+	for i := range pending {
+		if n := names[pending[i].ProductID]; n != nil {
+			pending[i].ExistingPhotos = n
+		}
+	}
 }
 
 func (s *productService) saveImportRow(ctx context.Context, tx *gorm.DB, r *importRow, categoryID int) error {
@@ -393,6 +429,34 @@ func parseImageURLs(s string) ([]string, error) {
 	return out, nil
 }
 
+var fileSplit = regexp.MustCompile(`[,;\r\n]+`)
+
+// parseImageFiles reads photo file names. Full paths (C:\Photos\a.jpg) are reduced to the name.
+func parseImageFiles(s string) ([]string, error) {
+	var out []string
+	seen := map[string]bool{}
+	for _, part := range fileSplit.Split(s, -1) {
+		part = strings.TrimSpace(strings.Trim(strings.TrimSpace(part), `"'`))
+		if part == "" {
+			continue
+		}
+		name := strings.TrimSpace(part[strings.LastIndexAny(part, `/\`)+1:])
+		switch strings.ToLower(filepath.Ext(name)) {
+		case ".jpg", ".jpeg", ".png", ".webp":
+		default:
+			return nil, fmt.Errorf("%q is not a photo file name (use .jpg, .jpeg, .png or .webp)", truncateRunes(name, 60))
+		}
+		if utf8.RuneCountInString(name) > 200 {
+			return nil, errors.New("photo file names must be at most 200 characters")
+		}
+		if key := strings.ToLower(name); !seen[key] {
+			seen[key] = true
+			out = append(out, name)
+		}
+	}
+	return out, nil
+}
+
 func truncateRunes(s string, n int) string {
 	if utf8.RuneCountInString(s) <= n {
 		return s
@@ -417,6 +481,7 @@ func buildImportPlan(rows [][]string, categories []model.Category, existing map[
 	res.Errors = []dto.ProductImportIssue{}
 	res.Warnings = []dto.ProductImportIssue{}
 	res.NewCategories = []string{}
+	res.ImageFiles = []string{}
 
 	knownCats := map[string]bool{}
 	for _, c := range categories {
@@ -547,6 +612,14 @@ func buildImportPlan(rows [][]string, categories []model.Category, existing map[
 		} else {
 			r.Images = imgs
 		}
+		if files, err := parseImageFiles(cellAt(row, cols, "image_files")); err != nil {
+			fail("Image Files", err.Error())
+		} else {
+			r.Files = files
+		}
+		if len(r.Images)+len(r.Files) > maxImagesPerRow {
+			fail("Image Files", fmt.Sprintf("at most %d photos per product (files and links together)", maxImagesPerRow))
+		}
 
 		if r.Existing == nil && len(res.Errors) == before {
 			slug := generateSlug(fmt.Sprintf("%s-%s", r.Name, r.SKU))
@@ -559,6 +632,7 @@ func buildImportPlan(rows [][]string, categories []model.Category, existing map[
 
 		if len(res.Errors) == before {
 			res.ImageLinks += len(r.Images)
+			res.ImageFiles = append(res.ImageFiles, r.Files...)
 			if r.Existing != nil {
 				res.ToUpdate++
 			} else {
@@ -578,6 +652,7 @@ func buildImportPlan(rows [][]string, categories []model.Category, existing map[
 	sort.Strings(res.NewCategories)
 	if len(res.Errors) > 0 {
 		res.ToCreate, res.ToUpdate, res.ImageLinks = 0, 0, 0
+		res.ImageFiles = []string{}
 		res.NewCategories = []string{}
 		plan.Rows = nil
 	}
@@ -629,7 +704,7 @@ func buildImportTemplate(categories []model.Category) ([]byte, error) {
 	_ = f.SetCellStyle(sheet, "A2", last+"2", example)
 	_ = f.SetColStyle(sheet, "A", textFmt)
 	_ = f.SetColWidth(sheet, "B", "B", 32)
-	_ = f.SetColWidth(sheet, "K", "L", 40)
+	_ = f.SetColWidth(sheet, "K", "M", 40)
 	_ = f.SetPanes(sheet, &excelize.Panes{Freeze: true, YSplit: 1, TopLeftCell: "A2", ActivePane: "bottomLeft"})
 
 	const help = "How to fill"

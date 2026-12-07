@@ -136,7 +136,9 @@ type ProductImportResult struct {
 	Imported      bool                 `json:"imported"`
 	// ImageLinks counts the image links in the sheet; after an import, PendingImages lists them
 	// so the admin screen can copy each one to image storage (one request per image).
-	ImageLinks    int                   `json:"image_links"`
+	ImageLinks int `json:"image_links"`
+	// ImageFiles lists every photo file name in the sheet, so the admin screen can ask for them.
+	ImageFiles    []string              `json:"image_files"`
 	PendingImages []ProductImportImages `json:"pending_images"`
 }
 
@@ -145,6 +147,9 @@ type ProductImportImages struct {
 	SKU       string   `json:"sku"`
 	ProductID string   `json:"product_id"`
 	URLs      []string `json:"urls"`
+	Files     []string `json:"files"`
+	// ExistingPhotos are the names of photos the product already has.
+	ExistingPhotos []string `json:"existing_photos"`
 }
 
 type ImageFromURLRequest struct {

@@ -437,7 +437,10 @@ export interface ProductImportResult {
   warnings: ProductImportIssue[];
   imported: boolean;
   image_links: number;
-  pending_images: { row: number; sku: string; product_id: string; urls: string[] }[] | null;
+  image_files: string[] | null;
+  pending_images:
+    | { row: number; sku: string; product_id: string; urls: string[] | null; files: string[] | null; existing_photos: string[] | null }[]
+    | null;
 }
 
 export interface SkuLookupItem {
