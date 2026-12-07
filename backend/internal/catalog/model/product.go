@@ -1,6 +1,7 @@
 package model
 
 import (
+	"gorm.io/gorm"
 	"math"
 	"time"
 
@@ -30,6 +31,9 @@ type Product struct {
 	Stock             *invModel.ProductStock `gorm:"foreignKey:ProductID" json:"stock"`
 	CreatedAt         time.Time              `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt         time.Time              `gorm:"autoUpdateTime" json:"updated_at"`
+	// Set when an admin deletes a product that is still referenced by orders, stock or purchase history.
+	// GORM leaves these rows out of every normal query.
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
 func (Product) TableName() string {

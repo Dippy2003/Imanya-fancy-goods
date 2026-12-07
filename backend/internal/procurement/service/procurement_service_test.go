@@ -34,7 +34,8 @@ func newProcurementTestEnv(t *testing.T) (procSvc.ProcurementService, *gorm.DB) 
 		CREATE TABLE products (id TEXT PRIMARY KEY, category_id INTEGER, sku TEXT, name TEXT, slug TEXT, description TEXT, unit_of_measure TEXT,
 			cost_price REAL, selling_price REAL, min_order_quantity INTEGER DEFAULT 1, is_discount_enabled BOOLEAN DEFAULT FALSE,
 			discount_percent REAL DEFAULT 0, discount_start_date DATETIME, discount_end_date DATETIME, is_active BOOLEAN DEFAULT TRUE,
-			created_at DATETIME, updated_at DATETIME);
+			created_at DATETIME, updated_at DATETIME,
+			deleted_at DATETIME);
 		CREATE TABLE product_stock (id TEXT PRIMARY KEY `+uuidDefault+`, product_id TEXT UNIQUE, current_stock INTEGER DEFAULT 0,
 			allocated_stock INTEGER DEFAULT 0, low_stock_threshold INTEGER DEFAULT 5, updated_at DATETIME);
 		CREATE TABLE stock_movements (id TEXT PRIMARY KEY `+uuidDefault+`, product_id TEXT, user_id TEXT, movement_type TEXT,
