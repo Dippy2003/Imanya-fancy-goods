@@ -10,7 +10,8 @@ import { Spinner } from '../../components/ui/Spinner';
 import { Modal } from '../../components/ui/Modal';
 import { ProductModal } from './ProductModal';
 import { ProductImportModal } from './ProductImportModal';
-import { Plus, Edit2, Trash2, Search, Package, AlertTriangle, Images, X, Percent, FileSpreadsheet, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PhotoUploadModal } from './PhotoUploadModal';
+import { Plus, Edit2, Trash2, Search, Package, AlertTriangle, Images, X, Percent, FileSpreadsheet, ImagePlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { notifyCatalogUpdated } from '../../utils/catalogSync';
 
@@ -31,6 +32,7 @@ export const ProductListPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isPhotosOpen, setIsPhotosOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -110,7 +112,7 @@ export const ProductListPage: React.FC = () => {
             Manage SKUs, product pricing (Rs.), stock indicators, and photo galleries (up to 5 photos)
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             onClick={() => setIsImportOpen(true)}
@@ -118,6 +120,14 @@ export const ProductListPage: React.FC = () => {
           >
             <FileSpreadsheet className="h-4 w-4" />
             <span>Import from Excel</span>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setIsPhotosOpen(true)}
+            className="flex items-center gap-1.5"
+          >
+            <ImagePlus className="h-4 w-4" />
+            <span>Upload Photos</span>
           </Button>
           <Button
             onClick={() => {
@@ -469,6 +479,15 @@ export const ProductListPage: React.FC = () => {
           notifyCatalogUpdated();
           loadProducts();
           loadCategories();
+        }}
+      />
+
+      <PhotoUploadModal
+        isOpen={isPhotosOpen}
+        onClose={() => setIsPhotosOpen(false)}
+        onUploaded={() => {
+          notifyCatalogUpdated();
+          loadProducts();
         }}
       />
 

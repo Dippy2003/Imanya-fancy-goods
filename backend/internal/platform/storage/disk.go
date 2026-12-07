@@ -24,6 +24,12 @@ type ImageStore interface {
 	DeleteImage(publicURL string) error
 }
 
+// RemoteImageStore can copy an image from a public link. Only Cloudinary does this: it downloads
+// the link on its own servers, so this server never makes requests to user-supplied URLs.
+type RemoteImageStore interface {
+	SaveImageFromURL(sourceURL, key string) (string, error)
+}
+
 func defaultAllowedTypes() map[string]string {
 	return map[string]string{
 		"image/jpeg": ".jpg",

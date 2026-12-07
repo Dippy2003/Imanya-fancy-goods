@@ -1,9 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Upload } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { adminApi } from '../../services/endpoints';
 import { ProductImportIssue, ProductImportResult } from '../../types';
+import { apiErrorMessage, runInPool } from './bulkPhotos';
+import { FailureList, ProgressBar } from './PhotoUploadModal';
 
 interface Props {
   isOpen: boolean;
@@ -52,17 +54,26 @@ export const ProductImportModal: React.FC<Props> = ({ isOpen, onClose, onImporte
   const [done, setDone] = useState<ProductImportResult | null>(null);
   const [busy, setBusy] = useState<'' | 'template' | 'check' | 'import'>('');
   const [error, setError] = useState('');
+  const [photos, setPhotos] = useState<{ done: number; total: number; failed: { name: string; message: string }[]; running: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!photos?.running) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [photos?.running]);
 
   const reset = () => {
     setFile(null);
     setPreview(null);
     setDone(null);
     setError('');
+    setPhotos(null);
     if (inputRef.current) inputRef.current.value = '';
   };
 
   const close = () => {
-    if (busy === 'import') return; // never abandon an import half way
+    if (busy === 'import' || photos?.running) return; // never abandon an import half way
     reset();
     onClose();
   };
@@ -111,6 +122,7 @@ export const ProductImportModal: React.FC<Props> = ({ isOpen, onClose, onImporte
         setDone(res.data);
         setPreview(null);
         onImported();
+        copyImageLinks(res.data);
       } else {
         setPreview(res.data); // the data changed since the check
       }
@@ -119,6 +131,31 @@ export const ProductImportModal: React.FC<Props> = ({ isOpen, onClose, onImporte
     } finally {
       setBusy('');
     }
+  };
+
+  // Each image link is copied to image storage with its own request, a few at a time.
+  const copyImageLinks = async (result: ProductImportResult) => {
+    const jobs = (result.pending_images || []).flatMap((p) =>
+      p.urls.map((url) => ({ ...p, url })),
+    );
+    if (jobs.length === 0) return;
+    const failed: { name: string; message: string }[] = [];
+    setPhotos({ done: 0, total: jobs.length, failed, running: true });
+    // Links of one product are copied in order, so the first link becomes the main photo
+    const byProduct = new Map<string, typeof jobs>();
+    jobs.forEach((j) => byProduct.set(j.product_id, [...(byProduct.get(j.product_id) || []), j]));
+    await runInPool([...byProduct.values()], 3, async (list) => {
+      for (const j of list) {
+        try {
+          await adminApi.addProductImageFromUrl(j.product_id, j.url);
+        } catch (err: any) {
+          failed.push({ name: `Row ${j.row} · ${j.sku} · ${j.url}`, message: apiErrorMessage(err, 'Could not copy this image') });
+        }
+        setPhotos((p) => p && { ...p, done: p.done + 1 });
+      }
+    }, () => {});
+    setPhotos((p) => p && { ...p, failed: [...failed], running: false });
+    onImported();
   };
 
   const canImport = preview && preview.errors.length === 0 && preview.to_create + preview.to_update > 0;
@@ -139,9 +176,21 @@ export const ProductImportModal: React.FC<Props> = ({ isOpen, onClose, onImporte
               </div>
             </div>
             {done.warnings.length > 0 && <IssueList issues={done.warnings} tone="warning" />}
+            {photos && (
+              photos.running ? (
+                <ProgressBar done={photos.done} total={photos.total} label="Copying photos from the image links" />
+              ) : (
+                <p className="text-xs text-gray-700">
+                  {photos.total - photos.failed.length} of {photos.total} photos copied from the image links.
+                </p>
+              )
+            )}
+            {photos && !photos.running && photos.failed.length > 0 && (
+              <FailureList title="These links could not be copied (check that each opens the picture itself, not a web page)" items={photos.failed} />
+            )}
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={reset}>Import another file</Button>
-              <Button onClick={close}>Done</Button>
+              <Button variant="outline" onClick={reset} disabled={photos?.running}>Import another file</Button>
+              <Button onClick={close} disabled={photos?.running}>Done</Button>
             </div>
           </div>
         ) : (
@@ -213,6 +262,11 @@ export const ProductImportModal: React.FC<Props> = ({ isOpen, onClose, onImporte
                       <p className="text-[11px] text-gray-500">new categories</p>
                     </div>
                   </div>
+                )}
+                {preview.errors.length === 0 && preview.image_links > 0 && (
+                  <p className="text-xs text-gray-600">
+                    {preview.image_links} photo link{preview.image_links === 1 ? '' : 's'} will be copied to the shop's image storage after the import.
+                  </p>
                 )}
                 {preview.errors.length === 0 && preview.new_categories.length > 0 && (
                   <p className="text-xs text-gray-600">

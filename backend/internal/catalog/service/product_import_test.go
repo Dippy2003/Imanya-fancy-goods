@@ -37,6 +37,9 @@ func TestBuildImportPlanValidRows(t *testing.T) {
 	if len(res.NewCategories) != 1 || res.NewCategories[0] != "Mugs" {
 		t.Fatalf("expected only Mugs to be a new category, got %v", res.NewCategories)
 	}
+	if res.ImageLinks != 2 {
+		t.Fatalf("expected 2 image links, got %d", res.ImageLinks)
+	}
 	if len(res.Warnings) != 2 { // example row skipped + stock ignored for existing product
 		t.Fatalf("expected 2 warnings, got %+v", res.Warnings)
 	}

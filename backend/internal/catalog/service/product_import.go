@@ -65,7 +65,7 @@ var importColumns = []importColumn{
 	{Key: "description", Header: "Description", Aliases: []string{"details"}, Example: "8x10 inch frame with a rose gold finish.",
 		Help: "Optional. Product description."},
 	{Key: "images", Header: "Image URLs", Aliases: []string{"image url", "image", "images", "image link", "photo"}, Example: "https://example.com/frame.jpg",
-		Help: "Optional. Up to 5 https:// image links, separated by commas. The first one is the main photo. You can also add photos later from the Products page."},
+		Help: "Optional. Up to 5 public https:// image links, separated by commas. Each photo is copied to the shop's image storage after the import. Do not paste pictures into Excel; for photos on your computer use Products → Upload Photos (name each file by its SKU)."},
 }
 
 type importRow struct {
@@ -84,6 +84,7 @@ type importRow struct {
 	Description  string
 	Images       []string
 	Existing     *model.Product
+	ProductID    string // set once saved
 }
 
 type importPlan struct {
@@ -138,7 +139,8 @@ func (s *productService) ImportProducts(ctx context.Context, actorID, filename s
 			catIDs[slug] = cat.ID
 		}
 
-		for _, r := range plan.Rows {
+		for i := range plan.Rows {
+			r := &plan.Rows[i]
 			if err := s.saveImportRow(ctx, tx, r, catIDs[r.CategorySlug]); err != nil {
 				return fmt.Errorf("row %d (%s): %w", r.Row, r.SKU, err)
 			}
@@ -150,6 +152,13 @@ func (s *productService) ImportProducts(ctx context.Context, actorID, filename s
 	}
 
 	plan.Result.Imported = true
+	for _, r := range plan.Rows {
+		if len(r.Images) > 0 {
+			plan.Result.PendingImages = append(plan.Result.PendingImages, dto.ProductImportImages{
+				Row: r.Row, SKU: r.SKU, ProductID: r.ProductID, URLs: r.Images,
+			})
+		}
+	}
 	s.auditService.LogAction(ctx, &actorID, "IMPORT_PRODUCTS", "products", "", nil, map[string]any{
 		"file":           filepath.Base(filename),
 		"created":        plan.Result.ToCreate,
@@ -159,13 +168,14 @@ func (s *productService) ImportProducts(ctx context.Context, actorID, filename s
 	return &plan.Result, nil
 }
 
-func (s *productService) saveImportRow(ctx context.Context, tx *gorm.DB, r importRow, categoryID int) error {
+func (s *productService) saveImportRow(ctx context.Context, tx *gorm.DB, r *importRow, categoryID int) error {
 	lowStock := 5
 	if r.LowStock != nil {
 		lowStock = *r.LowStock
 	}
 
 	if p := r.Existing; p != nil {
+		r.ProductID = p.ID
 		p.CategoryID = categoryID
 		p.Name = r.Name
 		p.Description = r.Description
@@ -183,7 +193,7 @@ func (s *productService) saveImportRow(ctx context.Context, tx *gorm.DB, r impor
 				return err
 			}
 		}
-		return s.addImportImages(tx, p.ID, r)
+		return nil
 	}
 
 	product := &model.Product{
@@ -211,44 +221,7 @@ func (s *productService) saveImportRow(ctx context.Context, tx *gorm.DB, r impor
 	} else if err := tx.Exec("INSERT INTO product_stock (product_id, current_stock, allocated_stock, low_stock_threshold) VALUES (?, 0, 0, ?)", product.ID, lowStock).Error; err != nil {
 		return err
 	}
-	return s.addImportImages(tx, product.ID, r)
-}
-
-// addImportImages attaches image links that the product does not have yet. The first image
-// becomes the main photo only when the product has no main photo.
-func (s *productService) addImportImages(tx *gorm.DB, productID string, r importRow) error {
-	if len(r.Images) == 0 {
-		return nil
-	}
-	var current []model.ProductImage
-	if err := tx.Where("product_id = ?", productID).Find(&current).Error; err != nil {
-		return err
-	}
-	have := map[string]bool{}
-	hasPrimary := false
-	for _, img := range current {
-		have[img.ImageURL] = true
-		hasPrimary = hasPrimary || img.IsPrimary
-	}
-	order := len(current)
-	for _, link := range r.Images {
-		if have[link] {
-			continue
-		}
-		img := &model.ProductImage{
-			ProductID: productID,
-			ImageURL:  link,
-			AltText:   truncateRunes(r.Name, 255),
-			IsPrimary: !hasPrimary,
-			SortOrder: order,
-		}
-		if err := tx.Create(img).Error; err != nil {
-			return err
-		}
-		hasPrimary = true
-		have[link] = true
-		order++
-	}
+	r.ProductID = product.ID
 	return nil
 }
 
@@ -585,6 +558,7 @@ func buildImportPlan(rows [][]string, categories []model.Category, existing map[
 		}
 
 		if len(res.Errors) == before {
+			res.ImageLinks += len(r.Images)
 			if r.Existing != nil {
 				res.ToUpdate++
 			} else {
@@ -603,7 +577,7 @@ func buildImportPlan(rows [][]string, categories []model.Category, existing map[
 	}
 	sort.Strings(res.NewCategories)
 	if len(res.Errors) > 0 {
-		res.ToCreate, res.ToUpdate = 0, 0
+		res.ToCreate, res.ToUpdate, res.ImageLinks = 0, 0, 0
 		res.NewCategories = []string{}
 		plan.Rows = nil
 	}

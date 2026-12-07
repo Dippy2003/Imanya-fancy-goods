@@ -134,4 +134,30 @@ type ProductImportResult struct {
 	Errors        []ProductImportIssue `json:"errors"`
 	Warnings      []ProductImportIssue `json:"warnings"`
 	Imported      bool                 `json:"imported"`
+	// ImageLinks counts the image links in the sheet; after an import, PendingImages lists them
+	// so the admin screen can copy each one to image storage (one request per image).
+	ImageLinks    int                   `json:"image_links"`
+	PendingImages []ProductImportImages `json:"pending_images"`
+}
+
+type ProductImportImages struct {
+	Row       int      `json:"row"`
+	SKU       string   `json:"sku"`
+	ProductID string   `json:"product_id"`
+	URLs      []string `json:"urls"`
+}
+
+type ImageFromURLRequest struct {
+	URL string `json:"url" binding:"required,max=1000"`
+}
+
+type SKULookupRequest struct {
+	SKUs []string `json:"skus" binding:"required,min=1,max=5000,dive,max=64"`
+}
+
+type SKULookupItem struct {
+	ID         string `json:"id"`
+	SKU        string `json:"sku"`
+	Name       string `json:"name"`
+	ImageCount int    `json:"image_count"`
 }

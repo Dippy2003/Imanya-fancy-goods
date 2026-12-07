@@ -31,6 +31,8 @@ type ProductService interface {
 	DeleteImage(ctx context.Context, actorID string, productID, imageID string, ip, ua string) error
 	ImportProducts(ctx context.Context, actorID, filename string, data []byte, dryRun bool, ip, ua string) (*dto.ProductImportResult, error)
 	ImportTemplate(ctx context.Context) ([]byte, error)
+	AddImageFromURL(ctx context.Context, actorID, productID, sourceURL, ip, ua string) (*dto.ProductImageResponse, error)
+	LookupSKUs(ctx context.Context, skus []string) ([]dto.SKULookupItem, error)
 }
 
 type productService struct {

@@ -8,6 +8,7 @@ import {
   ProductAdmin,
   ProductImage,
   ProductImportResult,
+  SkuLookupItem,
   StockMovement,
   Supplier,
   PurchaseOrder,
@@ -238,6 +239,7 @@ export const adminApi = {
     formData.append('is_primary', String(isPrimary));
     const res = await api.post<ApiResponse<ProductImage>>(`/products/${productId}/images`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
     });
     return res.data;
   },
@@ -250,6 +252,15 @@ export const adminApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 180000,
     });
+    return res.data;
+  },
+  /** Copies a public https image into image storage (Cloudinary) and attaches it to the product. */
+  addProductImageFromUrl: async (productId: string, url: string) => {
+    const res = await api.post<ApiResponse<ProductImage>>(`/products/${productId}/images/from-url`, { url }, { timeout: 60000 });
+    return res.data;
+  },
+  lookupSkus: async (skus: string[]) => {
+    const res = await api.post<ApiResponse<SkuLookupItem[]>>('/products/lookup-skus', { skus });
     return res.data;
   },
   downloadProductImportTemplate: async () => {
