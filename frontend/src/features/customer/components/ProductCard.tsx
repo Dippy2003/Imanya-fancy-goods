@@ -16,7 +16,7 @@ import {
 import { useWishlist } from '../../wishlist/WishlistContext';
 
 export const PRODUCT_GRID_CLASSES =
-  'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch';
+  'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 items-stretch';
 
 interface ProductGridProps {
   children: React.ReactNode;
@@ -165,7 +165,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
       {/* 1. Fixed 4:3 Image Container with Object-Contain & Consistent Padding */}
       <div
         onClick={() => onQuickView(product)}
-        className="relative w-full aspect-square bg-[#F5F7FA] p-5 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
+        className="relative w-full aspect-square bg-[#F5F7FA] p-3 sm:p-5 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
       >
         {currentImage ? (
           <img
@@ -185,7 +185,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         )}
 
         {/* Top-Left: Wishlist Heart + Active Discount Badge */}
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
+        <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex items-center gap-1.5 z-10">
           <button
             type="button"
             onClick={(e) => {
@@ -211,7 +211,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         </div>
 
         {/* Top-Right: Consistent Stock Availability Badge */}
-        <div className="absolute top-2.5 right-2.5 z-10">
+        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10">
           {availStock > 5 ? null : availStock > 0 ? (
             <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-800">
               Only {availStock} left
@@ -256,18 +256,18 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
       </div>
 
       {/* 2. Standardized Card Body (Uniform Height Slots) */}
-      <div className="p-4 flex-1 flex flex-col">
+      <div className="p-3 sm:p-4 flex-1 flex flex-col">
         {/* Category & SKU Row (Fixed single-line height) */}
         <div className="flex items-center justify-between gap-2 text-[11px] h-4 mb-1.5">
           <span className="font-medium text-slate-500 truncate">{product.category_name}</span>
-          <span className="text-slate-400 shrink-0 truncate max-w-[45%]" title={`SKU: ${product.sku}`}>
+          <span className="hidden sm:inline text-slate-400 shrink-0 truncate max-w-[45%]" title={`SKU: ${product.sku}`}>
             SKU {product.sku}
           </span>
         </div>
 
         {/* Product Title (Locked 2-line height so rows align perfectly) */}
         <h3
-          className="h-10 mb-2 text-[15px] font-semibold text-slate-900 group-hover:text-[#2C6291] transition-colors line-clamp-2 leading-5"
+          className="h-10 mb-2 text-sm sm:text-[15px] font-semibold text-slate-900 group-hover:text-[#2C6291] transition-colors line-clamp-2 leading-5"
           title={product.name}
         >
           {product.slug ? (
@@ -282,13 +282,13 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         </h3>
 
         {/* Minimum Order Quantity Row (Consistent fixed height) */}
-        <div className="flex items-center gap-3 h-5 mb-3 text-xs text-slate-500">
+        <div className="flex items-center gap-2 sm:gap-3 h-5 mb-3 text-[11px] sm:text-xs text-slate-500 whitespace-nowrap overflow-hidden">
           {!isOutOfStock && (
             <span className="inline-flex items-center gap-1.5 text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> In stock
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> <span className="hidden sm:inline">In stock</span>
             </span>
           )}
-          <span>Min. order {minQty}</span>
+          <span>Min. {minQty}<span className="hidden sm:inline"> order</span></span>
         </div>
 
         {/* 3. Pinned Pricing & Action Footer (Always aligned at bottom of card) */}
@@ -318,7 +318,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               ) : (
                 <div>
                   <div className="flex items-baseline">
-                    <span className="font-display text-xl font-bold text-slate-900 leading-none">
+                    <span className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-none">
                       {formatCurrency(product.selling_price)}
                     </span>
                     <span className="text-[11px] text-slate-400 font-medium ml-1 lowercase">
@@ -330,7 +330,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             </div>
 
             {!isOutOfStock && quantity > 1 && (
-              <div className="text-right shrink-0">
+              <div className="hidden sm:block text-right shrink-0">
                 <span className="text-[10px] text-slate-400 block">Subtotal</span>
                 <span className="text-xs font-bold text-[#2C6291]">
                   {formatCurrency(effectivePrice * quantity)}
@@ -348,9 +348,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
           )}
 
           {/* Quantity Stepper + Quick Presets + Add to Cart Button */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-col gap-1.5 min-w-0 sm:flex-row sm:items-center">
             {/* Stepper Controls */}
-            <div className="flex items-center border border-slate-200 rounded-lg bg-white h-9 px-0.5 shrink-0">
+            <div className="flex items-center justify-between border border-slate-200 rounded-lg bg-white h-9 px-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => handleQuantityUpdate(quantity - 1)}
@@ -395,7 +395,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                   }
                 }}
                 disabled={isOutOfStock || isBelowMinStock}
-                className="w-8 sm:w-9 text-center text-xs font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full sm:w-9 min-w-0 text-center text-xs font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 aria-label="Order quantity"
               />
               <button
@@ -411,7 +411,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             </div>
 
             {/* Incremental Pack Presets (+6 & +12) */}
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="hidden sm:flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => handlePackAdd(6)}
@@ -437,14 +437,14 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               type="button"
               onClick={handleAddToCartClick}
               disabled={isOutOfStock || isBelowMinStock || isAdding}
-              className={`flex-1 min-w-0 h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
+              className={`w-full sm:w-auto sm:flex-1 min-w-0 h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
                 isAdded
                   ? 'bg-[#9AC640] text-white'
                   : 'bg-slate-900 hover:bg-[#2C6291] disabled:bg-slate-100 disabled:text-slate-400 text-white'
               }`}
             >
               {isOutOfStock ? (
-                <span className="truncate">Out of Stock</span>
+                <span className="truncate">Sold out</span>
               ) : isBelowMinStock ? (
                 <span className="truncate">Min {minQty}</span>
               ) : isAdding ? (
@@ -457,7 +457,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               ) : (
                 <>
                   <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">Add {quantity > 1 ? `(${quantity})` : ''}</span>
+                  <span className="truncate">
+                    Add<span className="hidden sm:inline">{quantity > 1 ? ` (${quantity})` : ''}</span>
+                  </span>
                 </>
               )}
             </button>

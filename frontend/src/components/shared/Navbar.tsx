@@ -134,7 +134,7 @@ export const Navbar: React.FC = () => {
                 isNavActive('/shop') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
               }`}
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
+              <ShoppingBag className="hidden xl:block h-3.5 w-3.5" />
               <span>Shop</span>
             </Link>
 
@@ -144,7 +144,7 @@ export const Navbar: React.FC = () => {
                 isNavActive('/categories') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
               }`}
             >
-              <Layers className="h-3.5 w-3.5" />
+              <Layers className="hidden xl:block h-3.5 w-3.5" />
               <span>Categories</span>
             </Link>
 
@@ -154,7 +154,7 @@ export const Navbar: React.FC = () => {
                 isNavActive('/membership') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
               }`}
             >
-              <Award className="h-3.5 w-3.5 text-[#9AC640]" />
+              <Award className="hidden xl:block h-3.5 w-3.5 text-[#9AC640]" />
               <span>Membership</span>
             </Link>
 
@@ -165,7 +165,7 @@ export const Navbar: React.FC = () => {
                   isNavActive('/orders') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
                 }`}
               >
-                <FileText className="h-3.5 w-3.5 text-slate-500" />
+                <FileText className="hidden xl:block h-3.5 w-3.5 text-slate-500" />
                 <span>My Orders</span>
               </Link>
             )}
@@ -279,17 +279,18 @@ export const Navbar: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                 <Link
                   to="/admin/dashboard"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#2C6291] hover:bg-[#235077] shadow-xs transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#2C6291] hover:bg-[#235077] shadow-xs transition-colors"
+                  title="Admin console"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Admin</span>
+                  <span className="hidden md:inline">Admin</span>
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+                  className="hidden sm:block p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
                   title="Sign Out"
                 >
                   <LogOut className="h-4 w-4" />
@@ -433,6 +434,26 @@ export const Navbar: React.FC = () => {
                 >
                   <User className="h-4 w-4 text-slate-600" />
                   <span>My Profile</span>
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="w-full text-left px-3 py-2 rounded-lg text-rose-600 hover:bg-rose-50 flex items-center gap-2 font-bold"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            )}
+
+            {isAuthenticated && !isCustomer && (
+              <>
+                <Link
+                  to="/admin/dashboard"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="px-3 py-2 rounded-lg hover:bg-[#EBF2F7] hover:text-[#2C6291] flex items-center gap-2"
+                >
+                  <ShieldCheck className="h-4 w-4 text-[#2C6291]" />
+                  <span>Admin Console</span>
                 </Link>
                 <button
                   onClick={handleLogout}
