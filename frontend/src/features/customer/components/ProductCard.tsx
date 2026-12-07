@@ -161,11 +161,11 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   return (
-    <article className="h-full bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md hover:border-[#2C6291]/40 transition-all duration-200 flex flex-col overflow-hidden group">
+    <article className="h-full bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] transition-all duration-300 flex flex-col overflow-hidden group">
       {/* 1. Fixed 4:3 Image Container with Object-Contain & Consistent Padding */}
       <div
         onClick={() => onQuickView(product)}
-        className="relative w-full aspect-[4/3] bg-slate-50/90 border-b border-slate-100 p-3 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
+        className="relative w-full aspect-square bg-[#F5F7FA] p-5 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
       >
         {currentImage ? (
           <img
@@ -173,7 +173,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             alt={product.name}
             loading="lazy"
             onError={() => setImageError(true)}
-            className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+            className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.05]"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-300 select-none">
@@ -212,24 +212,20 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 
         {/* Top-Right: Consistent Stock Availability Badge */}
         <div className="absolute top-2.5 right-2.5 z-10">
-          {availStock > 5 ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F4F9EC] text-[#6F9128] border border-[#9AC640]/40 shadow-2xs">
-              <Check className="h-2.5 w-2.5 text-[#9AC640]" /> In Stock ({availStock})
-            </span>
-          ) : availStock > 0 ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shadow-2xs">
-              Low: {availStock} Left
+          {availStock > 5 ? null : availStock > 0 ? (
+            <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-800">
+              Only {availStock} left
             </span>
           ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
-              Out of Stock
+            <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-900 text-white">
+              Sold out
             </span>
           )}
         </div>
 
         {/* Hover Quick View Pill */}
-        <div className="absolute inset-0 bg-slate-900/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none">
-          <span className="px-3 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 shadow-md">
+        <div className="absolute inset-x-0 bottom-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 flex items-center justify-center pointer-events-none">
+          <span className="px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-xs font-semibold flex items-center gap-1.5 shadow-lg ring-1 ring-slate-200">
             <Eye className="h-3.5 w-3.5" />
             <span>Quick View</span>
           </span>
@@ -237,7 +233,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 
         {/* Bottom Multi-Photo Dots Selector (When > 1 Photo) */}
         {imageCount > 1 && (
-          <div className="absolute bottom-2 left-0 right-0 flex justify-center items-center gap-1.5 z-10">
+          <div className="absolute top-3 left-0 right-0 flex justify-center items-center gap-1.5 z-10 pointer-events-none [&>button]:pointer-events-auto">
             {images.map((img, i) => (
               <button
                 key={img.id || i}
@@ -263,20 +259,15 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
       <div className="p-4 flex-1 flex flex-col">
         {/* Category & SKU Row (Fixed single-line height) */}
         <div className="flex items-center justify-between gap-2 text-[11px] h-4 mb-1.5">
-          <span className="font-semibold text-[#4C9091] uppercase tracking-wider truncate">
-            {product.category_name}
-          </span>
-          <span
-            className="font-mono text-slate-400 shrink-0 truncate max-w-[45%]"
-            title={`SKU: ${product.sku}`}
-          >
-            {product.sku}
+          <span className="font-medium text-slate-500 truncate">{product.category_name}</span>
+          <span className="text-slate-400 shrink-0 truncate max-w-[45%]" title={`SKU: ${product.sku}`}>
+            SKU {product.sku}
           </span>
         </div>
 
         {/* Product Title (Locked 2-line height so rows align perfectly) */}
         <h3
-          className="h-10 mb-1.5 text-sm font-bold text-slate-900 group-hover:text-[#2C6291] transition-colors line-clamp-2 leading-5"
+          className="h-10 mb-2 text-[15px] font-semibold text-slate-900 group-hover:text-[#2C6291] transition-colors line-clamp-2 leading-5"
           title={product.name}
         >
           {product.slug ? (
@@ -291,21 +282,19 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         </h3>
 
         {/* Minimum Order Quantity Row (Consistent fixed height) */}
-        <div className="flex items-center gap-2 h-5 mb-2">
-          <span className="inline-flex items-center font-bold text-[10px] text-[#2C6291] bg-[#EBF2F7] px-2 py-0.5 rounded border border-[#2C6291]/20 shrink-0">
-            Min: {minQty}
-          </span>
+        <div className="flex items-center gap-3 h-5 mb-3 text-xs text-slate-500">
+          {!isOutOfStock && (
+            <span className="inline-flex items-center gap-1.5 text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> In stock
+            </span>
+          )}
+          <span>Min. order {minQty}</span>
         </div>
-
-        {/* Description Slot (Locked 2-line height) */}
-        <p className="h-9 mb-3 text-xs text-slate-500 line-clamp-2 leading-[1.125rem]">
-          {product.description || ''}
-        </p>
 
         {/* 3. Pinned Pricing & Action Footer (Always aligned at bottom of card) */}
         <div className="mt-auto pt-3 border-t border-slate-100 flex flex-col gap-2.5">
           {/* Pricing Block: Anchored at bottom so discounted & non-discounted cards stay aligned */}
-          <div className="min-h-[3.25rem] flex items-end justify-between gap-2">
+          <div className="min-h-[2.75rem] flex items-end justify-between gap-2">
             <div>
               {isDiscountActive ? (
                 <div className="space-y-0.5">
@@ -321,22 +310,19 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                     <span className="text-lg font-black text-emerald-700 leading-none">
                       {formatCurrency(effectivePrice)}
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium ml-1">
-                      /{product.unit_of_measure}
+                    <span className="text-[11px] text-slate-400 font-medium ml-1 lowercase">
+                      / {product.unit_of_measure}
                     </span>
                   </div>
                 </div>
               ) : (
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase font-semibold tracking-wider mb-0.5">
-                    Unit Price
-                  </span>
                   <div className="flex items-baseline">
-                    <span className="text-lg font-black text-slate-900 leading-none">
+                    <span className="font-display text-xl font-bold text-slate-900 leading-none">
                       {formatCurrency(product.selling_price)}
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium ml-1">
-                      /{product.unit_of_measure}
+                    <span className="text-[11px] text-slate-400 font-medium ml-1 lowercase">
+                      / {product.unit_of_measure}
                     </span>
                   </div>
                 </div>
@@ -364,7 +350,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
           {/* Quantity Stepper + Quick Presets + Add to Cart Button */}
           <div className="flex items-center gap-1.5">
             {/* Stepper Controls */}
-            <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50/70 h-9 px-0.5 shrink-0">
+            <div className="flex items-center border border-slate-200 rounded-lg bg-white h-9 px-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => handleQuantityUpdate(quantity - 1)}
@@ -430,7 +416,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 type="button"
                 onClick={() => handlePackAdd(6)}
                 disabled={isOutOfStock || isBelowMinStock || quantity >= availStock}
-                className="h-9 px-1.5 sm:px-2 rounded-xl text-[10px] font-bold bg-slate-100 hover:bg-[#EBF2F7] hover:text-[#2C6291] text-slate-700 disabled:opacity-30 transition-colors"
+                className="h-9 px-1.5 sm:px-2 rounded-lg text-[10px] font-semibold bg-slate-100 hover:bg-[#EBF2F7] hover:text-[#2C6291] text-slate-700 disabled:opacity-30 transition-colors"
                 title="Add +6 Units"
               >
                 +6
@@ -439,7 +425,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 type="button"
                 onClick={() => handlePackAdd(12)}
                 disabled={isOutOfStock || isBelowMinStock || quantity >= availStock}
-                className="h-9 px-1.5 sm:px-2 rounded-xl text-[10px] font-bold bg-slate-100 hover:bg-[#EBF2F7] hover:text-[#2C6291] text-slate-700 disabled:opacity-30 transition-colors"
+                className="h-9 px-1.5 sm:px-2 rounded-lg text-[10px] font-semibold bg-slate-100 hover:bg-[#EBF2F7] hover:text-[#2C6291] text-slate-700 disabled:opacity-30 transition-colors"
                 title="Add +12 Units (Dozen)"
               >
                 +12
@@ -451,10 +437,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               type="button"
               onClick={handleAddToCartClick}
               disabled={isOutOfStock || isBelowMinStock || isAdding}
-              className={`flex-1 min-w-0 h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold transition-colors shadow-xs ${
+              className={`flex-1 min-w-0 h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
                 isAdded
                   ? 'bg-[#9AC640] text-white'
-                  : 'bg-[#2C6291] hover:bg-[#235077] disabled:bg-slate-100 disabled:text-slate-400 text-white'
+                  : 'bg-slate-900 hover:bg-[#2C6291] disabled:bg-slate-100 disabled:text-slate-400 text-white'
               }`}
             >
               {isOutOfStock ? (
