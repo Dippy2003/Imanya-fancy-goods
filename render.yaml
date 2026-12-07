@@ -39,3 +39,9 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
+      - key: CHATBOT_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

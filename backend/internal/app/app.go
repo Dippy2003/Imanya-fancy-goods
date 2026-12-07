@@ -68,6 +68,8 @@ import (
 
 	otpRepoPkg "distribution-management/internal/otp/repository"
 	otpSvc "distribution-management/internal/otp/service"
+
+	"distribution-management/internal/chatbot"
 )
 
 type Application struct {
@@ -216,6 +218,28 @@ func Bootstrap() (*Application, error) {
 	repHdlr := reportHandler.NewReportHandler(repService)
 	loyaltyHdlr := loyaltyHandler.NewLoyaltyHandler(lService, custRepo)
 
+	// Shop assistant: on only when the chosen provider's API key is set (GROQ_API_KEY or
+	// ANTHROPIC_API_KEY). Reads the public catalogue, membership tiers and, with a matching
+	// WhatsApp number, one order.
+	chatSvc := chatbot.NewService(chatbot.Settings{
+		Provider:        cfg.ChatbotProvider,
+		Model:           cfg.ChatbotModel,
+		AnthropicAPIKey: cfg.AnthropicAPIKey,
+		GroqAPIKey:      cfg.GroqAPIKey,
+		SiteURL:         cfg.SiteURL,
+	}, chatbot.Sources{
+		Products:   prodService,
+		Categories: catService,
+		Orders:     oService,
+		Membership: lService,
+	})
+	if chatSvc.Enabled() {
+		logger.Log.Infof("Shop assistant: on, %s", chatSvc.Describe())
+	} else {
+		logger.Log.Infof("Shop assistant: off (set GROQ_API_KEY or ANTHROPIC_API_KEY to turn it on)")
+	}
+	chatHdlr := chatbot.NewHandler(chatSvc)
+
 	router := SetupRouter(
 		cfg,
 		casbinSvc,
@@ -234,6 +258,7 @@ func Bootstrap() (*Application, error) {
 		aHandler,
 		loyaltyHdlr,
 		sitemapHdlr,
+		chatHdlr,
 		storefrontHdlr,
 	)
 

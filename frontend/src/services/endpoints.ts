@@ -187,6 +187,41 @@ export const guestApi = {
   },
 };
 
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+/** A product named in an assistant answer, shown as a card under it. */
+export interface ChatProductCard {
+  name: string;
+  link: string; // site path, e.g. /products/pearl-hair-clip
+  image_url?: string;
+  price: number;
+  discounted_price?: number;
+  min_order_quantity: number;
+  in_stock: boolean;
+}
+
+export interface ChatAnswer {
+  reply: string;
+  products: ChatProductCard[];
+}
+
+/** Shop assistant (chatbot). The browser keeps the conversation and sends it with each question. */
+export const chatApi = {
+  getStatus: async () => {
+    const res = await api.get<ApiResponse<{ enabled: boolean }>>('/public/chat/status');
+    return res.data;
+  },
+  /** language 'si' asks the assistant to answer in Sinhala. */
+  send: async (messages: ChatMessage[], language: 'en' | 'si') => {
+    // Answers can take a while when the assistant looks up products or an order.
+    const res = await api.post<ApiResponse<ChatAnswer>>('/public/chat', { messages, language }, { timeout: 60000 });
+    return res.data;
+  },
+};
+
 export const adminApi = {
   // Dashboard
   getDashboardMetrics: async () => {

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"time"
 
+	"distribution-management/internal/chatbot"
 	"distribution-management/internal/config"
 	"distribution-management/internal/platform/middleware"
 	"distribution-management/internal/platform/response"
@@ -43,6 +44,7 @@ func SetupRouter(
 	aHdlr *auditHandler.AuditHandler,
 	loyaltyHdlr *loyaltyHandler.LoyaltyHandler,
 	sitemapHdlr *catalogHandler.SitemapHandler,
+	chatHdlr *chatbot.Handler,
 	storefrontHdlr *storefront.Handler,
 ) *gin.Engine {
 	if cfg.ServerEnv == "production" {
@@ -106,6 +108,10 @@ func SetupRouter(
 			pub.GET("/orders/:id", oHdlr.GetOrder)
 			pub.GET("/orders/:id/whatsapp", oHdlr.GetWhatsAppLink)
 			pub.GET("/membership/tiers", loyaltyHdlr.GetSettings)
+
+			// Shop assistant (chatbot). Rate-limited per visitor because every answer costs API usage.
+			pub.GET("/chat/status", chatHdlr.Status)
+			pub.POST("/chat", middleware.RateLimitMiddleware(30, 10*time.Minute, "chat"), chatHdlr.Chat)
 		}
 
 		// Guest Checkout & Secure Order Lookup (no authentication required, rate-limited)
