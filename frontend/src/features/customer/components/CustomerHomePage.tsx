@@ -13,7 +13,6 @@ import {
   Percent,
   Plus,
   ShoppingBag,
-  ShoppingCart,
   Sparkles,
   Truck,
   Store,
@@ -58,9 +57,6 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const withPhotos = useMemo(() => products.filter((p) => imageOf(p)), [products]);
-  const heroProducts = withPhotos.slice(0, 3);
-  const spotlight = withPhotos[0] || products[0];
-  const spotlightList = products.filter((p) => p.id !== spotlight?.id).slice(0, 3);
   const deals = products.filter((p) => p.is_discount_active);
 
   // One photo and a product count per category, taken from the loaded catalog
@@ -148,77 +144,53 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
             </div>
           </div>
 
-          {/* Right: arched product windows with a floating order card */}
-          <div className="lg:col-span-6 relative min-h-[340px] sm:min-h-[420px]">
-            <div className="absolute inset-0 grid grid-cols-3 items-end gap-3 sm:gap-4">
-              {[0, 1, 2].map((i) => {
-                const p = heroProducts[i];
-                const src = imageOf(p);
-                return (
-                  <div
-                    key={i}
-                    className={`relative overflow-hidden rounded-t-full border-4 border-white bg-gradient-to-b from-[#DCE8F2] to-[#EAF3E0] shadow-xl ${
-                      i === 1 ? 'h-[92%]' : 'h-[74%]'
-                    }`}
-                  >
-                    {src ? (
-                      <img src={src} alt={p?.name} className="h-full w-full object-cover" loading="eager" />
-                    ) : (
-                      <div className="grid h-full w-full place-items-center">
-                        <img src="/logo.png" alt="" className="h-16 w-16 rounded-full bg-white object-contain p-1 opacity-80" />
-                      </div>
-                    )}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/15 to-transparent" />
-                  </div>
-                );
-              })}
+          {/* Right: arched "windows" with the logo and what we sell (no product photos) */}
+          <div className="lg:col-span-6 relative min-h-[340px] sm:min-h-[440px]" aria-hidden="true">
+            <div className="absolute inset-x-0 bottom-0 top-6 grid grid-cols-3 items-end gap-3 sm:gap-5">
+              {[
+                'h-[70%] from-[#9DBEDC] via-[#CFE0EE] to-[#F3F7FB]',
+                'h-full from-[#2C6291] via-[#7FA9C9] to-[#E7F0E1]',
+                'h-[70%] from-[#8CC0BF] via-[#D5E9E3] to-[#F4F9EC]',
+              ].map((cls, i) => (
+                <div
+                  key={i}
+                  className={`relative overflow-hidden rounded-t-full border-[6px] border-white/90 bg-gradient-to-b shadow-[0_25px_50px_-20px_rgba(44,98,145,0.45)] ${cls}`}
+                >
+                  {/* soft "horizon" hills inside each window */}
+                  <div className="absolute -bottom-10 -left-6 h-28 w-[140%] rounded-[100%] bg-white/50 blur-sm" />
+                  <div className="absolute -bottom-14 left-1/3 h-28 w-[120%] rounded-[100%] bg-[#9AC640]/25 blur-sm" />
+                  <div className="absolute left-1/2 top-[18%] h-10 w-10 -translate-x-1/2 rounded-full bg-white/60 blur-md" />
+                </div>
+              ))}
             </div>
 
-            {spotlight && (
-              <div className="absolute right-0 top-2 sm:-right-2 w-[78%] max-w-[300px] rounded-2xl border border-white/80 bg-white/80 p-4 shadow-2xl shadow-slate-900/10 backdrop-blur-xl motion-safe:animate-float">
-                <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#2C6291]/20 bg-[#EBF2F7] ring-2 ring-[#2C6291]/10">
-                    {imageOf(spotlight) ? (
-                      <img src={imageOf(spotlight)} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <ShoppingBag className="m-4 h-6 w-6 text-[#2C6291]" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-slate-800">{spotlight.name}</p>
-                    <p className="text-[11px] text-slate-400">Min. order {spotlight.min_order_quantity || 1}</p>
-                    <p className="font-display text-lg font-bold text-slate-900">{formatCurrency(priceOf(spotlight))}</p>
-                  </div>
-                </div>
-                {spotlightList.length > 0 && (
-                  <div className="mt-3 border-t border-slate-100 pt-2">
-                    <div className="flex justify-between pb-1 text-[10px] uppercase tracking-wider text-slate-400">
-                      <span>Also popular</span>
-                      <span>Price</span>
-                    </div>
-                    {spotlightList.map((p) => (
-                      <button
-                        key={p.id}
-                        onClick={() => onQuickView(p)}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg px-1 py-1.5 text-left text-[11px] hover:bg-slate-50"
-                      >
-                        <span className="truncate text-slate-600">{p.name}</span>
-                        <span className="shrink-0 font-semibold text-slate-900">{formatCurrency(priceOf(p))}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button
-                  onClick={() => onQuickView(spotlight)}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
-                >
-                  <ShoppingCart className="h-3.5 w-3.5" />
-                  View product
-                </button>
+            {/* logo in a glass circle over the middle window */}
+            <div className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2">
+              <div className="grid h-28 w-28 sm:h-36 sm:w-36 place-items-center rounded-full border border-white/80 bg-white/60 shadow-2xl shadow-[#2C6291]/20 backdrop-blur-xl motion-safe:animate-float">
+                <img src="/logo.png" alt="" className="h-20 w-20 sm:h-24 sm:w-24 rounded-full bg-white object-contain p-1" />
               </div>
-            )}
+            </div>
 
-            <div className="absolute -bottom-2 left-0 flex items-center gap-2 rounded-full border border-white bg-white/85 px-3 py-1.5 text-[11px] font-medium text-slate-600 shadow-lg backdrop-blur">
+            {/* floating labels for what we sell */}
+            {[
+              { icon: Gift, label: 'Gifts', pos: 'left-0 top-[22%]', tint: 'text-[#2C6291] bg-[#EBF2F7]' },
+              { icon: Sparkles, label: 'Jewellery', pos: 'right-0 top-[12%]', tint: 'text-[#4C9091] bg-[#EEF6F6]' },
+              { icon: Award, label: 'Hair accessories', pos: 'right-2 top-[58%]', tint: 'text-[#6F9128] bg-[#F4F9EC]' },
+              { icon: Layers, label: 'Stationery', pos: 'left-3 top-[66%]', tint: 'text-[#2C6291] bg-[#EBF2F7]' },
+            ].map(({ icon: Icon, label, pos, tint }, i) => (
+              <div
+                key={label}
+                className={`absolute ${pos} hidden sm:flex items-center gap-2 rounded-2xl border border-white/80 bg-white/75 py-2 pl-2 pr-3.5 text-xs font-semibold text-slate-700 shadow-xl shadow-slate-900/10 backdrop-blur-xl motion-safe:animate-float`}
+                style={{ animationDelay: `${i * 0.8}s` }}
+              >
+                <span className={`grid h-7 w-7 place-items-center rounded-lg ${tint}`}>
+                  <Icon className="h-4 w-4" />
+                </span>
+                {label}
+              </div>
+            ))}
+
+            <div className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white bg-white/90 px-3.5 py-1.5 text-[11px] font-medium text-slate-600 shadow-lg backdrop-blur">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
               Free delivery over {formatCurrency(FREE_SHIPPING_THRESHOLD)}
             </div>
