@@ -77,6 +77,8 @@ export const Navbar: React.FC = () => {
     return false;
   };
 
+  const isSettingsActive = location.pathname.startsWith('/settings');
+
   return (
     <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-[#303030] shadow-xs font-sans transition-all">
       {/* ========================================================================= */}
@@ -118,15 +120,6 @@ export const Navbar: React.FC = () => {
 
         {/* RIGHT: Combined Navigation Links, Cart & Customer Menu */}
         <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => navigate('/settings')}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-[#2C6291] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            title="Settings"
-            aria-label="Open settings"
-          >
-            <Settings className="h-5 w-5" />
-          </button>
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-0.5 rounded-2xl bg-slate-100/80 p-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200/70 mr-1 xl:mr-2">
             <Link
@@ -326,6 +319,22 @@ export const Navbar: React.FC = () => {
             </div>
           )}
 
+          {/* Far-right header action */}
+          <button
+            type="button"
+            onClick={() => navigate('/settings')}
+            className={`p-2 rounded-xl transition-colors ${
+              isSettingsActive
+                ? 'bg-[#EBF2F7] text-[#2C6291] dark:bg-slate-800 dark:text-[#9AC640]'
+                : 'text-slate-600 dark:text-slate-300 hover:text-[#2C6291] hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+            title="Settings"
+            aria-label="Open settings"
+            aria-current={isSettingsActive ? 'page' : undefined}
+          >
+            <Settings className="h-5 w-5" />
+          </button>
+
           {/* Mobile Drawer Trigger */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -387,6 +396,20 @@ export const Navbar: React.FC = () => {
             >
               <Award className="h-4 w-4 text-[#9AC640]" />
               <span>Membership</span>
+            </Link>
+
+            <Link
+              to="/settings"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`px-3 py-2 rounded-lg flex items-center gap-2 ${
+                isSettingsActive
+                  ? 'bg-[#EBF2F7] text-[#2C6291] dark:bg-slate-800 dark:text-[#9AC640]'
+                  : 'hover:bg-[#EBF2F7] hover:text-[#2C6291]'
+              }`}
+              aria-current={isSettingsActive ? 'page' : undefined}
+            >
+              <Settings className="h-4 w-4" />
+              <span>Settings</span>
             </Link>
 
             {/* Mobile Shopping Cart */}

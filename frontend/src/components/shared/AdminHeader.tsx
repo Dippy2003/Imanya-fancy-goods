@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { KeyRound, LogOut, Menu, Settings } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ChangePasswordModal } from './ChangePasswordModal';
 
 interface AdminHeaderProps {
@@ -13,6 +13,8 @@ interface AdminHeaderProps {
 export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onToggleSidebar }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isSettingsActive = location.pathname.startsWith('/admin/settings');
   const [passwordOpen, setPasswordOpen] = useState(false);
 
   const handleLogout = () => {
@@ -40,15 +42,6 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onTog
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4">
-        <button
-          type="button"
-          onClick={() => navigate('/admin/settings')}
-          title="Settings"
-          aria-label="Open settings"
-          className="p-2 text-gray-400 hover:text-[#2C6291] hover:bg-[#EBF2F7] dark:hover:bg-slate-800 rounded-xl transition-colors"
-        >
-          <Settings className="h-4 w-4" />
-        </button>
         {/* User Identity Profile */}
         <div className="flex items-center gap-2.5 text-right">
           <div className="hidden sm:block">
@@ -81,6 +74,21 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onTog
           className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
         >
           <LogOut className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/admin/settings')}
+          title="Settings"
+          aria-label="Open settings"
+          aria-current={isSettingsActive ? 'page' : undefined}
+          className={`p-2 rounded-xl transition-colors ${
+            isSettingsActive
+              ? 'bg-[#EBF2F7] text-[#2C6291] dark:bg-slate-800 dark:text-[#9AC640]'
+              : 'text-gray-400 hover:text-[#2C6291] hover:bg-[#EBF2F7] dark:hover:bg-slate-800'
+          }`}
+        >
+          <Settings className="h-4 w-4" />
         </button>
       </div>
       <ChangePasswordModal isOpen={passwordOpen} onClose={() => setPasswordOpen(false)} />

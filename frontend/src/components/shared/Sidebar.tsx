@@ -26,6 +26,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onClose 
 
   const links = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['Super Administrator', 'Inventory Manager', 'Order Manager'] },
+    { to: '/admin/settings', label: 'Settings', icon: Settings, roles: ['Super Administrator', 'Inventory Manager', 'Order Manager'] },
     { to: '/admin/products', label: 'Products', icon: Package, roles: ['Super Administrator', 'Inventory Manager'] },
     { to: '/admin/categories', label: 'Categories', icon: Layers, roles: ['Super Administrator', 'Inventory Manager'] },
     { to: '/admin/inventory', label: 'Inventory & Stock', icon: Boxes, roles: ['Super Administrator', 'Inventory Manager'] },
@@ -34,7 +35,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onClose 
     { to: '/admin/customers', label: 'Customers', icon: Users, roles: ['Super Administrator', 'Order Manager'] },
     { to: '/admin/users', label: 'Staff Users', icon: Shield, roles: ['Super Administrator'] },
     { to: '/admin/audit', label: 'Audit Logs & History', icon: History, roles: ['Super Administrator', 'Inventory Manager', 'Order Manager'] },
-    { to: '/admin/settings', label: 'Settings', icon: Settings, roles: ['Super Administrator', 'Inventory Manager', 'Order Manager'] },
   ];
 
   const content = (
