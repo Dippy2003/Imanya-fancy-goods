@@ -32,12 +32,23 @@ const getStoredTheme = (): ThemePreference => {
 const getSystemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 const applyTheme = (theme: 'light' | 'dark') => {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme;
+  const root = document.documentElement;
+  if (root.dataset.theme === theme && root.classList.contains('dark') === (theme === 'dark')) return;
+
+  // Every element has its own colour transition (index.css), so without this
+  // the page repaints in patches and looks half light, half dark mid-switch.
+  root.classList.add('theme-switching');
+  root.classList.toggle('dark', theme === 'dark');
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
 
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   themeColor?.setAttribute('content', theme === 'dark' ? '#111111' : '#2C6291');
+
+  void root.offsetHeight; // commit the new colours before transitions come back
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => root.classList.remove('theme-switching'));
+  });
 };
 
 const readPreference = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
