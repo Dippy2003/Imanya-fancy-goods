@@ -338,32 +338,57 @@ export const SettingsPage: React.FC = () => {
     }
   };
 
+  const activeMeta = sections.find((section) => section.id === activeSection) ?? sections[0];
+  const displayName = `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Guest';
+  const avatarSrc = profile?.profile_photo_url;
+
   return (
-    <div className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-5 sm:mb-7">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2C6291]">Imanya Account</p>
-        <h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">Settings</h1>
-      </div>
+    <div className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-6 sm:py-10 lg:px-8">
+      <header className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Settings</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your account, preferences and security.</p>
+        </div>
+        {user && (
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-[#303030] dark:bg-[#161616]">
+            <Avatar src={avatarSrc} name={displayName} size="sm" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{displayName}</p>
+              <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.role_name}</p>
+            </div>
+          </div>
+        )}
+      </header>
 
       {saved && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
-          <Check className="h-4 w-4" /> {saved}
+        <div
+          role="status"
+          className="fixed left-1/2 top-20 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-lg dark:border-emerald-900 dark:bg-[#161616] dark:text-slate-100"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
+            <Check className="h-3 w-3" />
+          </span>
+          {saved}
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-6">
-        <aside>
-          <div className="relative mb-2">
+      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="relative mb-3 hidden lg:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search settings"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-[#2C6291] focus:ring-2 focus:ring-[#2C6291]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              aria-label="Search settings"
+              className={`${inputClass} pl-9`}
             />
           </div>
-          <nav className="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900 lg:block lg:space-y-1" aria-label="Settings sections">
+          <nav
+            aria-label="Settings sections"
+            className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
+          >
             {filteredSections.map((section) => {
               const Icon = section.icon;
               const active = section.id === activeSection;
@@ -371,64 +396,103 @@ export const SettingsPage: React.FC = () => {
                 <button
                   key={section.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => navigate(`${basePath}/${section.id}`)}
-                  className={`flex min-w-[150px] items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors lg:w-full ${
+                  className={`group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition-colors lg:w-full lg:rounded-lg lg:border-0 lg:py-2.5 ${
                     active
-                      ? 'bg-[#EBF2F7] text-[#2C6291] dark:bg-slate-800 dark:text-blue-200'
-                      : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                      ? 'border-[#2C6291] bg-[#2C6291] text-white lg:bg-[#EBF2F7] lg:text-[#2C6291] dark:lg:bg-[#1c2733] dark:lg:text-blue-200'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#303030] dark:bg-transparent dark:text-slate-300 dark:hover:bg-[#1c1c1c] dark:hover:text-white lg:bg-transparent'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold">{section.label}</span>
-                    <span className="hidden truncate text-[10px] opacity-70 lg:block">{section.description}</span>
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 lg:hidden" />
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? '' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200'}`} />
+                  <span>{section.label}</span>
                 </button>
               );
             })}
             {filteredSections.length === 0 && (
-              <p className="px-3 py-4 text-xs text-slate-500 lg:w-full">No matching settings.</p>
+              <p className="px-3 py-4 text-sm text-slate-500">No matching settings.</p>
             )}
           </nav>
         </aside>
 
-        <main className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6" data-settings-card>
-          {activeSection === 'general' && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SettingsCard title="Account overview" description="Identity and role summary">
+        <section
+          aria-labelledby="settings-section-title"
+          className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#303030] dark:bg-[#161616]"
+        >
+          <div className="flex items-start gap-4 border-b border-slate-200 px-5 py-5 dark:border-[#303030] sm:px-7">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF2F7] text-[#2C6291] dark:bg-[#1c2733] dark:text-blue-200">
+              <activeMeta.icon className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h2 id="settings-section-title" className="text-lg font-semibold text-slate-900 dark:text-white">{activeMeta.label}</h2>
+              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{activeMeta.description}</p>
+            </div>
+          </div>
+
+          <div className="px-5 py-6 sm:px-7" data-settings-card>
+            {activeSection === 'general' && (
+              <div className="space-y-8">
                 {user ? (
-                  <div className="space-y-3">
-                    <ReadOnlyField label="Name" value={`${user.first_name} ${user.last_name}`.trim()} />
-                    <ReadOnlyField label="Email" value={user.email} />
-                    <ReadOnlyField label="Role" value={user.role_name} />
+                  <div className="flex flex-col gap-4 rounded-xl border border-slate-200 p-5 dark:border-[#303030] sm:flex-row sm:items-center">
+                    <Avatar src={avatarSrc} name={displayName} size="lg" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-base font-semibold text-slate-900 dark:text-white">{displayName}</p>
+                      <p className="mt-0.5 truncate text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
+                      <span className="mt-2 inline-flex items-center rounded-full bg-[#EBF2F7] px-2.5 py-0.5 text-xs font-medium text-[#2C6291] dark:bg-[#1c2733] dark:text-blue-200">
+                        {user.role_name}
+                      </span>
+                    </div>
+                    <button type="button" onClick={() => navigate(`${basePath}/account`)} className={btnSecondary}>
+                      Edit profile
+                    </button>
                   </div>
                 ) : (
                   <InlineInfo message="Sign in to manage account settings." />
                 )}
-              </SettingsCard>
-              {isAdmin && (
-                <SettingsCard title="Admin preferences" description="Administrative tools available to your role">
-                  <InlineInfo message="Only appearance and personal security settings are editable here. Operational configuration remains in its dedicated management pages." />
-                </SettingsCard>
-              )}
-            </div>
-          )}
 
-          {activeSection === 'account' && (
-            <SettingsCard title={isCustomer ? 'Customer profile' : 'Admin profile'} description="Manage the information associated with this account">
-              {isCustomer ? (
+                <SettingsGroup title="Quick access">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {sections.filter((section) => section.id !== 'general').map((section) => {
+                      const Icon = section.icon;
+                      return (
+                        <button
+                          key={section.id}
+                          type="button"
+                          onClick={() => navigate(`${basePath}/${section.id}`)}
+                          className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition-colors hover:border-[#2C6291]/40 hover:bg-slate-50 dark:border-[#303030] dark:hover:bg-[#1c1c1c]"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 group-hover:bg-[#EBF2F7] group-hover:text-[#2C6291] dark:bg-[#222222] dark:text-slate-300">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{section.label}</span>
+                            <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{section.description}</span>
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </SettingsGroup>
+
+                {isAdmin && (
+                  <InlineInfo message="Only appearance and personal security settings are editable here. Operational configuration remains in its dedicated management pages." />
+                )}
+              </div>
+            )}
+
+            {activeSection === 'account' && (
+              isCustomer ? (
                 profileLoading ? (
-                  <div className="py-8 text-center text-sm text-slate-500">Loading account information...</div>
+                  <div className="py-12 text-center text-sm text-slate-500">Loading account information...</div>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     {profileError && <InlineError message={profileError} />}
-                    <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-                      <Avatar src={profile?.profile_photo_url} name={`${profileForm.firstName} ${profileForm.lastName}`} size="xl" />
-                      <div className="flex-1">
-                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">Profile picture</p>
-                        <p className="mt-1 text-xs text-slate-500">JPEG, PNG or WebP. Maximum 5 MB.</p>
-                        <div className="mt-3 flex gap-2">
+
+                    <SettingsGroup title="Profile picture" description="JPEG, PNG or WebP. Maximum 5 MB.">
+                      <div className="flex flex-wrap items-center gap-5">
+                        <Avatar src={avatarSrc} name={`${profileForm.firstName} ${profileForm.lastName}`} size="xl" />
+                        <div className="flex flex-wrap gap-2">
                           <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={async (event) => {
                             const file = event.target.files?.[0];
                             if (!file) return;
@@ -447,8 +511,8 @@ export const SettingsPage: React.FC = () => {
                               event.target.value = '';
                             }
                           }} />
-                          <button type="button" disabled={photoUploading} onClick={() => photoInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-                            <Camera className="h-4 w-4" /> {photoUploading ? 'Uploading...' : 'Upload'}
+                          <button type="button" disabled={photoUploading} onClick={() => photoInputRef.current?.click()} className={btnSecondary}>
+                            <Camera className="h-4 w-4" /> {photoUploading ? 'Uploading...' : 'Upload new photo'}
                           </button>
                           {profile?.profile_photo_url && (
                             <button type="button" onClick={async () => {
@@ -462,39 +526,43 @@ export const SettingsPage: React.FC = () => {
                               } catch (error: any) {
                                 setProfileError(error?.response?.data?.error?.message || 'Unable to remove profile picture');
                               }
-                            }} className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">
+                            }} className={btnGhostDanger}>
                               <Trash2 className="h-4 w-4" /> Remove
                             </button>
                           )}
                         </div>
                       </div>
-                    </div>
+                    </SettingsGroup>
 
-                    <form onSubmit={saveProfile} className="space-y-4">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <TextField label="First name" value={profileForm.firstName} onChange={(value) => setProfileForm({ ...profileForm, firstName: value })} required />
-                        <TextField label="Last name" value={profileForm.lastName} onChange={(value) => setProfileForm({ ...profileForm, lastName: value })} required />
-                        <TextField label="Phone" value={profileForm.phone} onChange={(value) => setProfileForm({ ...profileForm, phone: value })} />
-                        <TextField label="Business name" value={profileForm.businessName} onChange={(value) => setProfileForm({ ...profileForm, businessName: value })} />
-                      </div>
+                    <form onSubmit={saveProfile}>
+                      <SettingsGroup title="Personal details" description="Used on your orders and invoices.">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <TextField label="First name" value={profileForm.firstName} onChange={(value) => setProfileForm({ ...profileForm, firstName: value })} required />
+                          <TextField label="Last name" value={profileForm.lastName} onChange={(value) => setProfileForm({ ...profileForm, lastName: value })} required />
+                          <TextField label="Phone" value={profileForm.phone} onChange={(value) => setProfileForm({ ...profileForm, phone: value })} />
+                          <TextField label="Business name" value={profileForm.businessName} onChange={(value) => setProfileForm({ ...profileForm, businessName: value })} />
+                        </div>
+                      </SettingsGroup>
                       <ActionRow>
                         <button type="button" onClick={() => setProfileForm({
                           firstName: profile?.first_name || user?.first_name || '',
                           lastName: profile?.last_name || user?.last_name || '',
                           phone: profile?.phone || '',
                           businessName: profile?.business_name || '',
-                        })} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel</button>
+                        })} className={btnSecondary}>Cancel</button>
                         <SaveButton saving={profileSaving} label="Save profile" />
                       </ActionRow>
                     </form>
 
-                    <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
-                      <div className="mb-3 flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-bold text-slate-900 dark:text-slate-100">Email address</p>
-                          <p className="mt-1 text-xs text-slate-500">{profile?.email || user?.email}</p>
+                    <SettingsGroup title="Email address" description="A verification code is sent to the new address before it changes.">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 dark:border-[#303030]">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Mail className="h-4 w-4 shrink-0 text-slate-400" />
+                          <span className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{profile?.email || user?.email}</span>
                         </div>
-                        <button type="button" onClick={() => { setEmailChangeOpen(true); setEmailChallenge(null); setEmailError(null); }} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#2C6291] dark:border-slate-700">Change email</button>
+                        {!emailChangeOpen && (
+                          <button type="button" onClick={() => { setEmailChangeOpen(true); setEmailChallenge(null); setEmailError(null); }} className={btnSecondary}>Change email</button>
+                        )}
                       </div>
                       {emailChangeOpen && (
                         <EmailChangePanel
@@ -511,230 +579,318 @@ export const SettingsPage: React.FC = () => {
                           onCancel={() => { setEmailChangeOpen(false); setEmailChallenge(null); setEmailOtp(''); setNewEmail(''); setEmailError(null); }}
                         />
                       )}
-                    </div>
+                    </SettingsGroup>
                   </div>
                 )
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <ReadOnlyField label="Name" value={`${user?.first_name || ''} ${user?.last_name || ''}`.trim()} />
-                  <ReadOnlyField label="Email" value={user?.email || 'Not available'} />
-                  <ReadOnlyField label="Username" value={user?.username || 'Not available'} />
-                  <ReadOnlyField label="Role" value={user?.role_name || 'Not available'} />
-                </div>
-              )}
-            </SettingsCard>
-          )}
+                <SettingsGroup title="Admin profile" description="Contact a Super Administrator to change these details.">
+                  <dl className="grid gap-4 sm:grid-cols-2">
+                    <ReadOnlyField label="Name" value={displayName} />
+                    <ReadOnlyField label="Email" value={user?.email || 'Not available'} />
+                    <ReadOnlyField label="Username" value={user?.username || 'Not available'} />
+                    <ReadOnlyField label="Role" value={user?.role_name || 'Not available'} />
+                  </dl>
+                </SettingsGroup>
+              )
+            )}
 
-          {activeSection === 'appearance' && (
-            <SettingsCard title="Appearance" description="Changes apply immediately and remain saved on this device">
-              <div className="space-y-6">
-                <div>
-                  <Subheading>Theme</Subheading>
+            {activeSection === 'appearance' && (
+              <div className="space-y-8">
+                <SettingsGroup title="Theme" description="Changes apply immediately and are saved on this device.">
                   <div className="grid gap-3 sm:grid-cols-3">
                     {([
-                      { value: 'light', label: 'Light', icon: Sun },
-                      { value: 'dark', label: 'Dark', icon: Moon },
-                      { value: 'system', label: 'System default', icon: Monitor },
-                    ] as Array<{ value: ThemePreference; label: string; icon: React.ElementType }>).map((option) => {
+                      // Hex values on purpose: index.css remaps bg-white / bg-slate-* in dark mode,
+                      // which would make the Light preview render dark.
+                      { value: 'light', label: 'Light', icon: Sun, preview: 'bg-[#ffffff]', bar: 'bg-[#e2e8f0]' },
+                      { value: 'dark', label: 'Dark', icon: Moon, preview: 'bg-[#111111]', bar: 'bg-[#303030]' },
+                      { value: 'system', label: 'System', icon: Monitor, preview: 'bg-gradient-to-r from-white from-50% to-[#111111] to-50%', bar: 'bg-slate-400/60' },
+                    ] as Array<{ value: ThemePreference; label: string; icon: React.ElementType; preview: string; bar: string }>).map((option) => {
                       const Icon = option.icon;
                       const selected = theme === option.value;
                       return (
-                        <button key={option.value} type="button" aria-pressed={selected} onClick={() => { setTheme(option.value); flashSaved(`${option.label} theme applied`); }} className={`rounded-xl border p-4 text-left ${selected ? 'border-[#2C6291] bg-[#EBF2F7] text-[#2C6291] dark:border-blue-400 dark:bg-slate-800 dark:text-blue-200' : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200'}`}>
-                          <Icon className="mb-3 h-5 w-5" />
-                          <span className="flex items-center justify-between text-sm font-bold">{option.label}{selected && <Check className="h-4 w-4" />}</span>
+                        <button
+                          key={option.value}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => { setTheme(option.value); flashSaved(`${option.label} theme applied`); }}
+                          className={`overflow-hidden rounded-xl border-2 text-left transition-colors ${
+                            selected
+                              ? 'border-[#2C6291] dark:border-blue-400'
+                              : 'border-slate-200 hover:border-slate-300 dark:border-[#303030] dark:hover:border-[#444444]'
+                          }`}
+                        >
+                          <div className={`h-20 border-b border-slate-200 p-3 dark:border-[#303030] ${option.preview}`}>
+                            <div className={`h-2 w-1/2 rounded ${option.bar}`} />
+                            <div className={`mt-2 h-2 w-3/4 rounded ${option.bar}`} />
+                            <div className={`mt-2 h-2 w-1/3 rounded ${option.bar}`} />
+                          </div>
+                          <div className="flex items-center justify-between px-3 py-2.5">
+                            <span className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
+                              <Icon className="h-4 w-4 text-slate-500" /> {option.label}
+                            </span>
+                            {selected && (
+                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2C6291] text-white">
+                                <Check className="h-3 w-3" />
+                              </span>
+                            )}
+                          </div>
                         </button>
                       );
                     })}
                   </div>
+                </SettingsGroup>
+
+                <SettingsGroup title="Layout">
+                  <SettingRows>
+                    <SettingRow label="Interface density" description="Compact shows more content on screen.">
+                      <Segmented
+                        options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]}
+                        value={density}
+                        onChange={(value) => { setDensity(value as InterfaceDensity); flashSaved('Interface density saved'); }}
+                      />
+                    </SettingRow>
+                    <SettingRow label="Font size" description="Scales text across the app.">
+                      <Segmented
+                        options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]}
+                        value={fontSize}
+                        onChange={(value) => { setFontSize(value as InterfaceFontSize); flashSaved('Font size saved'); }}
+                      />
+                    </SettingRow>
+                  </SettingRows>
+                </SettingsGroup>
+              </div>
+            )}
+
+            {activeSection === 'notifications' && (
+              <>
+                <div className="space-y-8">
+                  <SettingsGroup title="Orders" description="Saved locally for this browser.">
+                    <SettingRows>
+                      <ToggleRow label="Order updates" description="When orders are created or changed" checked={orderUpdates} onChange={setOrderUpdates} />
+                      <ToggleRow label="Order status" description="Confirmation, dispatch and delivery updates" checked={orderStatus} onChange={setOrderStatus} />
+                    </SettingRows>
+                  </SettingsGroup>
+                  <SettingsGroup title="General">
+                    <SettingRows>
+                      <ToggleRow label="Email notifications" description="Account and order summaries by email" checked={emailNotifications} onChange={setEmailNotifications} />
+                      <ToggleRow label="Promotions" description="Discounts and featured product announcements" checked={promotions} onChange={setPromotions} />
+                      <ToggleRow label="Security alerts" description="Important account security messages" checked={securityAlerts} onChange={setSecurityAlerts} />
+                      <ToggleRow label="System notifications" description="Maintenance and service announcements" checked={systemNotifications} onChange={setSystemNotifications} />
+                    </SettingRows>
+                  </SettingsGroup>
                 </div>
-                <ChoiceSetting label="Interface density" options={[
-                  { value: 'comfortable', label: 'Comfortable' },
-                  { value: 'compact', label: 'Compact' },
-                ]} value={density} onChange={(value) => { setDensity(value as InterfaceDensity); flashSaved('Interface density saved'); }} />
-                <ChoiceSetting label="Font size" options={[
-                  { value: 'small', label: 'Small' },
-                  { value: 'medium', label: 'Medium' },
-                  { value: 'large', label: 'Large' },
-                ]} value={fontSize} onChange={(value) => { setFontSize(value as InterfaceFontSize); flashSaved('Font size saved'); }} />
-              </div>
-            </SettingsCard>
-          )}
+                <ActionRow>
+                  <button type="button" onClick={() => {
+                    setEmailNotifications(readPreference('imanya-notify-email', true));
+                    setOrderUpdates(readPreference('imanya-notify-orders', true));
+                    setOrderStatus(readPreference('imanya-notify-order-status', true));
+                    setPromotions(readPreference('imanya-notify-offers', false));
+                    setSecurityAlerts(readPreference('imanya-notify-security', true));
+                    setSystemNotifications(readPreference('imanya-notify-system', true));
+                  }} className={btnSecondary}>Cancel</button>
+                  <button type="button" onClick={() => {
+                    const values: Record<string, boolean> = {
+                      'imanya-notify-email': emailNotifications,
+                      'imanya-notify-orders': orderUpdates,
+                      'imanya-notify-order-status': orderStatus,
+                      'imanya-notify-offers': promotions,
+                      'imanya-notify-security': securityAlerts,
+                      'imanya-notify-system': systemNotifications,
+                    };
+                    Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, String(value)));
+                    flashSaved('Notification preferences saved');
+                  }} className={btnPrimary}>Save preferences</button>
+                </ActionRow>
+              </>
+            )}
 
-          {activeSection === 'notifications' && (
-            <SettingsCard title="Notification preferences" description="Saved locally for this browser">
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                <ToggleRow label="Email notifications" description="Account and order summaries by email" checked={emailNotifications} onChange={setEmailNotifications} />
-                <ToggleRow label="Order updates" description="Notifications when orders are created or changed" checked={orderUpdates} onChange={setOrderUpdates} />
-                <ToggleRow label="Order status notifications" description="Confirmation, dispatch and delivery updates" checked={orderStatus} onChange={setOrderStatus} />
-                <ToggleRow label="Promotional notifications" description="Discounts and featured product announcements" checked={promotions} onChange={setPromotions} />
-                <ToggleRow label="Security alerts" description="Important account security messages" checked={securityAlerts} onChange={setSecurityAlerts} />
-                <ToggleRow label="System notifications" description="Maintenance and service announcements" checked={systemNotifications} onChange={setSystemNotifications} />
-              </div>
-              <ActionRow>
-                <button type="button" onClick={() => {
-                  setEmailNotifications(readPreference('imanya-notify-email', true));
-                  setOrderUpdates(readPreference('imanya-notify-orders', true));
-                  setOrderStatus(readPreference('imanya-notify-order-status', true));
-                  setPromotions(readPreference('imanya-notify-offers', false));
-                  setSecurityAlerts(readPreference('imanya-notify-security', true));
-                  setSystemNotifications(readPreference('imanya-notify-system', true));
-                }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel</button>
-                <button type="button" onClick={() => {
-                  const values: Record<string, boolean> = {
-                    'imanya-notify-email': emailNotifications,
-                    'imanya-notify-orders': orderUpdates,
-                    'imanya-notify-order-status': orderStatus,
-                    'imanya-notify-offers': promotions,
-                    'imanya-notify-security': securityAlerts,
-                    'imanya-notify-system': systemNotifications,
-                  };
-                  Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, String(value)));
-                  flashSaved('Notification preferences saved');
-                }} className="rounded-xl bg-[#2C6291] px-4 py-2.5 text-sm font-bold text-white">Save preferences</button>
-              </ActionRow>
-            </SettingsCard>
-          )}
-
-          {activeSection === 'security' && (
-            <SettingsCard title="Security & Privacy" description="Protect account access and control privacy preferences">
-              {user ? (
-                <div className="space-y-6">
-                  <form onSubmit={changePassword} className="max-w-xl space-y-4">
-                    <Subheading>Password</Subheading>
-                    {passwordError && <InlineError message={passwordError} />}
-                    <TextField label="Current password" type={showPasswords ? 'text' : 'password'} value={passwordForm.currentPassword} onChange={(value) => setPasswordForm({ ...passwordForm, currentPassword: value })} required />
-                    <TextField label="New password" type={showPasswords ? 'text' : 'password'} value={passwordForm.newPassword} onChange={(value) => setPasswordForm({ ...passwordForm, newPassword: value })} required />
-                    <TextField label="Confirm new password" type={showPasswords ? 'text' : 'password'} value={passwordForm.confirmPassword} onChange={(value) => setPasswordForm({ ...passwordForm, confirmPassword: value })} required />
-                    <button type="button" onClick={() => setShowPasswords((visible) => !visible)} className="inline-flex items-center gap-2 text-xs font-bold text-[#2C6291]">
-                      {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      {showPasswords ? 'Hide passwords' : 'Show passwords'}
-                    </button>
+            {activeSection === 'security' && (
+              user ? (
+                <div className="space-y-10">
+                  <form onSubmit={changePassword}>
+                    <SettingsGroup title="Change password" description="Use at least 8 characters.">
+                      <div className="max-w-md space-y-4">
+                        {passwordError && <InlineError message={passwordError} />}
+                        <TextField label="Current password" type={showPasswords ? 'text' : 'password'} value={passwordForm.currentPassword} onChange={(value) => setPasswordForm({ ...passwordForm, currentPassword: value })} required />
+                        <TextField label="New password" type={showPasswords ? 'text' : 'password'} value={passwordForm.newPassword} onChange={(value) => setPasswordForm({ ...passwordForm, newPassword: value })} required />
+                        <TextField label="Confirm new password" type={showPasswords ? 'text' : 'password'} value={passwordForm.confirmPassword} onChange={(value) => setPasswordForm({ ...passwordForm, confirmPassword: value })} required />
+                        <button type="button" onClick={() => setShowPasswords((visible) => !visible)} className="inline-flex items-center gap-2 text-sm font-medium text-[#2C6291] hover:underline dark:text-blue-300">
+                          {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPasswords ? 'Hide passwords' : 'Show passwords'}
+                        </button>
+                      </div>
+                    </SettingsGroup>
                     <ActionRow>
-                      <button type="button" onClick={() => { setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); setPasswordError(null); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel</button>
-                      <SaveButton saving={passwordSaving} label="Change password" />
+                      <button type="button" onClick={() => { setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); setPasswordError(null); }} className={btnSecondary}>Cancel</button>
+                      <SaveButton saving={passwordSaving} label="Update password" />
                     </ActionRow>
                   </form>
 
-                  <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
-                    <Subheading>Active session</Subheading>
-                    <div className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                  <SettingsGroup title="Active session" description="Other-session management is not available yet.">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-[#303030]">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"><ShieldCheck className="h-5 w-5" /></div>
-                        <div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">Current browser session</p><p className="text-xs text-slate-500">Active on this device</p></div>
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300"><ShieldCheck className="h-5 w-5" /></div>
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">This browser</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">Current session · Active now</p>
+                        </div>
                       </div>
                       <button type="button" onClick={() => {
                         if (!window.confirm('Log out of this account now?')) return;
                         logout();
                         navigate('/login');
-                      }} className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/30"><LogOut className="h-4 w-4" /> Log out</button>
+                      }} className={btnDangerOutline}><LogOut className="h-4 w-4" /> Log out</button>
                     </div>
-                    <p className="mt-3 text-xs text-slate-500">Other-session management is not available in the current account service.</p>
-                  </div>
+                  </SettingsGroup>
 
-                  <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
-                    <Subheading>Privacy</Subheading>
-                    <ToggleRow label="Private profile" description="Limit profile visibility in customer-facing experiences" checked={profileVisibility} onChange={setProfileVisibility} />
-                    <ToggleRow label="Usage activity" description="Allow local preference history to improve this device experience" checked={activityData} onChange={setActivityData} />
+                  <div>
+                    <SettingsGroup title="Privacy">
+                      <SettingRows>
+                        <ToggleRow label="Private profile" description="Limit profile visibility in customer-facing experiences" checked={profileVisibility} onChange={setProfileVisibility} />
+                        <ToggleRow label="Usage activity" description="Allow local preference history to improve this device experience" checked={activityData} onChange={setActivityData} />
+                      </SettingRows>
+                    </SettingsGroup>
                     <ActionRow>
                       <button type="button" onClick={() => {
                         setProfileVisibility(readPreference('imanya-private-profile', true));
                         setActivityData(readPreference('imanya-share-activity', false));
-                      }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel</button>
+                      }} className={btnSecondary}>Cancel</button>
                       <button type="button" onClick={() => {
                         localStorage.setItem('imanya-private-profile', String(profileVisibility));
                         localStorage.setItem('imanya-share-activity', String(activityData));
                         flashSaved('Privacy preferences saved');
-                      }} className="rounded-xl bg-[#2C6291] px-4 py-2.5 text-sm font-bold text-white">Save privacy</button>
+                      }} className={btnPrimary}>Save privacy</button>
                     </ActionRow>
                   </div>
                 </div>
-              ) : <InlineInfo message="Sign in to manage security settings." />}
-            </SettingsCard>
-          )}
+              ) : <InlineInfo message="Sign in to manage security settings." />
+            )}
 
-          {activeSection === 'region' && (
-            <SettingsCard title="Language & Region" description="Supported locale preferences for Imanya in Sri Lanka">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <ReadOnlyField label="Language" value={language} />
-                <ReadOnlyField label="Currency" value="Sri Lankan Rupee (LKR)" />
-                <ChoiceSetting label="Date format" options={[
-                  { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY' },
-                  { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD' },
-                ]} value={dateFormat} onChange={setDateFormat} />
-                <ChoiceSetting label="Time format" options={[
-                  { value: '24-hour', label: '24-hour' },
-                  { value: '12-hour', label: '12-hour' },
-                ]} value={timeFormat} onChange={setTimeFormat} />
-              </div>
-              <ActionRow>
-                <button type="button" onClick={() => {
-                  setDateFormat(readTextPreference('imanya-date-format', 'DD/MM/YYYY'));
-                  setTimeFormat(readTextPreference('imanya-time-format', '24-hour'));
-                }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel</button>
-                <button type="button" onClick={() => {
-                  localStorage.setItem('imanya-date-format', dateFormat);
-                  localStorage.setItem('imanya-time-format', timeFormat);
-                  flashSaved('Regional preferences saved');
-                }} className="rounded-xl bg-[#2C6291] px-4 py-2.5 text-sm font-bold text-white">Save region</button>
-              </ActionRow>
-            </SettingsCard>
-          )}
+            {activeSection === 'region' && (
+              <>
+                <SettingsGroup title="Locale" description="Imanya currently serves customers in Sri Lanka.">
+                  <SettingRows>
+                    <SettingRow label="Language" description="Interface language">
+                      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{language}</span>
+                    </SettingRow>
+                    <SettingRow label="Currency" description="Prices are shown in this currency">
+                      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Sri Lankan Rupee ({currency})</span>
+                    </SettingRow>
+                    <SettingRow label="Date format">
+                      <Segmented options={[{ value: 'DD/MM/YYYY', label: 'DD/MM/YYYY' }, { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD' }]} value={dateFormat} onChange={setDateFormat} />
+                    </SettingRow>
+                    <SettingRow label="Time format">
+                      <Segmented options={[{ value: '24-hour', label: '24-hour' }, { value: '12-hour', label: '12-hour' }]} value={timeFormat} onChange={setTimeFormat} />
+                    </SettingRow>
+                  </SettingRows>
+                </SettingsGroup>
+                <ActionRow>
+                  <button type="button" onClick={() => {
+                    setDateFormat(readTextPreference('imanya-date-format', 'DD/MM/YYYY'));
+                    setTimeFormat(readTextPreference('imanya-time-format', '24-hour'));
+                  }} className={btnSecondary}>Cancel</button>
+                  <button type="button" onClick={() => {
+                    localStorage.setItem('imanya-date-format', dateFormat);
+                    localStorage.setItem('imanya-time-format', timeFormat);
+                    flashSaved('Regional preferences saved');
+                  }} className={btnPrimary}>Save region</button>
+                </ActionRow>
+              </>
+            )}
 
-          {activeSection === 'accessibility' && (
-            <SettingsCard title="Accessibility" description="Adjust readability and motion for this device">
-              <ChoiceSetting label="Font size" options={[
-                { value: 'small', label: 'Small' },
-                { value: 'medium', label: 'Medium' },
-                { value: 'large', label: 'Large' },
-              ]} value={fontSize} onChange={(value) => setFontSize(value as InterfaceFontSize)} />
-              <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
-                <ToggleRow label="High contrast" description="Increase border and control visibility" checked={highContrast} onChange={setHighContrast} />
-                <ToggleRow label="Reduced motion" description="Minimize interface animations and transitions" checked={reducedMotion} onChange={setReducedMotion} />
+            {activeSection === 'accessibility' && (
+              <div className="space-y-6">
+                <SettingsGroup title="Display" description="Adjust readability and motion for this device.">
+                  <SettingRows>
+                    <SettingRow label="Font size" description="Scales text across the app.">
+                      <Segmented
+                        options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]}
+                        value={fontSize}
+                        onChange={(value) => setFontSize(value as InterfaceFontSize)}
+                      />
+                    </SettingRow>
+                    <ToggleRow label="High contrast" description="Increase border and control visibility" checked={highContrast} onChange={setHighContrast} />
+                    <ToggleRow label="Reduced motion" description="Minimize interface animations and transitions" checked={reducedMotion} onChange={setReducedMotion} />
+                  </SettingRows>
+                </SettingsGroup>
+                <InlineInfo message="All controls remain keyboard accessible with visible focus states." />
               </div>
-              <InlineInfo message="All controls remain keyboard accessible with visible focus states." />
-            </SettingsCard>
-          )}
+            )}
 
-          {activeSection === 'help' && (
-            <SettingsCard title="Help & About" description="Support information and application details">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <HelpCard title="Contact support" text="WhatsApp +94 76 661 1606" href="https://wa.me/message/DP4D3LSUQPX6L1" />
-                <HelpCard title="Email support" text="Imanyafancygoods@gmail.com" href="mailto:Imanyafancygoods@gmail.com" />
-                <ReadOnlyField label="Application" value="Imanya Fancy Goods" />
-                <ReadOnlyField label="Version" value="1.0.0" />
-                <HelpCard title="Customer terms" text="Registration terms and conditions" href="/register" />
-                <HelpCard title="Shipping information" text="Delivery and coverage details" href="/shipping" />
+            {activeSection === 'help' && (
+              <div className="space-y-8">
+                <SettingsGroup title="Get support">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <HelpCard title="WhatsApp" text="+94 76 661 1606" href="https://wa.me/message/DP4D3LSUQPX6L1" />
+                    <HelpCard title="Email" text="Imanyafancygoods@gmail.com" href="mailto:Imanyafancygoods@gmail.com" />
+                    <HelpCard title="Customer terms" text="Registration terms and conditions" href="/register" />
+                    <HelpCard title="Shipping information" text="Delivery and coverage details" href="/shipping" />
+                  </div>
+                </SettingsGroup>
+                <SettingsGroup title="About">
+                  <SettingRows>
+                    <SettingRow label="Application">
+                      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Imanya Fancy Goods</span>
+                    </SettingRow>
+                    <SettingRow label="Version">
+                      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">1.0.0</span>
+                    </SettingRow>
+                  </SettingRows>
+                </SettingsGroup>
               </div>
-            </SettingsCard>
-          )}
-        </main>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
 };
 
-const SettingsCard: React.FC<{ title: string; description: string; children: React.ReactNode }> = ({
+const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2C6291]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616]';
+const btnBase = `inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+const btnPrimary = `${btnBase} bg-[#2C6291] text-white shadow-sm hover:bg-[#235077]`;
+const btnSecondary = `${btnBase} border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 dark:border-[#303030] dark:bg-transparent dark:text-slate-200 dark:hover:bg-[#1c1c1c]`;
+const btnDangerOutline = `${btnBase} border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:bg-transparent dark:text-rose-300 dark:hover:bg-rose-950/30`;
+const btnGhostDanger = `${btnBase} text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/30`;
+const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-[#2C6291] focus:ring-2 focus:ring-[#2C6291]/20 dark:border-[#3a3a3a] dark:bg-[#111111] dark:text-slate-100';
+
+const SettingsGroup: React.FC<{ title: string; description?: string; children: React.ReactNode }> = ({
   title,
   description,
   children,
 }) => (
-  <section>
-    <div className="mb-5 border-b border-slate-100 pb-4 dark:border-slate-800">
-      <h2 className="text-lg font-black text-slate-900 dark:text-white">{title}</h2>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+  <div>
+    <div className="mb-4">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
+      {description && <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
     </div>
     {children}
-  </section>
+  </div>
 );
 
-const Subheading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{children}</h3>
+const SettingRows: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-[#303030] dark:border-[#303030]">{children}</div>
+);
+
+const SettingRow: React.FC<{ label: string; description?: string; labelId?: string; children: React.ReactNode }> = ({
+  label,
+  description,
+  labelId,
+  children,
+}) => (
+  <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <div className="min-w-0">
+      <p id={labelId} className="text-sm font-medium text-slate-900 dark:text-slate-100">{label}</p>
+      {description && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>}
+    </div>
+    <div className="shrink-0">{children}</div>
+  </div>
 );
 
 const ReadOnlyField: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 dark:border-slate-700 dark:bg-slate-950">
-    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</p>
-    <p className="mt-1 break-words text-sm font-semibold text-slate-900 dark:text-slate-100">{value}</p>
+  <div className="rounded-xl border border-slate-200 px-4 py-3 dark:border-[#303030]">
+    <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</dt>
+    <dd className="mt-1 break-words text-sm font-medium text-slate-900 dark:text-slate-100">{value}</dd>
   </div>
 );
 
@@ -746,34 +902,34 @@ const TextField: React.FC<{
   required?: boolean;
 }> = ({ label, value, onChange, type = 'text', required }) => (
   <label className="block">
-    <span className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">{label}</span>
+    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</span>
     <input
       type={type}
       value={value}
       required={required}
       autoComplete={type === 'password' ? 'current-password' : undefined}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-[#2C6291] focus:ring-2 focus:ring-[#2C6291]/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+      className={inputClass}
     />
   </label>
 );
 
 const SaveButton: React.FC<{ saving: boolean; label: string }> = ({ saving, label }) => (
-  <button type="submit" disabled={saving} className="rounded-xl bg-[#2C6291] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#235077] disabled:cursor-not-allowed disabled:opacity-60">
+  <button type="submit" disabled={saving} className={btnPrimary}>
     {saving ? 'Saving...' : label}
   </button>
 );
 
 const ActionRow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="mt-5 flex flex-wrap items-center justify-end gap-2">{children}</div>
+  <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-5 dark:border-[#303030]">{children}</div>
 );
 
 const InlineError: React.FC<{ message: string }> = ({ message }) => (
-  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">{message}</div>
+  <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">{message}</div>
 );
 
 const InlineInfo: React.FC<{ message: string }> = ({ message }) => (
-  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">{message}</div>
+  <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-[#303030] dark:bg-[#1a1a1a] dark:text-slate-300">{message}</div>
 );
 
 const ToggleRow: React.FC<{
@@ -781,41 +937,53 @@ const ToggleRow: React.FC<{
   description: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
-}> = ({ label, description, checked, onChange }) => (
-  <label className="flex cursor-pointer items-center justify-between gap-4 py-4">
-    <span>
-      <span className="block text-sm font-bold text-slate-900 dark:text-slate-100">{label}</span>
-      <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{description}</span>
-    </span>
-    <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-5 w-5 rounded border-slate-300 accent-[#2C6291]" />
-  </label>
-);
+}> = ({ label, description, checked, onChange }) => {
+  const labelId = `toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  return (
+    <SettingRow label={label} description={description} labelId={labelId}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={labelId}
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${focusRing} ${
+          checked ? 'bg-[#2C6291]' : 'bg-slate-300 dark:bg-[#3a3a3a]'
+        }`}
+      >
+        <span
+          className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[22px]' : 'translate-x-0.5'}`}
+        />
+      </button>
+    </SettingRow>
+  );
+};
 
-const ChoiceSetting: React.FC<{
-  label: string;
+const Segmented: React.FC<{
   value: string;
   options: Array<{ value: string; label: string }>;
   onChange: (value: string) => void;
-}> = ({ label, value, options, onChange }) => (
-  <div>
-    <Subheading>{label}</Subheading>
-    <div className="grid gap-2 sm:grid-cols-3">
-      {options.map((option) => (
+}> = ({ value, options, onChange }) => (
+  <div role="radiogroup" className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-[#222222]">
+    {options.map((option) => {
+      const selected = value === option.value;
+      return (
         <button
           key={option.value}
           type="button"
-          aria-pressed={value === option.value}
+          role="radio"
+          aria-checked={selected}
           onClick={() => onChange(option.value)}
-          className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${
-            value === option.value
-              ? 'border-[#2C6291] bg-[#EBF2F7] text-[#2C6291] dark:border-blue-400 dark:bg-slate-800 dark:text-blue-200'
-              : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${focusRing} ${
+            selected
+              ? 'bg-white text-slate-900 shadow-sm dark:bg-[#3a3a3a] dark:text-white'
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           {option.label}
         </button>
-      ))}
-    </div>
+      );
+    })}
   </div>
 );
 
@@ -832,25 +1000,25 @@ const EmailChangePanel: React.FC<{
   onResend: () => void;
   onCancel: () => void;
 }> = ({ newEmail, setNewEmail, challenge, otp, setOtp, sending, error, onInitiate, onVerify, onResend, onCancel }) => (
-  <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
+  <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#1a1a1a]">
     {error && <div className="mb-3"><InlineError message={error} /></div>}
     {!challenge ? (
-      <div className="space-y-3">
+      <div className="max-w-md space-y-3">
         <TextField label="New email address" type="email" value={newEmail} onChange={setNewEmail} required />
-        <ActionRow>
-          <button type="button" onClick={onCancel} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel</button>
-          <button type="button" disabled={sending || !newEmail.trim()} onClick={onInitiate} className="inline-flex items-center gap-2 rounded-xl bg-[#2C6291] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Mail className="h-4 w-4" /> {sending ? 'Sending...' : 'Send verification code'}</button>
-        </ActionRow>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={sending || !newEmail.trim()} onClick={onInitiate} className={btnPrimary}><Mail className="h-4 w-4" /> {sending ? 'Sending...' : 'Send verification code'}</button>
+          <button type="button" onClick={onCancel} className={btnSecondary}>Cancel</button>
+        </div>
       </div>
     ) : (
-      <div className="space-y-3">
-        <p className="text-xs text-slate-500">Enter the 6-digit code sent to <strong className="text-slate-700 dark:text-slate-200">{challenge.email}</strong>.</p>
+      <div className="max-w-md space-y-3">
+        <p className="text-sm text-slate-600 dark:text-slate-300">Enter the 6-digit code sent to <strong className="font-semibold text-slate-900 dark:text-white">{challenge.email}</strong>.</p>
         <TextField label="Verification code" value={otp} onChange={(value) => setOtp(value.replace(/[^0-9]/g, '').slice(0, 6))} required />
-        <ActionRow>
-          <button type="button" onClick={onResend} disabled={sending} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Resend code</button>
-          <button type="button" onClick={onCancel} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">Cancel</button>
-          <button type="button" disabled={sending || otp.length !== 6} onClick={onVerify} className="rounded-xl bg-[#2C6291] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">Verify email</button>
-        </ActionRow>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={sending || otp.length !== 6} onClick={onVerify} className={btnPrimary}>Verify email</button>
+          <button type="button" onClick={onResend} disabled={sending} className={btnSecondary}>Resend code</button>
+          <button type="button" onClick={onCancel} className={btnSecondary}>Cancel</button>
+        </div>
       </div>
     )}
   </div>
@@ -861,9 +1029,12 @@ const HelpCard: React.FC<{ title: string; text: string; href: string }> = ({ tit
     href={href}
     target={href.startsWith('http') ? '_blank' : undefined}
     rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-    className="rounded-xl border border-slate-200 p-4 transition-colors hover:border-[#2C6291]/40 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+    className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-[#2C6291]/40 hover:bg-slate-50 dark:border-[#303030] dark:hover:bg-[#1c1c1c]"
   >
-    <p className="text-xs font-black uppercase tracking-wider text-[#2C6291]">{title}</p>
-    <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-200">{text}</p>
+    <span className="min-w-0">
+      <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</span>
+      <span className="mt-0.5 block truncate text-sm text-slate-500 dark:text-slate-400">{text}</span>
+    </span>
+    <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" />
   </a>
 );

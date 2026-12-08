@@ -103,6 +103,15 @@ select,
   transition-timing-function: ease-out;
 }
 
+/* Applied by ThemeContext for a frame while the theme changes, so the whole
+   page switches at once instead of fading element by element. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body,
