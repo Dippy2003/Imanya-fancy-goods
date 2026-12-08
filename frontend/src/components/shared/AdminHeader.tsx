@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyRound, LogOut, Menu } from 'lucide-react';
+import { KeyRound, LogOut, Menu, Settings } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ChangePasswordModal } from './ChangePasswordModal';
@@ -21,7 +21,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onTog
   };
 
   return (
-    <header className="h-16 bg-white border-b border-gray-100 px-4 sm:px-6 flex items-center justify-between shadow-xs shrink-0 z-30 print:hidden">
+    <header className="h-16 bg-white dark:bg-[#111111] border-b border-gray-100 dark:border-[#303030] px-4 sm:px-6 flex items-center justify-between shadow-xs shrink-0 z-30 print:hidden">
       <div className="flex items-center gap-3">
         {onToggleSidebar && (
           <button
@@ -40,6 +40,15 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, onTog
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => navigate('/admin/settings')}
+          title="Settings"
+          aria-label="Open settings"
+          className="p-2 text-gray-400 hover:text-[#2C6291] hover:bg-[#EBF2F7] dark:hover:bg-slate-800 rounded-xl transition-colors"
+        >
+          <Settings className="h-4 w-4" />
+        </button>
         {/* User Identity Profile */}
         <div className="flex items-center gap-2.5 text-right">
           <div className="hidden sm:block">

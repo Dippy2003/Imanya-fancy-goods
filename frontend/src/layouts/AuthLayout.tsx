@@ -1,10 +1,20 @@
 import React from 'react';
-import { Outlet, Link } from 'react-router-dom';
-import { Package } from 'lucide-react';
+import { Outlet, Link, useNavigate } from 'react-router-dom';
+import { Settings } from 'lucide-react';
 
 export const AuthLayout: React.FC = () => {
+  const navigate = useNavigate();
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center p-3 sm:p-6 bg-slate-50">
+    <div className="relative min-h-screen flex flex-col justify-center items-center p-3 sm:p-6 bg-slate-50 dark:bg-[#111111]">
+      <button
+        type="button"
+        onClick={() => navigate('/settings')}
+        className="absolute top-4 right-4 p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"
+        title="Settings"
+        aria-label="Open settings"
+      >
+        <Settings className="h-5 w-5" />
+      </button>
       <div className="w-full max-w-md">
         {/* Brand Header with Official Logo */}
         <div className="text-center mb-5 sm:mb-6">
@@ -22,7 +32,7 @@ export const AuthLayout: React.FC = () => {
         </div>
 
         {/* Auth Body */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xs border border-slate-200">
+        <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xs border border-slate-200 dark:border-[#303030]">
           <Outlet />
         </div>
       </div>

@@ -17,7 +17,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) 
   if (allowedRoles && allowedRoles.length > 0 && !hasRole(...allowedRoles)) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
-        <div className="max-w-md w-full bg-white rounded-3xl shadow-xs border border-slate-200 p-8 text-center space-y-4 animate-in fade-in">
+        <div className="max-w-md w-full bg-white dark:bg-[#111111] rounded-3xl shadow-xs border border-slate-200 dark:border-[#303030] p-8 text-center space-y-4 animate-in fade-in">
           <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-100 shadow-xs">
             <ShieldAlert className="h-7 w-7" />
           </div>

@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Store,
   Heart,
+  Settings,
 } from 'lucide-react';
 import { useCart } from '../../features/cart/CartContext';
 import { useAuth } from '../../features/auth/AuthContext';
@@ -77,7 +78,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs font-sans transition-all">
+    <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-[#303030] shadow-xs font-sans transition-all">
       {/* ========================================================================= */}
       {/* SINGLE COMPACT HORIZONTAL HEADER (Height: 70px)                           */}
       {/* Combines Brand Logo, Compact Search, Nav Links, Cart, & Profile           */}
@@ -117,6 +118,15 @@ export const Navbar: React.FC = () => {
 
         {/* RIGHT: Combined Navigation Links, Cart & Customer Menu */}
         <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('/settings')}
+            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-[#2C6291] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            title="Settings"
+            aria-label="Open settings"
+          >
+            <Settings className="h-5 w-5" />
+          </button>
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-0.5 rounded-2xl bg-slate-100/80 p-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200/70 mr-1 xl:mr-2">
             <Link
@@ -331,7 +341,7 @@ export const Navbar: React.FC = () => {
       {/* MOBILE EXPANDABLE DRAWER                                                  */}
       {/* ========================================================================= */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 animate-in fade-in">
+        <div className="lg:hidden border-t border-slate-200 dark:border-[#303030] bg-white dark:bg-[#111111] px-4 py-4 space-y-3 animate-in fade-in">
           {/* Mobile Search Input */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -486,7 +496,6 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
       )}
-
     </header>
   );
 };

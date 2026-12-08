@@ -27,7 +27,7 @@ export const StorefrontLayout: React.FC = () => {
   const { setIsWishlistOpen } = useWishlist();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans antialiased">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#111111] text-slate-900 dark:text-slate-100 font-sans antialiased">
       {/* 1. COMPACT INTEGRATED HEADER (68-74px) */}
       <Navbar />
 
@@ -52,7 +52,7 @@ export const StorefrontLayout: React.FC = () => {
       />
 
       {/* 4. PREMIUM E-COMMERCE FOOTER */}
-      <footer className="bg-white border-t border-slate-200 mt-12 text-slate-600 font-sans">
+      <footer className="bg-white dark:bg-[#111111] border-t border-slate-200 dark:border-[#555555] mt-12 text-slate-600 dark:text-slate-300 font-sans">
         {/* Top Feature Highlights Bar */}
         <div className="border-b border-slate-100 bg-slate-50/60 py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-5 sm:gap-6">

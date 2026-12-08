@@ -48,7 +48,7 @@ export const ProductListingToolbar: React.FC<ProductListingToolbarProps> = ({
   const hasActiveFilters = selectedCategory !== null || search.trim() !== '' || onlyInStock || onlyDiscounts || minPrice !== '' || maxPrice !== '';
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-5 space-y-4">
+    <div className="bg-white dark:bg-[#111111] rounded-2xl border border-slate-200 dark:border-[#555555] shadow-xs p-3.5 sm:p-5 space-y-4">
       {/* 1. Main Search & Sort Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Search Input */}

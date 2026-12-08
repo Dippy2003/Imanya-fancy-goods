@@ -171,9 +171,9 @@ const ProductCards: React.FC<{ products: ChatProductCard[]; lang: Lang; onNaviga
             key={p.link}
             to={p.link}
             onClick={onNavigate}
-            className="snap-start shrink-0 w-36 rounded-xl bg-white border border-slate-200 overflow-hidden hover:border-[#2C6291]/40 hover:shadow-md transition-all group"
+            className="snap-start shrink-0 w-36 rounded-xl bg-white dark:bg-[#111111] border border-slate-200 dark:border-[#303030] overflow-hidden hover:border-[#9AC640]/50 hover:shadow-md transition-all group"
           >
-            <div className="aspect-square bg-slate-100 flex items-center justify-center overflow-hidden">
+            <div className="aspect-square bg-slate-100 dark:bg-[#111111] flex items-center justify-center overflow-hidden">
               {p.image_url ? (
                 <img src={p.image_url} alt={p.name} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
               ) : (
@@ -310,7 +310,7 @@ export const ShopAssistantWidget: React.FC = () => {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open chat"
-          className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-[#2C6291] hover:bg-[#235077] text-white shadow-lg shadow-[#2C6291]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all"
+          className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-[#9AC640] hover:bg-[#88B035] text-[#111111] shadow-lg shadow-black/30 hover:-translate-y-0.5 active:translate-y-0 transition-all"
         >
           <span className="relative">
             <Avatar size="h-9 w-9" />
@@ -325,10 +325,10 @@ export const ShopAssistantWidget: React.FC = () => {
         <div
           role="dialog"
           aria-label={t.title}
-          className="chat-pop fixed z-50 inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[400px] sm:h-[min(640px,calc(100vh-2.5rem))] flex flex-col bg-white sm:rounded-2xl shadow-2xl sm:border sm:border-slate-200 overflow-hidden font-sans"
+          className="chat-pop fixed z-50 inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[400px] sm:h-[min(640px,calc(100vh-2.5rem))] flex flex-col bg-white dark:bg-[#111111] sm:rounded-2xl shadow-2xl sm:border sm:border-slate-200 dark:border-[#303030] overflow-hidden font-sans"
         >
           {/* Header */}
-          <div className="bg-gradient-to-br from-[#2C6291] to-[#1d4466] text-white px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+          <div className="bg-[#111111] border-b border-[#303030] text-white px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <Avatar size="h-10 w-10" />
@@ -388,7 +388,7 @@ export const ShopAssistantWidget: React.FC = () => {
           </div>
 
           {/* Messages */}
-          <div ref={listRef} className="flex-1 overflow-y-auto bg-slate-50 px-3 py-4 space-y-4" aria-live="polite">
+          <div ref={listRef} className="flex-1 overflow-y-auto bg-slate-50 dark:bg-[#111111] px-3 py-4 space-y-4" aria-live="polite">
             {messages.map((m, i) =>
               m.role === 'user' ? (
                 <div key={i} className="flex justify-end">
@@ -400,7 +400,7 @@ export const ShopAssistantWidget: React.FC = () => {
                 <div key={i} className="flex items-end gap-2">
                   <Avatar />
                   <div className="min-w-0 max-w-[85%]">
-                    <div className="rounded-2xl rounded-bl-md bg-white text-slate-800 border border-slate-200/80 px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm">
+                    <div className="rounded-2xl rounded-bl-md bg-white dark:bg-[#111111] text-slate-800 dark:text-[#FFFFFF] border border-slate-200/80 dark:border-[#303030] px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm">
                       <MessageText text={m.content} lang={lang} onNavigate={closeOnPhone} />
                     </div>
                     {m.products && m.products.length > 0 && <ProductCards products={m.products} lang={lang} onNavigate={closeOnPhone} />}
@@ -419,7 +419,7 @@ export const ShopAssistantWidget: React.FC = () => {
                       key={label}
                       type="button"
                       onClick={() => send(question)}
-                      className="flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:border-[#2C6291]/40 hover:text-[#2C6291] hover:shadow-sm transition-all"
+                      className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#111111] border border-slate-200 dark:border-[#303030] px-3 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-[#CCCCCC] hover:border-[#9AC640]/50 hover:text-[#9AC640] hover:shadow-sm transition-all"
                     >
                       <span className="h-7 w-7 shrink-0 rounded-lg bg-[#EBF2F7] text-[#2C6291] flex items-center justify-center">
                         <Icon className="h-3.5 w-3.5" />
@@ -434,7 +434,7 @@ export const ShopAssistantWidget: React.FC = () => {
             {sending && (
               <div className="flex items-end gap-2" data-typing>
                 <Avatar />
-                <div className="rounded-2xl rounded-bl-md bg-white border border-slate-200/80 px-4 py-3 shadow-sm flex gap-1">
+                <div className="rounded-2xl rounded-bl-md bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#303030] px-4 py-3 shadow-sm flex gap-1">
                   {[0, 1, 2].map((d) => (
                     <span key={d} className="chat-dot h-2 w-2 rounded-full bg-[#2C6291]" style={{ animationDelay: `${d * 0.15}s` }} />
                   ))}
@@ -453,9 +453,9 @@ export const ShopAssistantWidget: React.FC = () => {
               e.preventDefault();
               send(input);
             }}
-            className="border-t border-slate-200 bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            className="border-t border-slate-200 dark:border-[#303030] bg-white dark:bg-[#111111] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
           >
-            <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#2C6291]/50 focus-within:ring-4 focus-within:ring-[#2C6291]/10 transition-all pl-3.5 pr-1.5 py-1.5">
+            <div className="flex items-end gap-2 rounded-2xl border border-slate-200 dark:border-[#303030] bg-slate-50 dark:bg-[#111111] focus-within:bg-white dark:focus-within:bg-[#111111] focus-within:border-[#9AC640]/50 focus-within:ring-4 focus-within:ring-[#9AC640]/10 transition-all pl-3.5 pr-1.5 py-1.5">
               <textarea
                 ref={inputRef}
                 value={input}

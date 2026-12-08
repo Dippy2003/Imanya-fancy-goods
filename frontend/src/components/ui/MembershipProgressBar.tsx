@@ -29,7 +29,7 @@ export const MembershipProgressBar: React.FC<MembershipProgressBarProps> = ({
 
   if (is_highest_tier) {
     return (
-      <div className="rounded-2xl border border-cyan-300 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-cyan-300 dark:border-[#303030] bg-white dark:bg-[#111111] p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <MembershipBadge tier={current_tier} size="md" />
@@ -61,7 +61,7 @@ export const MembershipProgressBar: React.FC<MembershipProgressBarProps> = ({
   }
 
   return (
-    <div className={`rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4 ${compact ? 'py-4' : ''}`}>
+    <div className={`rounded-2xl border border-slate-200 dark:border-[#303030] bg-white dark:bg-[#111111] p-5 sm:p-6 shadow-xs space-y-4 ${compact ? 'py-4' : ''}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <MembershipBadge tier={current_tier} size="md" />

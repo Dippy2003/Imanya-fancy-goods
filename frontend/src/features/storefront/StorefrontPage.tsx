@@ -151,8 +151,8 @@ export const StorefrontPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
       {/* 1. International-Grade Enterprise Hero Banner */}
-      <div className="relative rounded-3xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 p-8 sm:p-12 text-white shadow-xl overflow-hidden border border-blue-900/50">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_50%)] pointer-events-none" />
+      <div className="relative rounded-3xl bg-[#111111] dark:bg-[#111111] p-8 sm:p-12 text-white shadow-xl overflow-hidden border border-[#555555]">
+        <div className="absolute inset-0 pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 backdrop-blur-md text-xs font-bold text-blue-300 border border-blue-400/20 mb-4">

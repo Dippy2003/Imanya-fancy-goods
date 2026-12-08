@@ -51,13 +51,13 @@ export const Modal: React.FC<ModalProps> = ({
         />
 
         {/* Modal Dialog */}
-        <div className={`w-full ${maxWidthClass} transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-2xl transition-all z-10 my-2 sm:my-8`}>
-          <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 sm:px-6 py-3.5 sm:py-4">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 truncate">{title}</h3>
+        <div className={`w-full ${maxWidthClass} transform overflow-hidden rounded-2xl bg-white dark:bg-[#111111] text-left align-middle shadow-2xl transition-all z-10 my-2 sm:my-8`}>
+          <div className="flex items-center justify-between gap-3 border-b border-gray-100 dark:border-slate-800 px-4 sm:px-6 py-3.5 sm:py-4">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-slate-100 truncate">{title}</h3>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors shrink-0"
+              className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors shrink-0"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />

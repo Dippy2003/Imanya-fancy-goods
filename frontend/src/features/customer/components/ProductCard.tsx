@@ -161,11 +161,11 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   return (
-    <article className="h-full bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] transition-all duration-300 flex flex-col overflow-hidden group">
+    <article className="h-full bg-white dark:bg-[#111111] rounded-2xl border border-slate-200/80 dark:border-[#555555] hover:border-slate-300 dark:hover:border-[#777777] transition-all duration-300 flex flex-col overflow-hidden group">
       {/* 1. Fixed 4:3 Image Container with Object-Contain & Consistent Padding */}
       <div
         onClick={() => onQuickView(product)}
-        className="relative w-full aspect-square bg-[#F5F7FA] p-3 sm:p-5 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
+        className="relative w-full aspect-square bg-[#F5F7FA] dark:bg-[#111111] p-3 sm:p-5 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
       >
         {currentImage ? (
           <img
@@ -173,7 +173,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             alt={product.name}
             loading="lazy"
             onError={() => setImageError(true)}
-            className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.05]"
+            className="w-full h-full object-contain dark:mix-blend-normal mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.05]"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-300 select-none">
@@ -192,10 +192,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               e.stopPropagation();
               toggleWishlist(product);
             }}
-            className={`p-1.5 rounded-full backdrop-blur-md shadow-xs transition-colors ${
+            className={`p-1.5 rounded-full backdrop-blur-md shadow-xs transition-colors dark:border dark:border-[#555555] ${
               isWishlisted
                 ? 'bg-rose-50 text-rose-500 ring-1 ring-rose-300'
-                : 'bg-white/95 text-slate-400 hover:text-rose-500 hover:bg-white'
+                : 'bg-white/95 dark:bg-[#111111] text-slate-400 dark:text-[#FFFFFF] hover:text-rose-500 hover:bg-white dark:hover:bg-[#111111]'
             }`}
             title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
             aria-label={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
@@ -225,7 +225,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 
         {/* Hover Quick View Pill */}
         <div className="absolute inset-x-0 bottom-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 flex items-center justify-center pointer-events-none">
-          <span className="px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-xs font-semibold flex items-center gap-1.5 shadow-lg ring-1 ring-slate-200">
+          <span className="px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#111111] backdrop-blur-md text-slate-900 dark:text-[#FFFFFF] text-xs font-semibold flex items-center gap-1.5 shadow-lg ring-1 ring-slate-200 dark:ring-[#555555]">
             <Eye className="h-3.5 w-3.5" />
             <span>Quick View</span>
           </span>
@@ -259,15 +259,15 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
       <div className="p-3 sm:p-4 flex-1 flex flex-col">
         {/* Category & SKU Row (Fixed single-line height) */}
         <div className="flex items-center justify-between gap-2 text-[11px] h-4 mb-1.5">
-          <span className="font-medium text-slate-500 truncate">{product.category_name}</span>
-          <span className="hidden sm:inline text-slate-400 shrink-0 truncate max-w-[45%]" title={`SKU: ${product.sku}`}>
+          <span className="font-medium text-slate-500 dark:text-[#CCCCCC] truncate">{product.category_name}</span>
+          <span className="hidden sm:inline text-slate-400 dark:text-[#AAAAAA] shrink-0 truncate max-w-[45%]" title={`SKU: ${product.sku}`}>
             SKU {product.sku}
           </span>
         </div>
 
         {/* Product Title (Locked 2-line height so rows align perfectly) */}
         <h3
-          className="h-10 mb-2 text-sm sm:text-[15px] font-semibold text-slate-900 group-hover:text-[#2C6291] transition-colors line-clamp-2 leading-5"
+          className="h-10 mb-2 text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-[#FFFFFF] group-hover:text-[#2C6291] dark:group-hover:text-[#9AC640] transition-colors line-clamp-2 leading-5"
           title={product.name}
         >
           {product.slug ? (
@@ -292,7 +292,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         </div>
 
         {/* 3. Pinned Pricing & Action Footer (Always aligned at bottom of card) */}
-        <div className="mt-auto pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+        <div className="mt-auto pt-3 border-t border-slate-100 dark:border-[#555555] flex flex-col gap-2.5">
           {/* Pricing Block: Anchored at bottom so discounted & non-discounted cards stay aligned */}
           <div className="min-h-[2.75rem] flex items-end justify-between gap-2">
             <div>
@@ -350,12 +350,12 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
           {/* Quantity Stepper + Quick Presets + Add to Cart Button */}
           <div className="flex flex-col gap-1.5 min-w-0 sm:flex-row sm:items-center">
             {/* Stepper Controls */}
-            <div className="flex items-center justify-between border border-slate-200 rounded-lg bg-white h-9 px-0.5 shrink-0">
+            <div className="flex items-center justify-between border border-slate-200 dark:border-[#555555] rounded-lg bg-white dark:bg-[#111111] h-9 px-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => handleQuantityUpdate(quantity - 1)}
                 disabled={quantity <= minQty || isOutOfStock || isBelowMinStock}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 disabled:opacity-30 transition-colors"
+                className="p-1 rounded-lg text-slate-500 dark:text-[#FFFFFF] hover:text-slate-900 dark:hover:text-[#9AC640] disabled:opacity-30 transition-colors"
                 title={
                   quantity <= minQty
                     ? `Minimum purchase quantity is ${minQty}`
@@ -395,14 +395,14 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                   }
                 }}
                 disabled={isOutOfStock || isBelowMinStock}
-                className="w-full sm:w-9 min-w-0 text-center text-xs font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full sm:w-9 min-w-0 text-center text-xs font-bold bg-transparent text-slate-900 dark:text-[#FFFFFF] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 aria-label="Order quantity"
               />
               <button
                 type="button"
                 onClick={() => handleQuantityUpdate(quantity + 1)}
                 disabled={quantity >= availStock || isOutOfStock || isBelowMinStock}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 disabled:opacity-30 transition-colors"
+                className="p-1 rounded-lg text-slate-500 dark:text-[#FFFFFF] hover:text-slate-900 dark:hover:text-[#9AC640] disabled:opacity-30 transition-colors"
                 title="Increase Quantity"
                 aria-label="Increase quantity"
               >
@@ -416,7 +416,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 type="button"
                 onClick={() => handlePackAdd(6)}
                 disabled={isOutOfStock || isBelowMinStock || quantity >= availStock}
-                className="h-9 px-1.5 sm:px-2 rounded-lg text-[10px] font-semibold bg-slate-100 hover:bg-[#EBF2F7] hover:text-[#2C6291] text-slate-700 disabled:opacity-30 transition-colors"
+                className="h-9 px-1.5 sm:px-2 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-[#111111] dark:border dark:border-[#555555] hover:bg-[#EBF2F7] dark:hover:bg-[#111111] hover:text-[#2C6291] dark:hover:text-[#9AC640] text-slate-700 dark:text-[#FFFFFF] disabled:opacity-30 transition-colors"
                 title="Add +6 Units"
               >
                 +6
@@ -425,7 +425,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 type="button"
                 onClick={() => handlePackAdd(12)}
                 disabled={isOutOfStock || isBelowMinStock || quantity >= availStock}
-                className="h-9 px-1.5 sm:px-2 rounded-lg text-[10px] font-semibold bg-slate-100 hover:bg-[#EBF2F7] hover:text-[#2C6291] text-slate-700 disabled:opacity-30 transition-colors"
+                className="h-9 px-1.5 sm:px-2 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-[#111111] dark:border dark:border-[#555555] hover:bg-[#EBF2F7] dark:hover:bg-[#111111] hover:text-[#2C6291] dark:hover:text-[#9AC640] text-slate-700 dark:text-[#FFFFFF] disabled:opacity-30 transition-colors"
                 title="Add +12 Units (Dozen)"
               >
                 +12
@@ -439,8 +439,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               disabled={isOutOfStock || isBelowMinStock || isAdding}
               className={`w-full sm:w-auto sm:flex-1 min-w-0 h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
                 isAdded
-                  ? 'bg-[#9AC640] text-white'
-                  : 'bg-slate-900 hover:bg-[#2C6291] disabled:bg-slate-100 disabled:text-slate-400 text-white'
+                  ? 'bg-[#9AC640] text-[#111111] dark:border dark:border-[#9AC640]'
+                  : 'bg-slate-900 dark:bg-[#111111] dark:border dark:border-[#555555] hover:bg-[#2C6291] dark:hover:border-[#9AC640] dark:hover:text-[#9AC640] disabled:bg-slate-100 dark:disabled:bg-[#111111] disabled:text-slate-400 dark:disabled:text-[#AAAAAA] text-white'
               }`}
             >
               {isOutOfStock ? (

@@ -17,13 +17,17 @@ export const formatDate = (dateStr: string): string => {
   if (!dateStr) return '—';
   try {
     const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
+    const dateFormat = localStorage.getItem('imanya-date-format') || 'DD/MM/YYYY';
+    const timeFormat = localStorage.getItem('imanya-time-format') || '24-hour';
+    const datePart = dateFormat === 'YYYY-MM-DD'
+      ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    const timePart = d.toLocaleTimeString('en-LK', {
       hour: '2-digit',
       minute: '2-digit',
+      hour12: timeFormat === '12-hour',
     });
+    return `${datePart}, ${timePart}`;
   } catch {
     return dateStr;
   }

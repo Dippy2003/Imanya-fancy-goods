@@ -120,7 +120,7 @@ export const EmailOTPVerificationPanel: React.FC<EmailOTPVerificationPanelProps>
   const isExpired = secondsLeft === 0;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-5 animate-in fade-in">
+    <div className="bg-white dark:bg-[#111111] rounded-2xl border border-slate-200 dark:border-[#303030] p-6 sm:p-7 shadow-xs space-y-5 animate-in fade-in">
       <div className="text-center space-y-2">
         <div className="h-12 w-12 rounded-2xl bg-[#EBF2F7] text-[#2C6291] flex items-center justify-center mx-auto border border-[#2C6291]/20">
           <MailCheck className="h-6 w-6" />

@@ -57,7 +57,7 @@ const WALLPAPER_ICONS = [Gift, Gem, Sparkles, Pencil, Heart, ShoppingBag, Star, 
 
 /** Heading used by every section, so they all line up the same way. */
 const SectionHeader: React.FC<{ title: string; subtitle?: string; action?: React.ReactNode }> = ({ title, subtitle, action }) => (
-  <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+  <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-[#555555] pb-5">
     <div>
       <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{title}</h2>
       {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
@@ -123,11 +123,11 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
   const faqs = ALL_FAQS.slice(0, 5);
 
   return (
-    <div className="space-y-16 sm:space-y-20 pb-12 font-sans text-slate-900">
+    <div className="space-y-16 sm:space-y-20 pb-12 font-sans text-slate-900 dark:text-[#FFFFFF]">
       {/* ===================================================================== */}
       {/* 1. HERO (full width)                                                  */}
       {/* ===================================================================== */}
-      <section className="relative left-1/2 -mt-6 flex w-screen -translate-x-1/2 flex-col overflow-hidden border-b border-slate-200 bg-[#F4F8FB] min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-70px)]">
+      <section className="relative left-1/2 -mt-6 flex w-screen -translate-x-1/2 flex-col overflow-hidden border-b border-slate-200 dark:border-[#555555] bg-[#F4F8FB] dark:bg-[#111111] min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-70px)]">
         {/* Optional real photo: put a file at frontend/public/hero.jpg and it shows here automatically */}
         {heroPhoto && (
           <>

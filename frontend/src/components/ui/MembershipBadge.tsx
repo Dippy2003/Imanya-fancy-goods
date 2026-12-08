@@ -22,34 +22,34 @@ export const MembershipBadge: React.FC<MembershipBadgeProps> = ({
       case 'PLATINUM':
         return {
           label: 'Platinum VIP',
-          bg: 'bg-cyan-50',
+          bg: 'bg-cyan-50 dark:bg-[#111111]',
           text: 'text-cyan-800 font-bold',
-          border: 'border-cyan-300',
+          border: 'border-cyan-300 dark:border-[#555555]',
           icon: <Sparkles className="shrink-0 text-cyan-600" />,
         };
       case 'GOLD':
         return {
           label: 'Gold Partner',
-          bg: 'bg-amber-50',
+          bg: 'bg-amber-50 dark:bg-[#111111]',
           text: 'text-amber-800 font-bold',
-          border: 'border-amber-300',
+          border: 'border-amber-300 dark:border-[#555555]',
           icon: <Crown className="shrink-0 text-amber-600" />,
         };
       case 'SILVER':
         return {
           label: 'Silver Member',
-          bg: 'bg-slate-100',
+          bg: 'bg-slate-100 dark:bg-[#111111]',
           text: 'text-slate-800 font-bold',
-          border: 'border-slate-300',
+          border: 'border-slate-300 dark:border-[#555555]',
           icon: <Award className="shrink-0 text-slate-600" />,
         };
       case 'BRONZE':
       default:
         return {
           label: 'Bronze Customer',
-          bg: 'bg-amber-50/50',
+          bg: 'bg-amber-50/50 dark:bg-[#111111]',
           text: 'text-amber-900 font-semibold',
-          border: 'border-amber-200',
+          border: 'border-amber-200 dark:border-[#555555]',
           icon: <Shield className="shrink-0 text-amber-700" />,
         };
     }

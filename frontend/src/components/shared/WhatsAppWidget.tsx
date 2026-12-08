@@ -30,7 +30,7 @@ export const WhatsAppWidget: React.FC<WhatsAppWidgetProps> = ({
     <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 font-sans">
       {/* Popover Card */}
       {isOpen && (
-        <div className="mb-3 w-[calc(100vw-1.5rem)] max-w-xs sm:w-80 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
+        <div className="mb-3 w-[calc(100vw-1.5rem)] max-w-xs sm:w-80 bg-white dark:bg-[#111111] rounded-3xl shadow-2xl border border-slate-200 dark:border-[#303030] overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-white">
             <div className="flex items-center justify-between">

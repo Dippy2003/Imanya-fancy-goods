@@ -15,14 +15,14 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const base = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  const base = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-[#111111] disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
-    primary: 'bg-[#2C6291] text-white hover:bg-[#235077] focus:ring-[#2C6291] shadow-sm',
-    secondary: 'bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-400',
+    primary: 'bg-[#2C6291] dark:bg-[#3978A8] text-white hover:bg-[#235077] dark:hover:bg-[#4A89BA] focus:ring-[#3978A8] shadow-sm',
+    secondary: 'bg-gray-100 dark:bg-[#111111] text-gray-800 dark:text-[#FFFFFF] hover:bg-gray-200 dark:hover:bg-[#111111] focus:ring-gray-400',
     danger: 'bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500 shadow-sm',
-    outline: 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-[#2C6291] shadow-sm',
-    success: 'bg-[#9AC640] text-white hover:bg-[#88B035] focus:ring-[#9AC640] shadow-sm',
+    outline: 'border border-gray-300 dark:border-[#303030] bg-white dark:bg-[#111111] text-gray-700 dark:text-[#FFFFFF] hover:bg-gray-50 dark:hover:bg-[#111111] focus:ring-[#9AC640] shadow-sm',
+    success: 'bg-[#9AC640] text-[#111111] hover:bg-[#88B035] focus:ring-[#9AC640] shadow-sm',
   };
 
   const sizes = {

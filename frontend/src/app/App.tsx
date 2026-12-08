@@ -7,6 +7,8 @@ import { WishlistProvider } from '../features/wishlist/WishlistContext';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { NotFoundPage } from '../components/ui/NotFoundPage';
+import { ThemeProvider } from '../features/settings/ThemeContext';
+import { SettingsPage } from '../features/settings/SettingsPage';
 
 // Layouts
 import { StorefrontLayout } from '../layouts/StorefrontLayout';
@@ -72,6 +74,7 @@ const RedirectTo: React.FC<{ to: string }> = ({ to }) => {
 
 export const App: React.FC = () => {
   return (
+    <ThemeProvider>
     <ErrorBoundary>
       <BrowserRouter
         future={{
@@ -101,6 +104,8 @@ export const App: React.FC = () => {
                   <Route path="/orders" element={<CustomerDashboardPage defaultTab="orders" />} />
                   <Route path="/membership" element={<CustomerDashboardPage defaultTab="membership" />} />
                   <Route path="/profile" element={<CustomerDashboardPage defaultTab="profile" />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/settings/:section" element={<SettingsPage />} />
                   <Route path="/customer/dashboard" element={<CustomerDashboardPage defaultTab="shop" />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<GuestCheckoutPage />} />
@@ -128,6 +133,8 @@ export const App: React.FC = () => {
                     <Route path="/admin/reports" element={<ReportsPage />} />
                     <Route path="/admin/customers" element={<CustomerListPage />} />
                     <Route path="/admin/audit" element={<AuditLogPage />} />
+                    <Route path="/admin/settings" element={<SettingsPage />} />
+                    <Route path="/admin/settings/:section" element={<SettingsPage />} />
 
                     {/* Super Administrator Staff Management */}
                     <Route element={<ProtectedRoute allowedRoles={['Super Administrator']} />}>
@@ -147,5 +154,6 @@ export const App: React.FC = () => {
       </AuthProvider>
     </BrowserRouter>
     </ErrorBoundary>
+    </ThemeProvider>
   );
 };

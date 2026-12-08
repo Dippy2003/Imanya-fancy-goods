@@ -45,9 +45,9 @@ export const WishlistDrawer: React.FC = () => {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
-        <div className="w-full sm:w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-300">
+        <div className="w-full sm:w-screen max-w-md bg-white dark:bg-[#111111] shadow-2xl flex flex-col border-l border-slate-200 dark:border-[#303030] animate-in slide-in-from-right duration-300">
           {/* Header */}
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-5 border-b border-slate-100 dark:border-[#303238] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="h-9 w-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100">
                 <Heart className="h-5 w-5 fill-rose-500 text-rose-500" />

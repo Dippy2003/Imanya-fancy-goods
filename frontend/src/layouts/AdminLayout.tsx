@@ -7,7 +7,7 @@ export const AdminLayout: React.FC = () => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="h-screen supports-[height:100dvh]:h-[100dvh] overflow-hidden bg-slate-50/70 font-sans print:h-auto print:overflow-visible">
+    <div className="h-screen supports-[height:100dvh]:h-[100dvh] overflow-hidden bg-slate-50/70 dark:bg-[#111111] font-sans text-slate-900 dark:text-slate-100 print:h-auto print:overflow-visible">
       {/* Permanently Fixed Left Sidebar (position: fixed, top: 0, left: 0, w-64, h-screen/100dvh, z-40) */}
       <Sidebar
         isMobileOpen={isMobileSidebarOpen}

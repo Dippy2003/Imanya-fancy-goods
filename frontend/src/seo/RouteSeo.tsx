@@ -52,6 +52,8 @@ const PRIVATE_TITLES: Array<[RegExp, string]> = [
   [/^\/orders$/, 'My Orders'],
   [/^\/membership$/, 'My Membership'],
   [/^\/profile$/, 'My Profile'],
+  [/^\/settings(\/|$)/, 'Settings'],
+  [/^\/admin\/settings(\/|$)/, 'Admin Settings'],
   [/^\/customer\/dashboard$/, 'My Account'],
 ];
 

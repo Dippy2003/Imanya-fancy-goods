@@ -45,9 +45,9 @@ export const CartDrawer: React.FC = () => {
         />
 
         <div className="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
-          <div className="w-full sm:w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-300">
+          <div className="w-full sm:w-screen max-w-md bg-white dark:bg-[#111111] shadow-2xl flex flex-col border-l border-slate-200 dark:border-[#303030] animate-in slide-in-from-right duration-300">
             {/* 1. Header */}
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div className="p-5 border-b border-slate-100 dark:border-[#303238] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#EBF2F7] text-[#2C6291] flex items-center justify-center">
                   <ShoppingBag className="h-4 w-4" />

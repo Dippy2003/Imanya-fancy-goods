@@ -6,8 +6,8 @@ export const NotFoundPage: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-[65vh] flex items-center justify-center px-4 py-16 bg-slate-50 font-sans">
-      <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 shadow-xs p-8 text-center space-y-4">
+    <div className="min-h-[65vh] flex items-center justify-center px-4 py-16 bg-slate-50 dark:bg-[#111111] font-sans">
+      <div className="max-w-md w-full bg-white dark:bg-[#111111] rounded-3xl border border-slate-200 dark:border-[#303030] shadow-xs p-8 text-center space-y-4">
         <div className="w-16 h-16 rounded-2xl bg-[#EBF2F7] text-[#2C6291] flex items-center justify-center mx-auto">
           <FileQuestion className="h-8 w-8" />
         </div>
