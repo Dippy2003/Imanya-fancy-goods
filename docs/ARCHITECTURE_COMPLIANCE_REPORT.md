@@ -10,7 +10,7 @@
 |---|---:|---|
 | Critical | 0 confirmed | No critical issue was verified in this architecture-level pass. |
 | High | 3 | Address before relying on the affected production workflow or deployment control. |
-| Medium | 5 | Schedule incremental improvements and add enforcement/tests. |
+| Medium | 6 | Schedule incremental improvements and add enforcement/tests. |
 | Low | 2 | Improve documentation/tooling and quantify before undertaking larger work. |
 
 ## Current architecture assessment
@@ -20,6 +20,8 @@
 - **API/data:** HTTP routes are under `/api/v1`; request/response DTOs and SQL migrations are present. PostgreSQL/GORM is the persistence layer.
 - **Testing:** 34 Go test files are present. The frontend package has a production build/type-check script but no test/lint script, and no frontend test/spec files were found.
 - **Documentation:** `docs/PROJECT_ARCHITECTURE.md` predates current provider and module details; the new `ARCHITECTURE.md` is the canonical reference going forward.
+
+**Validation performed for this audit:** `go list ./...` completed successfully, confirming the Go package graph has no package cycle. `go test -count=1 ./...` failed in `TestReportsCountOrdersByStatus` (expected an increase of 4 orders, observed 5); the remaining reported packages passed. `npm run build` completed successfully, including TypeScript checking and the Vite production build.
 
 ## Findings
 
@@ -43,11 +45,13 @@
 
 8. **Token persistence in localStorage increases the impact of a frontend XSS.** The shared API client reads the bearer token from localStorage ([api.ts](../frontend/src/services/api.ts:18)) and `AuthContext` persists it after login ([AuthContext.tsx](../frontend/src/features/auth/AuthContext.tsx:58)). This is not a standalone exploit finding, but it should inform the XSS/CSP posture and a future session design review. Do not switch to cookies without handling CSRF, SameSite, and rollout compatibility.
 
+9. **A PostgreSQL report integration test is not isolated or guarded against a production database.** `TestReportsCountOrdersByStatus` loads the normal application configuration, writes test categories, products, orders, and order items, then cleans up those rows ([report_service_test.go](../backend/internal/reports/service/report_service_test.go:28)). It runs as part of the default Go test suite and has no explicit disposable-database check or opt-in gate. It also compares before/after totals, so unrelated concurrent orders can make the assertion fail; this audit run observed a delta of 5 where the test expected 4. Require a dedicated disposable test database and a clear opt-in/safety guard before running database-writing integration tests.
+
 ### Low
 
-9. **No static architecture/copy-paste enforcement is configured.** The Go compiler and package layout provide some structural guarantees, but there is no recorded frontend import-cycle/lint rule or duplication metric. No confirmed circular dependency was observed in the inspected code; Go package cycles would fail compilation. Add lightweight enforcement only where it catches a demonstrated class of regressions.
+10. **No static architecture/copy-paste enforcement is configured.** The Go compiler and package layout provide some structural guarantees, but there is no recorded frontend import-cycle/lint rule or duplication metric. No confirmed circular dependency was observed in the inspected code; Go package cycles would fail compilation. Add lightweight enforcement only where it catches a demonstrated class of regressions.
 
-10. **Existing architecture documentation is stale and can mislead contributors.** `docs/PROJECT_ARCHITECTURE.md` describes an earlier set of integrations and modules. This report and `docs/ARCHITECTURE.md` establish the current source of truth; retain the older document as a historical map only, or reconcile it when the architecture docs are next updated.
+11. **Existing architecture documentation is stale and can mislead contributors.** `docs/PROJECT_ARCHITECTURE.md` describes an earlier set of integrations and modules. This report and `docs/ARCHITECTURE.md` establish the current source of truth; retain the older document as a historical map only, or reconcile it when the architecture docs are next updated.
 
 ## SOLID assessment
 
@@ -86,12 +90,13 @@
 4. Define transaction ownership and small ports for order/inventory/procurement workflows as they are next modified; avoid changing business behavior in a broad rewrite.
 5. Move repository-specific query structs out of HTTP handlers.
 6. Add a minimal frontend test setup and critical workflow/auth UI tests; add `go vet ./...` and backend tests to CI.
+7. Isolate and guard database-writing integration tests so they cannot run against shared or production data by default.
 
 ### P2 — Maintainability and guardrails
 
-7. Split the largest files by independently testable workflows, starting with tests/characterization of existing behavior.
-8. Add documented lint, import-cycle, dependency vulnerability, and secret-scanning checks where maintainers can act on their results.
-9. Reconcile or mark older architecture documentation as superseded and maintain ADRs for meaningful architectural choices.
+8. Split the largest files by independently testable workflows, starting with tests/characterization of existing behavior.
+9. Add documented lint, import-cycle, dependency vulnerability, and secret-scanning checks where maintainers can act on their results.
+10. Reconcile or mark older architecture documentation as superseded and maintain ADRs for meaningful architectural choices.
 
 ## Audit limitations
 
