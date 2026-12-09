@@ -335,12 +335,22 @@ DB_NAME=distribution_management DB_SSLMODE=disable go test -count=1 ./...
 
 | Document | Contents |
 |---|---|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Current architecture and module boundaries |
+| [SOLID_PRINCIPLES.md](docs/SOLID_PRINCIPLES.md) | SOLID expectations for changes |
+| [CODING_STANDARDS.md](docs/CODING_STANDARDS.md) | Required coding and change checklist |
+| [DESIGN_PATTERNS.md](docs/DESIGN_PATTERNS.md) | Appropriate pattern usage and guardrails |
+| [SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md) | Security development baseline |
+| [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Test layers, commands, and data safety |
+| [ARCHITECTURE_COMPLIANCE_REPORT.md](docs/ARCHITECTURE_COMPLIANCE_REPORT.md) | Current findings and prioritized roadmap |
+| [Architecture Decision Records](docs/ARCHITECTURE_DECISION_RECORDS/) | Rationale for significant architecture decisions |
 | [PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | Business scope and modules |
 | [PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) | Backend and frontend design |
 | [COMPLETE_SYSTEM_WORKFLOW.md](docs/COMPLETE_SYSTEM_WORKFLOW.md) | End-to-end business workflows |
 | [FINAL_IMPLEMENTATION_STATUS.md](docs/FINAL_IMPLEMENTATION_STATUS.md) | What is built and what remains |
 | [FUNCTIONAL_TESTING_REPORT.md](docs/FUNCTIONAL_TESTING_REPORT.md) | Functional test results |
 | [END_TO_END_TEST_REPORT.md](docs/END_TO_END_TEST_REPORT.md) | End-to-end test results |
+
+For active development, the new `ARCHITECTURE.md`, standards documents, and compliance report are authoritative. `PROJECT_ARCHITECTURE.md` is a historical implementation overview and may not reflect every current integration.
 
 ---
 
