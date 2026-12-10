@@ -20,7 +20,7 @@ import (
 const (
 	SiteName           = "Imanya Fancy Goods"
 	DefaultTitle       = "Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka"
-	DefaultDescription = "Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Pettah, Colombo."
+	DefaultDescription = "Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Kandy."
 	DefaultImagePath   = "/logo.jpg"
 
 	// Markers in frontend/index.html around the per-page tags this package replaces.

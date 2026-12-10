@@ -140,7 +140,7 @@ func LoadConfig() (*Config, error) {
 		DBSSLMode:                  getEnv("DB_SSLMODE", "disable"),
 		JWTSecret:                  getEnv("JWT_SECRET", defaultJWTSecret),
 		JWTExpirationHours:         getEnvAsInt("JWT_EXPIRATION_HOURS", 24),
-		WhatsAppPhoneNumber:        cleanWhatsAppNumber(getEnv("WHATSAPP_STORE_NUMBER", getEnv("WHATSAPP_PHONE_NUMBER", "94766611606"))),
+		WhatsAppPhoneNumber:        cleanWhatsAppNumber(getEnv("WHATSAPP_STORE_NUMBER", getEnv("WHATSAPP_PHONE_NUMBER", "94775158424"))),
 		WhatsAppPrefix:             getEnv("WHATSAPP_MESSAGE_PREFIX", "Hello Sales Team, I would like to confirm my order:"),
 		WhatsAppCloudAPIToken:      cleanEnvValue(getEnv("WHATSAPP_CLOUD_API_TOKEN", "")),
 		WhatsAppPhoneNumberID:      cleanEnvValue(getEnv("WHATSAPP_PHONE_NUMBER_ID", "")),

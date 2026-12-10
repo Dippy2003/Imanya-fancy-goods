@@ -21,6 +21,7 @@ import {
   Heart,
   Search,
 } from 'lucide-react';
+import { CONTACT } from '../config/store';
 
 export const StorefrontLayout: React.FC = () => {
   const [isBankOpen, setIsBankOpen] = useState(false);
@@ -228,17 +229,17 @@ export const StorefrontLayout: React.FC = () => {
               Logistics Desk
             </h4>
             <a
-              href="https://wa.me/message/DP4D3LSUQPX6L1"
+              href={CONTACT.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-xs font-bold text-emerald-600 hover:text-emerald-700"
             >
               <MessageSquare className="h-4 w-4" />
-              <span>WhatsApp: +94 76 661 1606</span>
+              <span>WhatsApp: {CONTACT.whatsappDisplay}</span>
             </a>
             <div className="flex items-center gap-2 text-xs text-slate-600">
               <Phone className="h-3.5 w-3.5 text-slate-400" />
-              <span>Hotline: +94 11 234 5678</span>
+              <span>Hotline: <a href={CONTACT.phoneUrl} className="hover:underline">{CONTACT.phoneDisplay}</a></span>
             </div>
             <a
               href="mailto:Imanyafancygoods@gmail.com"
@@ -258,7 +259,7 @@ export const StorefrontLayout: React.FC = () => {
         <div className="border-t border-slate-100 py-5 pb-20 bg-slate-50/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <p>&copy; {new Date().getFullYear()} Imanya Fancy Goods. All rights reserved.</p>
-            <p className="text-[11px] text-slate-400">Pettah, Colombo 11, Sri Lanka</p>
+            <p className="text-[11px] text-slate-400">Kandy, Sri Lanka</p>
           </div>
         </div>
       </footer>

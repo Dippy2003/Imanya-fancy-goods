@@ -15,6 +15,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { useWishlist } from '../../wishlist/WishlistContext';
+import { CONTACT } from '../../../config/store';
 
 interface ProductDetailsProps {
   product: Product;
@@ -402,7 +403,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           </div>
 
           <a
-            href={`https://wa.me/94766611606?text=${encodeURIComponent(
+            href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(
               `Hello Imanya Fancy Goods, I want to inquire about SKU: ${product.sku} - ${product.name} (Quantity: ${qty} ${product.unit_of_measure})`
             )}`}
             target="_blank"

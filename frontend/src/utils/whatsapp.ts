@@ -61,7 +61,7 @@ export const resolveStoreOwnerWhatsAppNumber = (order?: Order): string => {
   }
 
   // 4. Default configured store owner number
-  return '94766611606';
+  return '94775158424';
 };
 
 /**
