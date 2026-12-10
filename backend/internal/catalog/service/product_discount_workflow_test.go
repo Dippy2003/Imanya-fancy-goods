@@ -10,14 +10,13 @@ import (
 	"time"
 
 	auditModel "distribution-management/internal/audit/model"
+	cartDto "distribution-management/internal/carts/dto"
 	cartRepo "distribution-management/internal/carts/repository"
 	cartService "distribution-management/internal/carts/service"
-	cartDto "distribution-management/internal/carts/dto"
 	"distribution-management/internal/catalog/dto"
 	"distribution-management/internal/catalog/handler"
 	"distribution-management/internal/catalog/repository"
 	catalogService "distribution-management/internal/catalog/service"
-	"distribution-management/internal/config"
 	customerRepo "distribution-management/internal/customers/repository"
 	customerService "distribution-management/internal/customers/service"
 	invRepo "distribution-management/internal/inventory/repository"
@@ -28,12 +27,11 @@ import (
 	orderRepo "distribution-management/internal/orders/repository"
 	orderService "distribution-management/internal/orders/service"
 	"distribution-management/internal/platform/database"
-	"distribution-management/internal/platform/logger"
+	"distribution-management/internal/testutil"
 	whatsappService "distribution-management/internal/whatsapp/service"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/joho/godotenv"
 	"github.com/stretchr/testify/require"
 )
 
@@ -56,22 +54,7 @@ func setupDiscountIntegrationEnv(t *testing.T) (
 ) {
 	t.Helper()
 
-	_ = godotenv.Load("../../../.env")
-	_ = godotenv.Load("../../../backend/.env")
-	cfg, err := config.LoadConfig()
-	require.NoError(t, err)
-
-	_, err = logger.InitLogger("test")
-	require.NoError(t, err)
-
-	db, err := database.Connect(cfg)
-	require.NoError(t, err)
-	t.Cleanup(func() {
-		sqlDB, err := db.DB.DB()
-		if err == nil {
-			_ = sqlDB.Close()
-		}
-	})
+	db := testutil.ConnectPostgresTestDB(t)
 
 	aSvc := &noopAuditService{}
 	iRepo := invRepo.NewInventoryRepository(db.DB)
@@ -87,7 +70,7 @@ func setupDiscountIntegrationEnv(t *testing.T) (
 	prodSvc := catalogService.NewProductService(prodRepo, catRepo, iSvc, aSvc, nil, db.DB)
 	cSvc := cartService.NewCartService(cRepo, prodRepo, iSvc)
 	custSvc := customerService.NewCustomerService(custRepo, aSvc)
-	waSvc := whatsappService.NewWhatsAppService(cfg.WhatsAppPhoneNumber, cfg.WhatsAppPrefix)
+	waSvc := whatsappService.NewWhatsAppService("94766611606", "Hello Imanya Fancy Goods Team, I would like to confirm my customer order:")
 	lSvc := loyaltyService.NewLoyaltyService(lRepo, aSvc)
 	oSvc := orderService.NewOrderService(oRepo, cRepo, custRepo, custSvc, iSvc, lSvc, waSvc, aSvc, db.DB)
 

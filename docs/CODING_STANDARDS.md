@@ -45,7 +45,9 @@ These are the default engineering rules for all new and modified code in this re
 - [ ] Reusable helpers/components/services are reused where appropriate.
 - [ ] Inputs, permissions, errors, and sensitive data are handled safely.
 - [ ] Tests cover business rules, failure paths, and security boundaries.
-- [ ] `go test ./...` and `npm run build` pass when applicable.
+- [ ] `go test ./...`, `go vet ./...`, `npm test`, and `npm run build` pass when applicable.
+- [ ] Go files are `gofmt`-formatted; frontend dependencies pass `npm audit`.
+- [ ] PostgreSQL integration tests use only an opt-in, local disposable `*_test` database.
 - [ ] No unrelated files, secrets, or generated artifacts were introduced.
 - [ ] Relevant architecture/security/testing docs and ADRs are updated.
 

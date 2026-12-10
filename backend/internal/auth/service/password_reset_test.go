@@ -12,28 +12,18 @@ import (
 	auditService "distribution-management/internal/audit/service"
 	"distribution-management/internal/auth/dto"
 	authService "distribution-management/internal/auth/service"
-	"distribution-management/internal/config"
 	customerRepo "distribution-management/internal/customers/repository"
 	otpRepoPkg "distribution-management/internal/otp/repository"
 	otpSvc "distribution-management/internal/otp/service"
-	"distribution-management/internal/platform/database"
+	"distribution-management/internal/testutil"
 	userModel "distribution-management/internal/users/model"
 	userRepo "distribution-management/internal/users/repository"
 
-	"github.com/joho/godotenv"
 	"golang.org/x/crypto/bcrypt"
 )
 
 func TestCustomerPasswordResetFlow(t *testing.T) {
-	_ = godotenv.Load("../../../.env")
-	cfg, err := config.LoadConfig()
-	if err != nil {
-		t.Skip("Skipping PostgreSQL integration test: config unavailable")
-	}
-	db, err := database.Connect(cfg)
-	if err != nil {
-		t.Skipf("Skipping PostgreSQL integration test: database unreachable (%v)", err)
-	}
+	db := testutil.ConnectPostgresTestDB(t)
 
 	ctx := context.Background()
 	uRepo := userRepo.NewUserRepository(db.DB)
@@ -51,7 +41,6 @@ func TestCustomerPasswordResetFlow(t *testing.T) {
 		db.Exec("DELETE FROM email_otp_verifications WHERE email LIKE 'pwreset_test_%'")
 		db.Exec("DELETE FROM audit_logs WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'pwreset_test_%')")
 		db.Exec("DELETE FROM users WHERE email LIKE 'pwreset_test_%'")
-		_ = db.SqlDB.Close()
 	})
 
 	mkUser := func(emailAddr string, roleID int, active bool, password string) *userModel.User {

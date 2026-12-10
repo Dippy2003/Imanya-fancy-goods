@@ -27,9 +27,7 @@ func main() {
 
 	db, err := database.Connect(cfg)
 	if err != nil {
-		fmt.Printf("FAILED: Could not connect to database: %v\n\n", err)
-		fmt.Println("Please verify your PostgreSQL password in backend/.env")
-		return
+		log.Fatalf("Failed to connect to database: %v", err)
 	}
 	defer db.SqlDB.Close()
 
@@ -38,16 +36,14 @@ func main() {
 
 	var version string
 	if err := db.SqlDB.QueryRowContext(ctx, "SELECT version()").Scan(&version); err != nil {
-		fmt.Printf("Failed to query version: %v\n", err)
-		return
+		log.Fatalf("Failed to query database version: %v", err)
 	}
 
 	fmt.Printf("SUCCESS! Connected to PostgreSQL database.\nServer: %s\n\n", version)
 
 	fmt.Println("Applying database migrations from ./migrations ...")
 	if err := db.RunMigrations("./migrations"); err != nil {
-		fmt.Printf("Migration error: %v\n", err)
-		return
+		log.Fatalf("Migration error: %v", err)
 	}
 
 	fmt.Println("\nAll tables and seed data have been successfully created and verified!")

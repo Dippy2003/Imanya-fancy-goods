@@ -3,15 +3,12 @@ package database_test
 import (
 	"testing"
 
-	"distribution-management/internal/config"
 	customerModel "distribution-management/internal/customers/model"
-	"distribution-management/internal/platform/database"
-	"distribution-management/internal/platform/logger"
 	supplierModel "distribution-management/internal/suppliers/model"
+	"distribution-management/internal/testutil"
 	userModel "distribution-management/internal/users/model"
 
 	"github.com/google/uuid"
-	"github.com/joho/godotenv"
 	"github.com/stretchr/testify/require"
 )
 
@@ -19,19 +16,7 @@ import (
 // omits a false value on INSERT and the column default (true) is stored instead.
 // Everything runs in a transaction that is rolled back, so no rows are left behind.
 func TestFalseBooleansArePersisted(t *testing.T) {
-	_ = godotenv.Load("../../../.env")
-	cfg, err := config.LoadConfig()
-	require.NoError(t, err)
-	_, err = logger.InitLogger("test")
-	require.NoError(t, err)
-
-	db, err := database.Connect(cfg)
-	require.NoError(t, err)
-	t.Cleanup(func() {
-		if sqlDB, err := db.DB.DB(); err == nil {
-			_ = sqlDB.Close()
-		}
-	})
+	db := testutil.ConnectPostgresTestDB(t)
 
 	tx := db.DB.Begin()
 	require.NoError(t, tx.Error)

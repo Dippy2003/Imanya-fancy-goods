@@ -93,10 +93,17 @@ func Bootstrap() (*Application, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to database: %w", err)
 	}
+	databaseTransferred := false
+	defer func() {
+		if !databaseTransferred {
+			if closeErr := db.SqlDB.Close(); closeErr != nil {
+				logger.Log.Errorf("Failed to close database after bootstrap failure: %v", closeErr)
+			}
+		}
+	}()
 
-	// Apply migrations
-	if err := db.RunMigrations("./migrations"); err != nil {
-		logger.Log.Warnf("Migration warning: %v", err)
+	if err := applyRequiredMigrations(db, "./migrations"); err != nil {
+		return nil, err
 	}
 
 	// Storage
@@ -270,6 +277,7 @@ func Bootstrap() (*Application, error) {
 		IdleTimeout:  60 * time.Second,
 	}
 
+	databaseTransferred = true
 	return &Application{
 		Config: cfg,
 		DB:     db,
@@ -277,7 +285,26 @@ func Bootstrap() (*Application, error) {
 	}, nil
 }
 
+type migrationRunner interface {
+	RunMigrations(migrationsPath string) error
+}
+
+func applyRequiredMigrations(runner migrationRunner, migrationsPath string) error {
+	if err := runner.RunMigrations(migrationsPath); err != nil {
+		return fmt.Errorf("required database migration failed; refusing to start application: %w", err)
+	}
+	return nil
+}
+
 func (app *Application) Run() error {
+	defer func() {
+		if app.DB != nil && app.DB.SqlDB != nil {
+			if err := app.DB.SqlDB.Close(); err != nil {
+				logger.Log.Errorf("Failed to close database connection: %v", err)
+			}
+		}
+	}()
+
 	go func() {
 		logger.Log.Infof("Starting Distribution API server on port %s", app.Config.ServerPort)
 		if err := app.Server.ListenAndServe(); err != nil && err != http.ErrServerClosed {

@@ -57,6 +57,7 @@ func SetupRouter(
 	r.Use(middleware.LoggingMiddleware())
 	r.Use(middleware.RecoveryMiddleware())
 	r.Use(middleware.CORSMiddleware(cfg.CORSAllowedOrigins))
+	r.Use(middleware.SecurityHeadersMiddleware())
 
 	// Static uploads directory with nosniff security header
 	uploadsGroup := r.Group("/uploads")

@@ -14,7 +14,8 @@ Security is layered: validate at boundaries, authorize at the server, keep secre
 
 - Bind into typed DTOs; validate lengths, formats, enums, ranges, and cross-field business rules.
 - Use parameterized database operations. Escape/encode data at the output context; do not treat stored or AI-generated content as trusted HTML.
-- Configure CORS to explicit deployment origins. Add security headers and a Content Security Policy appropriate to the deployed frontend.
+- Configure CORS to explicit deployment origins. The API and Vercel frontend set a restrictive Content Security Policy, frame, referrer, MIME-sniffing, and permissions headers. Script execution is limited to same-origin files; inline styles remain allowed for dynamic presentation and should not be broadened without review.
+- React escapes rendered text by default. Avoid raw HTML sinks such as `dangerouslySetInnerHTML`; audit new rendering/integration code for equivalent sinks.
 - Rate-limit authentication, OTP, order lookup, uploads, and cost-incurring external integrations.
 - Set request/body/time limits and handle cancellation for all external calls.
 
@@ -24,6 +25,7 @@ Security is layered: validate at boundaries, authorize at the server, keep secre
 - Fail startup in production when required secrets are absent, weak, or known defaults. Do not log raw configuration.
 - Rotate credentials if exposed and use separate least-privilege credentials per environment.
 - The frontend currently stores the bearer token in `localStorage` through `services/api.ts` and `features/auth/AuthContext.tsx`. This is a known XSS-impact trade-off; keep output encoding/CSP and dependency hygiene strong, and assess an HttpOnly Secure SameSite cookie design before changing session architecture.
+- Preserve the current localStorage contract until a separately planned server/client session migration handles CSRF, SameSite, token renewal, and rollout compatibility. CSP and response headers reduce exposure but do not make script injection harmless.
 
 ## Data, uploads, and audit
 
@@ -44,8 +46,8 @@ Security is layered: validate at boundaries, authorize at the server, keep secre
 ## Release controls
 
 - Review dependency updates and scan for known vulnerabilities and committed secrets.
-- Production deployment must not use public bootstrap credentials. Require rotation or a one-time bootstrap flow before staff access.
+- The legacy seeded administrator is disabled by migration `000016`. Activate it only through the one-time `cmd/bootstrap-admin` command with a privately supplied password; remove that secret after use.
 - Review CORS, TLS, database privilege, backups, audit retention, rate limits, and secret rotation before each production release.
 - Report suspected exposures promptly; revoke/rotate affected credentials before investigating history.
 
-Current observed security findings and priorities are documented in [ARCHITECTURE_COMPLIANCE_REPORT.md](./ARCHITECTURE_COMPLIANCE_REPORT.md).
+The original security findings are preserved in [ARCHITECTURE_COMPLIANCE_REPORT.md](./ARCHITECTURE_COMPLIANCE_REPORT.md); their current remediation status is tracked in [ARCHITECTURE_REMEDIATION_REPORT.md](./ARCHITECTURE_REMEDIATION_REPORT.md).

@@ -1,0 +1,1 @@
+-- Intentionally irreversible: rolling back must not reactivate a publicly known credential.

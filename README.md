@@ -140,7 +140,7 @@ The backend has one package per business area (`catalog`, `orders`, `inventory`,
 │   │   ├── suppliers/          # Supplier directory
 │   │   ├── users/              # Staff accounts, roles, own password change
 │   │   └── whatsapp/           # WhatsApp links & Cloud API sender
-│   ├── migrations/             # SQL migrations (000001–000014)
+│   ├── migrations/             # SQL migrations (000001–000016)
 │   ├── Dockerfile              # Container image for the API
 │   └── .env.example            # Backend configuration template
 ├── frontend/
@@ -209,14 +209,9 @@ npm run dev
 ```
 Migrations run automatically when the API starts (or run `go run ./cmd/migrate`). On Windows, use the same commands in PowerShell, with `copy` instead of `cp`.
 
-### Default admin login (new databases)
+### Initial administrator setup
 
-| Role | Username | Email | Password |
-|---|---|---|---|
-| Super Administrator | `superadmin` | `admin@imanya.local` | `Admin@123456` |
-
-> [!WARNING]
-> This password is public. On any shared or live database, sign in and change it straight away with the 🔑 button in the admin header.
+New and upgraded databases disable the legacy seeded administrator credential during migration. To activate the seeded administrator with a private password, set `BOOTSTRAP_ADMIN_PASSWORD` through your secret manager and run `go run ./cmd/bootstrap-admin` from `backend/` once after deploying the migration. The command accepts only the inactive seeded administrator, requires a strong non-default password, and does not print it. Remove the environment variable immediately afterward. Do not run this command with a shared or production database unless you are intentionally performing the controlled production bootstrap.
 
 ### Working with the shared Neon database
 - Everyone sees the same products, orders and customers, including the live site.
@@ -313,21 +308,26 @@ Unknown pages and missing products return HTTP 404; cart, checkout, account and 
 ## 🧪 Testing
 
 ```bash
-# Backend: unit tests plus PostgreSQL integration tests
+# Backend: unit tests (PostgreSQL integration tests are opt-in)
 cd backend
 go test -count=1 ./...
+go vet ./...
 
-# Frontend: type-check and production build
+# Frontend: component tests, type-check, and production build
 cd frontend
+npm test
 npm run build
 ```
 
-Integration tests create their own data in the configured database and delete it afterwards. Run them against a database with all migrations applied. For speed, point them at a local PostgreSQL:
+Database-writing integration tests are disabled unless explicitly enabled. They accept only a local PostgreSQL URL whose database name ends in `_test`; never point them at the shared Neon database or production. Create a disposable local database, apply migrations to it, then set the URL and opt-in flag in the current shell:
 
-```bash
-DB_HOST=localhost DB_PORT=5432 DB_USER=postgres DB_PASSWORD=postgres \
-DB_NAME=distribution_management DB_SSLMODE=disable go test -count=1 ./...
+```powershell
+$env:TEST_DATABASE_URL = "postgres://<local-user>:<local-password>@localhost:5432/imanya_test?sslmode=disable"
+$env:RUN_POSTGRES_INTEGRATION_TESTS = "1"
+go test -p 1 -count=1 ./...
 ```
+
+Use the corresponding local `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=imanya_test`, and `DB_SSLMODE` values when running `go run ./cmd/migrate`. Clear both test environment variables after the run. `-p 1` keeps database-writing tests serialized.
 
 ---
 
@@ -341,7 +341,8 @@ DB_NAME=distribution_management DB_SSLMODE=disable go test -count=1 ./...
 | [DESIGN_PATTERNS.md](docs/DESIGN_PATTERNS.md) | Appropriate pattern usage and guardrails |
 | [SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md) | Security development baseline |
 | [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Test layers, commands, and data safety |
-| [ARCHITECTURE_COMPLIANCE_REPORT.md](docs/ARCHITECTURE_COMPLIANCE_REPORT.md) | Current findings and prioritized roadmap |
+| [ARCHITECTURE_COMPLIANCE_REPORT.md](docs/ARCHITECTURE_COMPLIANCE_REPORT.md) | Original audit findings |
+| [ARCHITECTURE_REMEDIATION_REPORT.md](docs/ARCHITECTURE_REMEDIATION_REPORT.md) | Current remediation status and validation results |
 | [Architecture Decision Records](docs/ARCHITECTURE_DECISION_RECORDS/) | Rationale for significant architecture decisions |
 | [PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | Business scope and modules |
 | [PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) | Backend and frontend design |

@@ -1,6 +1,6 @@
 # Architecture
 
-This document is the current architectural reference for Imanya Fancy Goods. It describes the intended boundaries and the observed implementation. The compliance report records gaps between them.
+This document is the current architectural reference for Imanya Fancy Goods. It describes the intended boundaries and the observed implementation. The compliance report preserves the original audit snapshot; the remediation report tracks current implementation status.
 
 ## System shape
 
@@ -14,7 +14,7 @@ Browser
                                              \-> ports for email, storage, messaging, AI
 ```
 
-External integrations currently include email (Brevo or SMTP), image storage (Cloudinary or local disk), WhatsApp, and optional AI providers. Configuration and adapter selection belong at the application boundary, not in domain rules.
+External integrations currently include email (Brevo or SMTP), image storage (Cloudinary or local disk), WhatsApp, and optional AI providers. Configuration and adapter selection belong at the application boundary, not in domain rules. The one-time administrator bootstrap command is `backend/cmd/bootstrap-admin`; the legacy seeded administrator is deactivated by migration `000016`.
 
 ## Backend boundaries
 
@@ -43,6 +43,7 @@ The frontend is a feature-oriented React + TypeScript SPA:
 - `hooks/`, `types/`, `utils/`, `config/`, and `seo/`: shared supporting code.
 
 Pages compose feature components. Components render and emit user intent; hooks/services own reusable stateful or request workflows. API access goes through the shared client and typed endpoint functions. Keep customer and staff permissions enforced by the backend; frontend route guards are a UX boundary, not an authorization boundary.
+The API and Vercel deployments emit a same-origin script Content Security Policy and standard browser security headers. Dynamic style attributes remain permitted for existing UI presentation; do not broaden script sources without reviewing the XSS impact.
 
 ## API and data contracts
 
@@ -51,6 +52,7 @@ Pages compose feature components. Components render and emit user intent; hooks/
 - Validate inputs at the API boundary and enforce business invariants in the service/domain layer.
 - Keep prices, stock, order state, and permissions server-authoritative.
 - Migrations are append-only for deployed environments, reviewed for data safety, and paired with a rollback or recovery plan. Do not remove or rewrite production data as part of routine schema evolution.
+- A required migration failure aborts application bootstrap; the database connection is closed rather than starting with a potentially incompatible schema.
 - Use database constraints and indexes to enforce invariants and support measured query patterns.
 
 ## Dependency injection and module ownership
@@ -67,7 +69,7 @@ For each change:
 2. Check existing service, endpoint, component, and platform abstractions before adding another.
 3. Define API/data compatibility and authorization requirements.
 4. Add focused tests for new rules and failure paths.
-5. Run the smallest relevant checks, then backend tests and frontend build for cross-cutting changes.
+5. Run `go test ./...`, `go vet ./...`, `npm test`, and `npm run build` as applicable. PostgreSQL integration tests are opt-in and accept only a local `*_test` database URL.
 6. Update this document and/or an ADR when an architectural boundary or trade-off changes.
 
-See [CODING_STANDARDS.md](./CODING_STANDARDS.md), [SECURITY_ARCHITECTURE.md](./SECURITY_ARCHITECTURE.md), [TESTING_STRATEGY.md](./TESTING_STRATEGY.md), and [ARCHITECTURE_COMPLIANCE_REPORT.md](./ARCHITECTURE_COMPLIANCE_REPORT.md).
+See [CODING_STANDARDS.md](./CODING_STANDARDS.md), [SECURITY_ARCHITECTURE.md](./SECURITY_ARCHITECTURE.md), [TESTING_STRATEGY.md](./TESTING_STRATEGY.md), [ARCHITECTURE_COMPLIANCE_REPORT.md](./ARCHITECTURE_COMPLIANCE_REPORT.md), and [ARCHITECTURE_REMEDIATION_REPORT.md](./ARCHITECTURE_REMEDIATION_REPORT.md).

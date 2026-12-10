@@ -2,6 +2,8 @@
 
 **Scope:** Repository-level review of the Go backend, React/TypeScript frontend, database migrations, test/tooling manifests, and existing architecture documentation. The repository inventory and representative high-impact modules were inspected. This is a static architecture review, not a penetration test or exhaustive line-by-line review of every feature.
 
+> **Status:** This document preserves the original audit snapshot. For implementation status, current test results, and remaining work, see [ARCHITECTURE_REMEDIATION_REPORT.md](./ARCHITECTURE_REMEDIATION_REPORT.md).
+
 **Overall assessment:** The application has a sound starting shape: a Go modular monolith, domain-oriented packages, a feature-based React frontend, explicit constructors, versioned HTTP routes, DTOs, middleware, and database migrations. The main gaps are inconsistent enforcement of layer boundaries, a few silent-failure paths, oversized modules, and limited frontend automated testing.
 
 ## Severity summary

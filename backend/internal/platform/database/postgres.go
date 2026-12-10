@@ -24,13 +24,21 @@ type DB struct {
 }
 
 func Connect(cfg *config.Config) (*DB, error) {
+	return connect(cfg.GetDSN())
+}
+
+func ConnectWithDSN(dsn string) (*DB, error) {
+	return connect(dsn)
+}
+
+func connect(dsn string) (*DB, error) {
 	logMode := gormlogger.Warn
 	gormConfig := &gorm.Config{
 		Logger:      gormlogger.Default.LogMode(logMode),
 		PrepareStmt: true,
 	}
 
-	db, err := gorm.Open(postgres.Open(cfg.GetDSN()), gormConfig)
+	db, err := gorm.Open(postgres.Open(dsn), gormConfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to postgresql database: %w", err)
 	}

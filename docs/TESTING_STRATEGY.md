@@ -33,21 +33,23 @@ go vet ./...
 From `frontend/`:
 
 ```powershell
+npm test
 npm run build
 ```
 
-The frontend build runs TypeScript checking (`tsc`) and Vite production bundling. At the time of this audit, `frontend/package.json` has no test, lint, or typecheck-only script and no frontend `*.test.*`/`*.spec.*` files were found. Add a test runner only with a focused feature requiring it and agree on the minimal setup first.
+The frontend test command uses Vitest and Testing Library. The build runs TypeScript checking (`tsc`) and Vite production bundling.
 
-The backend has tests across service, handler, repository, middleware, and adapter packages. Some integration-oriented tests need a disposable database; keep those separate from fast unit tests when adding CI.
+The backend has tests across service, handler, repository, middleware, and adapter packages. PostgreSQL integration tests are disabled unless `RUN_POSTGRES_INTEGRATION_TESTS=1` and a `TEST_DATABASE_URL` targeting a local database ending in `_test` are supplied. Database-writing integration runs should use a freshly created disposable database, run migrations against that database only, and use `go test -p 1` to avoid concurrency with other writers.
 
 ## CI expectations
 
 - Run backend unit tests and `go vet` on each change.
-- Run PostgreSQL integration tests against an isolated service in CI.
+- CI provisions an ephemeral PostgreSQL service, runs migrations, and executes database integration tests serially with the explicit test-database opt-in.
 - Run frontend typecheck/build and component tests.
+- Scan frontend dependencies for known vulnerabilities.
 - Add end-to-end coverage for high-value workflows and role boundaries.
 - Publish failures clearly; do not swallow test or migration errors.
 
 ## Test data safety
 
-Use a dedicated database/schema with least-privilege credentials. Add a safety guard so destructive cleanup cannot run against production or an unrecognized shared database.
+Use a dedicated local database with least-privilege credentials. The shared test helper rejects remote database hosts and database names without the `_test` suffix, and requires explicit opt-in. Do not bypass these checks or substitute production/shared database credentials. Integration tests must clean up only rows they created; prefer transactional rollback where feasible.

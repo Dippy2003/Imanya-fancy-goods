@@ -2,9 +2,11 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
+
 	"distribution-management/internal/reports/dto"
 
 	"gorm.io/gorm"
@@ -44,12 +46,18 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 
 	var wg sync.WaitGroup
 	wg.Add(6)
+	queryErrors := make(chan error, 6)
 
 	// 1. Catalog counts
 	go func() {
 		defer wg.Done()
-		_ = s.db.WithContext(ctx).Table("products").Where("is_active = true").Count(&totalProducts).Error
-		_ = s.db.WithContext(ctx).Table("categories").Where("is_active = true").Count(&totalCategories).Error
+		if err := s.db.WithContext(ctx).Table("products").Where("is_active = true").Count(&totalProducts).Error; err != nil {
+			queryErrors <- fmt.Errorf("count active products: %w", err)
+			return
+		}
+		if err := s.db.WithContext(ctx).Table("categories").Where("is_active = true").Count(&totalCategories).Error; err != nil {
+			queryErrors <- fmt.Errorf("count active categories: %w", err)
+		}
 	}()
 
 	// 2. Consolidated inventory stock & valuation query
@@ -61,7 +69,7 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 			OutOfStock int64
 			Valuation  float64
 		}
-		_ = s.db.WithContext(ctx).Table("product_stock").
+		if err := s.db.WithContext(ctx).Table("product_stock").
 			Joins("JOIN products ON products.id = product_stock.product_id AND products.deleted_at IS NULL").
 			Select(`
 				COALESCE(SUM(product_stock.current_stock), 0) AS total_units,
@@ -69,7 +77,10 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 				COUNT(*) FILTER (WHERE product_stock.current_stock = 0) AS out_of_stock,
 				COALESCE(SUM(product_stock.current_stock * products.cost_price), 0) AS valuation
 			`).
-			Scan(&invAgg).Error
+			Scan(&invAgg).Error; err != nil {
+			queryErrors <- fmt.Errorf("aggregate inventory metrics: %w", err)
+			return
+		}
 		totalInventoryUnits = invAgg.TotalUnits
 		lowStockCount = invAgg.LowStock
 		outOfStockCount = invAgg.OutOfStock
@@ -85,10 +96,13 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 			Volume float64
 		}
 		var groups []statusGroup
-		_ = s.db.WithContext(ctx).Table("orders").
+		if err := s.db.WithContext(ctx).Table("orders").
 			Select("status, COUNT(*) AS count, COALESCE(SUM(total_amount), 0) AS volume").
 			Group("status").
-			Scan(&groups).Error
+			Scan(&groups).Error; err != nil {
+			queryErrors <- fmt.Errorf("aggregate order metrics: %w", err)
+			return
+		}
 		for _, g := range groups {
 			statusCounts[g.Status] = g.Count
 			totalOrders += g.Count
@@ -104,8 +118,13 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 	// 4. Customers & Suppliers counts
 	go func() {
 		defer wg.Done()
-		_ = s.db.WithContext(ctx).Table("customers").Where("is_active = true").Count(&totalCustomers).Error
-		_ = s.db.WithContext(ctx).Table("suppliers").Where("is_active = true").Count(&totalSuppliers).Error
+		if err := s.db.WithContext(ctx).Table("customers").Where("is_active = true").Count(&totalCustomers).Error; err != nil {
+			queryErrors <- fmt.Errorf("count active customers: %w", err)
+			return
+		}
+		if err := s.db.WithContext(ctx).Table("suppliers").Where("is_active = true").Count(&totalSuppliers).Error; err != nil {
+			queryErrors <- fmt.Errorf("count active suppliers: %w", err)
+		}
 	}()
 
 	// 5. Consolidated Purchase Orders query
@@ -115,12 +134,15 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 			Total   int64
 			Pending int64
 		}
-		_ = s.db.WithContext(ctx).Table("purchase_orders").
+		if err := s.db.WithContext(ctx).Table("purchase_orders").
 			Select(`
 				COUNT(*) AS total,
 				COUNT(*) FILTER (WHERE status IN ('DRAFT', 'ORDERED', 'PARTIALLY_RECEIVED')) AS pending
 			`).
-			Scan(&poAgg).Error
+			Scan(&poAgg).Error; err != nil {
+			queryErrors <- fmt.Errorf("aggregate purchase order metrics: %w", err)
+			return
+		}
 		totalPurchaseOrders = poAgg.Total
 		pendingPOs = poAgg.Pending
 	}()
@@ -137,12 +159,15 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 			CreatedAt   string
 		}
 		var recentRaw []recentOrderRaw
-		_ = s.db.WithContext(ctx).Table("orders").
+		if err := s.db.WithContext(ctx).Table("orders").
 			Select("orders.id, orders.order_number, COALESCE(NULLIF(orders.guest_name, ''), customers.name, 'Guest') as cust_name, orders.total_amount, orders.status, TO_CHAR(orders.created_at, 'YYYY-MM-DD HH24:MI') as created_at").
 			Joins("LEFT JOIN customers ON customers.id = orders.customer_id").
 			Order("orders.created_at DESC").
 			Limit(5).
-			Scan(&recentRaw).Error
+			Scan(&recentRaw).Error; err != nil {
+			queryErrors <- fmt.Errorf("load recent orders: %w", err)
+			return
+		}
 		for _, r := range recentRaw {
 			recentOrders = append(recentOrders, dto.RecentOrderDTO{
 				ID:          r.ID,
@@ -156,6 +181,14 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 	}()
 
 	wg.Wait()
+	close(queryErrors)
+	var dashboardErrors []error
+	for err := range queryErrors {
+		dashboardErrors = append(dashboardErrors, err)
+	}
+	if err := errors.Join(dashboardErrors...); err != nil {
+		return nil, fmt.Errorf("load dashboard metrics: %w", err)
+	}
 	activeSuppliers := totalSuppliers
 
 	// Low stock items
@@ -167,13 +200,15 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 		LowStockThreshold int
 	}
 	var rawLow []lowStockRaw
-	_ = s.db.WithContext(ctx).Table("product_stock").
+	if err := s.db.WithContext(ctx).Table("product_stock").
 		Select("product_stock.product_id, products.name, products.sku, (product_stock.current_stock - product_stock.allocated_stock) as available_stock, product_stock.low_stock_threshold").
 		Joins("JOIN products ON products.id = product_stock.product_id AND products.deleted_at IS NULL").
 		Where("(product_stock.current_stock - product_stock.allocated_stock) <= product_stock.low_stock_threshold").
 		Order("available_stock ASC").
 		Limit(5).
-		Scan(&rawLow).Error
+		Scan(&rawLow).Error; err != nil {
+		return nil, fmt.Errorf("load low-stock alerts: %w", err)
+	}
 
 	lowStockAlerts := make([]dto.LowStockDTO, 0)
 	for _, l := range rawLow {
@@ -194,13 +229,15 @@ func (s *reportService) GetDashboardMetrics(ctx context.Context) (*dto.Dashboard
 		GrossDemand float64
 	}
 	var rawDailies []dailyRaw
-	_ = s.db.WithContext(ctx).Table("orders").
+	if err := s.db.WithContext(ctx).Table("orders").
 		Select("TO_CHAR(created_at, 'YYYY-MM-DD') as date, COUNT(*) as orders, COALESCE(SUM(CASE WHEN status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'DELIVERED') THEN total_amount ELSE 0 END), 0) as revenue, COALESCE(SUM(total_amount), 0) as gross_demand").
 		Where("created_at >= NOW() - INTERVAL '7 days'").
 		Where("status != 'CANCELLED'").
 		Group("TO_CHAR(created_at, 'YYYY-MM-DD')").
 		Order("date ASC").
-		Scan(&rawDailies).Error
+		Scan(&rawDailies).Error; err != nil {
+		return nil, fmt.Errorf("load weekly sales: %w", err)
+	}
 
 	dailyMap := make(map[string]dailyRaw)
 	for _, d := range rawDailies {

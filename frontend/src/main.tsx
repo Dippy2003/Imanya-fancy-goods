@@ -5,7 +5,7 @@ import './index.css';
 
 declare global {
   interface Window {
-    /** Defined in index.html: fades out the first-visit splash screen. */
+    /** Defined in public/splash-init.js: fades out the first-visit splash screen. */
     __hideSplash?: () => void;
   }
 }

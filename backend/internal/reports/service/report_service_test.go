@@ -4,30 +4,17 @@ import (
 	"context"
 	"testing"
 
-	"distribution-management/internal/config"
-	"distribution-management/internal/platform/database"
 	"distribution-management/internal/reports/dto"
 	"distribution-management/internal/reports/service"
+	"distribution-management/internal/testutil"
 
 	"github.com/google/uuid"
-	"github.com/joho/godotenv"
 	"github.com/stretchr/testify/require"
 )
 
-// The report queries use PostgreSQL-only SQL, so this test needs the database configured in
-// backend/.env (or DB_* environment variables). It measures the reports, adds four orders with
-// known statuses, measures again and checks the difference, then deletes its rows.
+// The report queries use PostgreSQL-only SQL, so this test requires an opt-in disposable test database.
 func TestReportsCountOrdersByStatus(t *testing.T) {
-	_ = godotenv.Load("../../../.env")
-	cfg, err := config.LoadConfig()
-	if err != nil {
-		t.Skip("Skipping PostgreSQL integration test: config unavailable")
-	}
-	db, err := database.Connect(cfg)
-	if err != nil {
-		t.Skipf("Skipping PostgreSQL integration test: database unreachable (%v)", err)
-	}
-	t.Cleanup(func() { _ = db.SqlDB.Close() })
+	db := testutil.ConnectPostgresTestDB(t)
 
 	ctx := context.Background()
 	svc := service.NewReportService(db.DB)
