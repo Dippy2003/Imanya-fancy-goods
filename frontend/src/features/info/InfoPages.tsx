@@ -1,16 +1,23 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
+  CheckCircle2,
   Clock,
+  CodeXml,
+  CookingPot,
   CreditCard,
+  Gift,
   Mail,
   MapPin,
   MessageSquare,
   PackageCheck,
+  PencilRuler,
+  Phone,
   Search,
   ShieldCheck,
-  Store,
   Truck,
+  Wrench,
 } from 'lucide-react';
 import { CustomerHeader } from '../customer/components/CustomerHeader';
 import { JsonLd } from '../../seo/JsonLd';
@@ -19,6 +26,7 @@ import { breadcrumbJsonLd } from '../../seo/structuredData';
 import { CONTACT, DELIVERY, FREE_SHIPPING_THRESHOLD } from '../../config/store';
 import { formatCurrency } from '../../utils/formatters';
 import { ALL_FAQS, FAQ_GROUPS } from './faqContent';
+import founderPhoto from '../../assets/founder-shehan-shafi.jpg';
 
 const InfoShell: React.FC<{
   title: string;
@@ -173,15 +181,49 @@ export const FaqPage: React.FC = () => (
   </InfoShell>
 );
 
+/** Product lines named on the founder's business card. */
+const PRODUCT_LINES = [
+  { icon: Gift, title: 'Fancy items', text: 'Gifts, jewellery, hair accessories and decorative pieces.', tint: 'bg-[#EBF2F7] text-[#2C6291]' },
+  { icon: PencilRuler, title: 'Stationery', text: 'School and office stationery for shops and families.', tint: 'bg-[#F4F9EC] text-[#6F9128]' },
+  { icon: CookingPot, title: 'Kitchen items', text: 'Everyday kitchenware and household essentials.', tint: 'bg-[#EEF6F6] text-[#346566]' },
+  { icon: Wrench, title: 'Hardware tools', text: 'Hand tools and hardware for home and trade.', tint: 'bg-amber-50 text-amber-700' },
+];
+
+/** People who designed and built this website. */
+const DEVELOPERS = [
+  { name: 'Dipna Wijesinghe', role: 'Web developer' },
+  { name: 'Heshan Menikge', role: 'Web developer' },
+];
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+const SectionTitle: React.FC<{ eyebrow: string; title: string; text?: string }> = ({ eyebrow, title, text }) => (
+  <div className="mb-5 px-1">
+    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#4C9091]">{eyebrow}</p>
+    <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{title}</h2>
+    {text && <p className="mt-2 max-w-2xl text-sm text-slate-600 leading-relaxed">{text}</p>}
+  </div>
+);
+
 /** /about — who we are, based only on confirmed business facts. */
 export const AboutPage: React.FC = () => {
   const couriers = DELIVERY.couriers.join(' and ');
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.address)}`;
   return (
-    <InfoShell
-      title="About Imanya Fancy Goods"
-      subtitle="Importer and distributor of fancy goods in Pettah, Colombo."
-      path="/about"
-    >
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12 sm:space-y-16">
+      <JsonLd
+        id="breadcrumb"
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'About Us', path: '/about' },
+        ])}
+      />
       <JsonLd
         id="about"
         data={{
@@ -193,65 +235,235 @@ export const AboutPage: React.FC = () => {
         }}
       />
 
-      <Card icon={<Store className="h-5 w-5" />} title="Who we are">
-        <p>
-          Imanya Fancy Goods imports fancy goods and supplies them to shops and customers across Sri Lanka, at wholesale and
-          retail prices. We are based in Pettah, Colombo 11.
-        </p>
-      </Card>
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1C4263] via-[#2C6291] to-[#4C9091] px-6 py-12 sm:px-12 sm:py-16 text-white shadow-xl">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#9AC640]/25 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card icon={<ShieldCheck className="h-5 w-5" />} title="Shopping with us">
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Online catalogue with live stock</li>
-            <li>Order with or without an account</li>
-            <li>Pay by bank transfer and confirm on WhatsApp</li>
-            <li>Membership tiers for registered customers</li>
-          </ul>
-        </Card>
-        <Card icon={<Truck className="h-5 w-5" />} title="Delivery">
-          <p>
-            Island-wide delivery with {couriers}, usually in {DELIVERY.days}. Free on orders of{' '}
-            {formatCurrency(FREE_SHIPPING_THRESHOLD)} or more.{' '}
-            <Link to="/shipping" className="font-semibold text-[#2C6291] hover:underline">
-              Delivery details
-            </Link>
+        <nav className="relative flex items-center gap-1.5 text-[11px] font-semibold text-white/70">
+          <Link to="/" className="hover:text-white">Home</Link>
+          <span>/</span>
+          <span className="text-white">About Us</span>
+        </nav>
+
+        <div className="relative mt-6 max-w-3xl motion-safe:animate-fade-up">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#9AC640]" />
+            Importers &amp; distribution wholesalers
           </p>
-        </Card>
-      </div>
-
-      <Card icon={<MapPin className="h-5 w-5" />} title="Visit or contact us">
-        <ul className="space-y-1.5">
-          <li className="flex items-start gap-2">
-            <MapPin className="h-4 w-4 mt-0.5 text-[#2C6291] shrink-0" />
-            <span>{CONTACT.address}</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Clock className="h-4 w-4 mt-0.5 text-slate-400 shrink-0" />
-            <span>{CONTACT.hours}</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <MessageSquare className="h-4 w-4 mt-0.5 text-emerald-600 shrink-0" />
-            <a href={CONTACT.whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-700 hover:underline">
-              WhatsApp {CONTACT.whatsappDisplay}
+          <h1 className="mt-5 font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-tight">
+            Imanya Fancy Goods <span className="text-[#C9E59A]">(Pvt) Ltd.</span>
+          </h1>
+          <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-white/85">
+            We import and distribute fancy items, stationery, kitchen items and hardware tools, and supply shops and
+            customers across Sri Lanka at wholesale and retail prices, from Kandy.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link
+              to="/shop"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-[#2C6291] shadow-md transition hover:bg-[#F4F9EC]"
+            >
+              Browse the shop <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href={CONTACT.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-emerald-500 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-emerald-400"
+            >
+              <MessageSquare className="h-4 w-4" /> Chat on WhatsApp
             </a>
-          </li>
-          <li className="flex items-start gap-2">
-            <Mail className="h-4 w-4 mt-0.5 text-[#2C6291] shrink-0" />
-            <a href={`mailto:${CONTACT.email}`} className="hover:underline break-all">
-              {CONTACT.email}
-            </a>
-          </li>
-        </ul>
-      </Card>
+          </div>
+        </div>
 
-      <p className="text-sm text-slate-600 px-1">
+        <dl className="relative mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: 'Prices', value: 'Wholesale & retail' },
+            { label: 'Delivery', value: 'All districts' },
+            { label: 'Delivery time', value: DELIVERY.days },
+            { label: 'Free delivery from', value: formatCurrency(FREE_SHIPPING_THRESHOLD) },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-white/65">{stat.label}</dt>
+              <dd className="mt-1 text-sm sm:text-base font-bold">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* What we supply */}
+      <section>
+        <SectionTitle
+          eyebrow="What we supply"
+          title="Four product lines, one supplier"
+          text="Shops order in bulk at wholesale prices, and anyone can buy single items at retail prices."
+        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PRODUCT_LINES.map(({ icon: Icon, title, text, tint }) => (
+            <div
+              key={title}
+              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${tint}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 text-base font-black text-slate-900">{title}</h3>
+              <p className="mt-1 text-sm text-slate-600 leading-relaxed">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Founder */}
+      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+        <div className="grid grid-cols-1 md:grid-cols-5">
+          <div className="relative md:col-span-2 bg-[#EBF2F7]">
+            <img
+              src={founderPhoto}
+              alt="Mr. Shehan Shafi, founder of Imanya Fancy Goods (Pvt) Ltd."
+              loading="lazy"
+              className="h-80 w-full object-cover object-top md:h-full"
+            />
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#9AC640]" />
+          </div>
+          <div className="md:col-span-3 flex flex-col justify-center p-6 sm:p-10">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#4C9091]">Meet the founder</p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Mr. Shehan Shafi</h2>
+            <p className="mt-1 text-sm font-semibold text-[#2C6291]">Founder, Imanya Fancy Goods (Pvt) Ltd.</p>
+            <p className="mt-5 text-sm sm:text-base text-slate-600 leading-relaxed">
+              Shehan Shafi founded Imanya Fancy Goods as an importer and distribution wholesaler of fancy items,
+              stationery, kitchen items and hardware tools. The company imports its stock directly and supplies
+              retailers and customers across Sri Lanka.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {PRODUCT_LINES.map(({ title }) => (
+                <span
+                  key={title}
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700"
+                >
+                  {title}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Shopping & delivery */}
+      <section>
+        <SectionTitle eyebrow="Shopping with us" title="Simple ordering, island-wide delivery" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card icon={<ShieldCheck className="h-5 w-5" />} title="How it works">
+            <ul className="space-y-2">
+              {[
+                'Online catalogue with live stock',
+                'Order with or without an account',
+                'Pay by bank transfer and confirm on WhatsApp',
+                'Membership tiers for registered customers',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 mt-0.5 text-[#9AC640] shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card icon={<Truck className="h-5 w-5" />} title="Delivery">
+            <p>
+              We deliver to every district of Sri Lanka with {couriers}, usually in {DELIVERY.days}. Delivery is free on
+              orders of <strong className="text-slate-900">{formatCurrency(FREE_SHIPPING_THRESHOLD)}</strong> or more.
+            </p>
+            <Link to="/shipping" className="inline-flex items-center gap-1 font-semibold text-[#2C6291] hover:underline">
+              Delivery details <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Card>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section>
+        <SectionTitle eyebrow="Get in touch" title="Visit or contact us" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <a
+            href={CONTACT.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 transition hover:-translate-y-1 hover:shadow-lg"
+          >
+            <MessageSquare className="h-6 w-6 text-emerald-600" />
+            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-emerald-700">WhatsApp</p>
+            <p className="mt-1 font-bold text-slate-900">{CONTACT.whatsappDisplay}</p>
+          </a>
+          <a
+            href={CONTACT.phoneUrl}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+          >
+            <Phone className="h-6 w-6 text-[#2C6291]" />
+            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Call us</p>
+            <p className="mt-1 font-bold text-slate-900">{CONTACT.phoneDisplay}</p>
+          </a>
+          <a
+            href={`mailto:${CONTACT.email}`}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+          >
+            <Mail className="h-6 w-6 text-[#4C9091]" />
+            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Email</p>
+            <p className="mt-1 font-bold text-slate-900 break-all">{CONTACT.email}</p>
+          </a>
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+          >
+            <MapPin className="h-6 w-6 text-[#6F9128]" />
+            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Address</p>
+            <p className="mt-1 font-bold text-slate-900">{CONTACT.address}</p>
+          </a>
+        </div>
+        <p className="mt-4 flex items-start gap-2 px-1 text-sm text-slate-600">
+          <Clock className="h-4 w-4 mt-0.5 text-slate-400 shrink-0" />
+          <span>{CONTACT.hours}</span>
+        </p>
+      </section>
+
+      {/* Developers */}
+      <section className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-[#EBF2F7] p-6 sm:p-10">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-md">
+            <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#4C9091]">
+              <CodeXml className="h-4 w-4" /> Developed by
+            </p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              The team behind this website
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              This online store, its ordering system and its admin tools were designed and built by:
+            </p>
+          </div>
+          <ul className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-xl">
+            {DEVELOPERS.map((dev) => (
+              <li key={dev.name} className="flex items-center gap-4 rounded-2xl border border-white bg-white/80 p-4 shadow-xs backdrop-blur">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2C6291] to-[#4C9091] text-sm font-black text-white">
+                  {initials(dev.name)}
+                </span>
+                <div>
+                  <p className="font-bold text-slate-900">{dev.name}</p>
+                  <p className="text-xs text-slate-500">{dev.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <p className="text-center text-sm text-slate-600">
         Have a question? See our{' '}
         <Link to="/faq" className="font-semibold text-[#2C6291] hover:underline">
           FAQ
-        </Link>
-        .
+        </Link>{' '}
+        or message us on WhatsApp.
       </p>
-    </InfoShell>
+    </div>
   );
 };

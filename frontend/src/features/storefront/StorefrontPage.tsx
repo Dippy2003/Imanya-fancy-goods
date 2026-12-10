@@ -29,6 +29,7 @@ import {
 import { Spinner } from '../../components/ui/Spinner';
 import { ProductCard, ProductGrid } from '../customer/components/ProductCard';
 import { ProductQuickViewModal } from '../customer/components/ProductQuickViewModal';
+import { CONTACT } from '../../config/store';
 
 export const StorefrontPage: React.FC = () => {
   const { addToCart } = useCart();
@@ -491,7 +492,7 @@ export const StorefrontPage: React.FC = () => {
 
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
           <a
-            href="https://wa.me/94766611606?text=Hello%20Imanya%20Fancy%20Goods%2C%20I%20am%20interested%20in%20bulk%20purchasing."
+            href={`${CONTACT.whatsappUrl}?text=Hello%20Imanya%20Fancy%20Goods%2C%20I%20am%20interested%20in%20bulk%20purchasing.`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-105"

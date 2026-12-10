@@ -12,9 +12,12 @@ export const DELIVERY = {
 };
 
 export const CONTACT = {
-  whatsappDisplay: '+94 76 661 1606',
-  whatsappUrl: 'https://wa.me/94766611606',
+  whatsappDisplay: '+94 77 515 8424',
+  whatsappUrl: 'https://wa.me/94775158424',
+  /** Phone line for calls (shown on the About page and as the hotline). */
+  phoneDisplay: '+94 75 532 8088',
+  phoneUrl: 'tel:+94755328088',
   email: 'Imanyafancygoods@gmail.com',
-  address: 'Sea Street / Keyzer Street, Pettah, Colombo 11, Sri Lanka',
+  address: '36/7 Vidyartha Road, Kandy, Sri Lanka',
   hours: 'Monday – Saturday, 8:30 AM – 6:30 PM (closed on Sundays and mercantile holidays)',
 };

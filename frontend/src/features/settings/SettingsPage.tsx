@@ -28,6 +28,7 @@ import { useTheme, ThemePreference, InterfaceDensity, InterfaceFontSize } from '
 import { authApi, customerApi } from '../../services/endpoints';
 import { Customer, OTPChallenge } from '../../types';
 import { Avatar } from '../../components/ui/Avatar';
+import { CONTACT } from '../../config/store';
 
 type SettingsSection =
   | 'general'
@@ -821,7 +822,7 @@ export const SettingsPage: React.FC = () => {
               <div className="space-y-8">
                 <SettingsGroup title="Get support">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <HelpCard title="WhatsApp" text="+94 76 661 1606" href="https://wa.me/message/DP4D3LSUQPX6L1" />
+                    <HelpCard title="WhatsApp" text={CONTACT.whatsappDisplay} href={CONTACT.whatsappUrl} />
                     <HelpCard title="Email" text="Imanyafancygoods@gmail.com" href="mailto:Imanyafancygoods@gmail.com" />
                     <HelpCard title="Customer terms" text="Registration terms and conditions" href="/register" />
                     <HelpCard title="Shipping information" text="Delivery and coverage details" href="/shipping" />

@@ -71,7 +71,7 @@ var staticPages = map[string]PageMeta{
 	},
 	"/categories": {
 		Title:       BuildTitle("Product Categories"),
-		Description: "Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Pettah, Colombo, supplying retailers across Sri Lanka.",
+		Description: "Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Kandy, supplying retailers across Sri Lanka.",
 	},
 	"/faq": {
 		Title:       BuildTitle("Frequently Asked Questions"),
@@ -83,7 +83,7 @@ var staticPages = map[string]PageMeta{
 	},
 	"/about": {
 		Title:       BuildTitle("About Us"),
-		Description: "Imanya Fancy Goods imports fancy goods and supplies shops and customers across Sri Lanka at wholesale and retail prices. Based in Pettah, Colombo 11.",
+		Description: "Imanya Fancy Goods (Pvt) Ltd, founded by Shehan Shafi, imports and distributes fancy items, stationery, kitchen items and hardware tools across Sri Lanka at wholesale and retail prices. Based in Kandy.",
 	},
 	"/track-order": {
 		Title:       BuildTitle("Track Your Order"),

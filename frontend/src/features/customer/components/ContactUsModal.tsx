@@ -10,6 +10,7 @@ import {
   Clock,
   Phone,
 } from 'lucide-react';
+import { CONTACT } from '../../../config/store';
 
 interface ContactUsModalProps {
   isOpen: boolean;
@@ -100,7 +101,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
             <span>Main Distribution Warehouse & Dispatch Center</span>
           </div>
           <p className="text-slate-600 leading-relaxed pl-6 text-[11px]">
-            Sea Street / Keyzer Street commercial import complex, Pettah, Colombo 11, Sri Lanka.
+            {CONTACT.address}.
           </p>
           <div className="flex items-center gap-2 text-slate-500 pl-6 text-[10px]">
             <Clock className="h-3.5 w-3.5" />
@@ -112,17 +113,17 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({
         <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-slate-600">
           <div className="flex items-center gap-2">
             <Phone className="h-3.5 w-3.5 text-slate-400" />
-            <span>Hotline: <strong>+94 11 234 5678</strong></span>
+            <span>Hotline: <strong><a href={CONTACT.phoneUrl} className="hover:underline">{CONTACT.phoneDisplay}</a></strong></span>
           </div>
 
           <a
-            href="https://wa.me/message/DP4D3LSUQPX6L1"
+            href={CONTACT.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:text-emerald-700"
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            <span>WhatsApp: +94 76 661 1606</span>
+            <span>WhatsApp: {CONTACT.whatsappDisplay}</span>
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>

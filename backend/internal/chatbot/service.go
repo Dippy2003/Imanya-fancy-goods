@@ -17,8 +17,8 @@ const (
 	// Tool rounds per answer, e.g. list categories -> search -> answer.
 	maxToolRounds = 5
 
-	refusalReply  = "Sorry, I can't help with that. For anything about your order or our products, message us on WhatsApp at +94 76 661 1606."
-	fallbackReply = "Sorry, I couldn't finish that answer. Please try asking again, or message us on WhatsApp at +94 76 661 1606."
+	refusalReply  = "Sorry, I can't help with that. For anything about your order or our products, message us on WhatsApp at +94 77 515 8424."
+	fallbackReply = "Sorry, I couldn't finish that answer. Please try asking again, or message us on WhatsApp at +94 77 515 8424."
 
 	ProviderClaude = "claude"
 	ProviderGroq   = "groq"

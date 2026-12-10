@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { MessageSquare, X, ChevronRight, CreditCard, ExternalLink } from 'lucide-react';
 import { chatApi } from '../../services/endpoints';
 import { ShopAssistantWidget } from './ShopAssistant';
+import { CONTACT } from '../../config/store';
 
 interface WhatsAppWidgetProps {
   onOpenBankDetails?: () => void;
@@ -60,7 +61,7 @@ export const WhatsAppWidget: React.FC<WhatsAppWidgetProps> = ({
           <div className="p-3.5 space-y-2 text-xs bg-slate-50">
             {/* Direct WhatsApp Chat */}
             <a
-              href="https://wa.me/94766611606?text=Hello%20Imanya%20Fancy%20Goods%2C%20I%20would%20like%20to%20inquire%20about%20products%20and%20orders."
+              href={`${CONTACT.whatsappUrl}?text=Hello%20Imanya%20Fancy%20Goods%2C%20I%20would%20like%20to%20inquire%20about%20products%20and%20orders.`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition-all text-slate-800 hover:text-emerald-900 group"
