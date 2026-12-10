@@ -27,7 +27,7 @@ const PUBLIC_PAGES: Record<string, SeoProps> = {
   '/shipping': {
     title: 'Shipping & Delivery',
     description:
-      'Island-wide delivery across Sri Lanka with Farder Domestic, usually in 2–4 days. Free delivery on orders of Rs. 25,000 or more.',
+      'Island-wide delivery across Sri Lanka with Farder Domestic, usually in 2–4 days. Delivery charges are calculated at dispatch.',
   },
   '/about': {
     title: 'About Us',

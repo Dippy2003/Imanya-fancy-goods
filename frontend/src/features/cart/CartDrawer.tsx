@@ -4,7 +4,6 @@ import { X, Trash2, ShoppingBag, Plus, Minus, ArrowRight, Truck, CheckCircle2, M
 import { useCart } from './CartContext';
 import { formatCurrency } from '../../utils/formatters';
 import { CheckoutModal } from './CheckoutModal';
-import { FREE_SHIPPING_THRESHOLD } from '../../config/store';
 
 export const CartDrawer: React.FC = () => {
   const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeItem } = useCart();
@@ -29,11 +28,6 @@ export const CartDrawer: React.FC = () => {
 
   if (!isCartOpen) return null;
 
-  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
-  const currentTotal = cart?.total_amount || 0;
-  const progressPercent = Math.min(100, Math.round((currentTotal / freeShippingThreshold) * 100));
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - currentTotal);
-  const qualifiesForFreeShipping = currentTotal >= freeShippingThreshold;
 
   return (
     <>
@@ -68,31 +62,11 @@ export const CartDrawer: React.FC = () => {
               </button>
             </div>
 
-            {/* Free Shipping Progress Bar */}
+            {/* Delivery note */}
             {cart && cart.items.length > 0 && (
-              <div className="bg-[#EBF2F7] border-b border-[#2C6291]/15 px-5 py-3">
-                <div className="flex items-center justify-between text-xs mb-1.5 font-bold">
-                  <div className="flex items-center gap-1.5 text-[#2C6291]">
-                    <Truck className="h-4 w-4" />
-                    {qualifiesForFreeShipping ? (
-                      <span className="text-[#6F9128] flex items-center gap-1 font-black">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#9AC640]" />
-                        Free Islandwide Shipping Unlocked!
-                      </span>
-                    ) : (
-                      <span>
-                        Add <strong className="text-slate-900">{formatCurrency(remainingForFreeShipping)}</strong> for Free Shipping
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[11px] font-mono text-slate-500 font-bold">{progressPercent}%</span>
-                </div>
-                <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-[#2C6291]/20">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#9AC640] rounded-full transition-all duration-500"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
+              <div className="flex items-center gap-1.5 bg-[#EBF2F7] border-b border-[#2C6291]/15 px-5 py-3 text-xs font-semibold text-[#2C6291]">
+                <Truck className="h-4 w-4 shrink-0" />
+                <span>Island-wide delivery. Charge calculated at dispatch.</span>
               </div>
             )}
 
@@ -230,8 +204,8 @@ export const CartDrawer: React.FC = () => {
                   </div>
                   <div className="flex justify-between items-center text-slate-500">
                     <span>Islandwide Delivery:</span>
-                    <span className={`font-bold ${qualifiesForFreeShipping ? 'text-[#6F9128]' : 'text-slate-700'}`}>
-                      {qualifiesForFreeShipping ? 'FREE' : 'Calculated at Courier Dispatch'}
+                    <span className="font-bold text-slate-700">
+                      Calculated at Courier Dispatch
                     </span>
                   </div>
                   <div className="flex justify-between items-center pt-2 border-t border-slate-100 text-slate-900 font-black">

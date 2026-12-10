@@ -16,7 +16,6 @@ import {
 import { useCart } from './CartContext';
 import { formatCurrency } from '../../utils/formatters';
 import { CartItem } from '../../types';
-import { FREE_SHIPPING_THRESHOLD } from '../../config/store';
 
 export const CartPage: React.FC = () => {
   const { cart, isLoading, updateQuantity, removeItem } = useCart();
@@ -40,10 +39,6 @@ export const CartPage: React.FC = () => {
   const totalAmount = cart?.total_amount || 0;
   const totalSavings = cart?.total_savings || 0;
   const originalTotal = cart?.original_total || totalAmount + totalSavings;
-  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
-  const progressPercent = Math.min(100, Math.round((totalAmount / freeShippingThreshold) * 100));
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - totalAmount);
-  const qualifiesForFreeShipping = totalAmount >= freeShippingThreshold;
 
   const hasMinQtyViolation = items.some((it) => it.quantity < (it.min_order_quantity || 1));
   const hasStockViolation = items.some((it) => it.quantity > it.available_stock);
@@ -332,28 +327,12 @@ export const CartPage: React.FC = () => {
           <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 lg:sticky lg:top-24">
             <h2 className="text-base font-black text-slate-900">Order Summary</h2>
 
-            {/* Free Shipping Progress */}
-            <div className="bg-[#EBF2F7] border border-[#2C6291]/15 rounded-2xl p-3.5">
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                <span className="flex items-center gap-1.5 text-[#2C6291]">
-                  <Truck className="h-4 w-4 shrink-0" />
-                  {qualifiesForFreeShipping ? (
-                    <span className="text-[#6F9128] flex items-center gap-1 font-black">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#9AC640]" />
-                      Free Islandwide Shipping Unlocked!
-                    </span>
-                  ) : (
-                    <span>Add {formatCurrency(remainingForFreeShipping)} for Free Shipping</span>
-                  )}
-                </span>
-                <span className="text-[11px] font-mono text-slate-500">{progressPercent}%</span>
-              </div>
-              <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-[#2C6291]/20">
-                <div
-                  className="h-full bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#9AC640] rounded-full transition-all duration-500"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
+            {/* Delivery note */}
+            <div className="flex items-start gap-2 bg-[#EBF2F7] border border-[#2C6291]/15 rounded-2xl p-3.5 text-xs text-[#2C6291]">
+              <Truck className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                <strong>Island-wide delivery.</strong> The delivery charge is calculated at dispatch and confirmed on WhatsApp.
+              </span>
             </div>
 
             <div className="space-y-2 text-xs sm:text-sm pt-1">
@@ -369,8 +348,8 @@ export const CartPage: React.FC = () => {
               )}
               <div className="flex justify-between text-slate-600">
                 <span>Islandwide Delivery</span>
-                <span className={`font-bold ${qualifiesForFreeShipping ? 'text-[#6F9128]' : 'text-slate-700'}`}>
-                  {qualifiesForFreeShipping ? 'FREE' : 'Calculated at Dispatch'}
+                <span className="font-bold text-slate-700">
+                  Calculated at Dispatch
                 </span>
               </div>
               <div className="flex justify-between items-center pt-3 border-t border-slate-100">

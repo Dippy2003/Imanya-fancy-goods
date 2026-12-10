@@ -79,7 +79,7 @@ var staticPages = map[string]PageMeta{
 	},
 	"/shipping": {
 		Title:       BuildTitle("Shipping & Delivery"),
-		Description: "Island-wide delivery across Sri Lanka with Farder Domestic, usually in 2–4 days. Free delivery on orders of Rs. 25,000 or more.",
+		Description: "Island-wide delivery across Sri Lanka with Farder Domestic, usually in 2–4 days. Delivery charges are calculated at dispatch.",
 	},
 	"/about": {
 		Title:       BuildTitle("About Us"),

@@ -1,9 +1,6 @@
 // Store facts shown to customers. Change them here and every page, FAQ answer and cart
 // message stays consistent. Keep the address and hours in sync with frontend/index.html.
 
-/** Orders at or above this total get free delivery (Sri Lankan Rupees). */
-export const FREE_SHIPPING_THRESHOLD = 25000;
-
 export const DELIVERY = {
   area: 'Island-wide (all districts of Sri Lanka)',
   couriers: ['Farder Domestic'],

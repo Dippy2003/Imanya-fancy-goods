@@ -29,8 +29,7 @@ import { CustomerHeader } from '../customer/components/CustomerHeader';
 import { JsonLd } from '../../seo/JsonLd';
 import { SITE_URL, absoluteUrl } from '../../seo/siteConfig';
 import { breadcrumbJsonLd } from '../../seo/structuredData';
-import { CONTACT, DELIVERY, FREE_SHIPPING_THRESHOLD } from '../../config/store';
-import { formatCurrency } from '../../utils/formatters';
+import { CONTACT, DELIVERY } from '../../config/store';
 import { ALL_FAQS, FAQ_GROUPS } from './faqContent';
 import founderPhoto from '../../assets/founder-shehan-shafi.jpg';
 import registrationCertificate from '../../assets/business-registration-certificate.jpg';
@@ -92,7 +91,6 @@ const ContactCard: React.FC = () => (
 
 /** /shipping — delivery areas, couriers, timing and cost. */
 export const ShippingInfoPage: React.FC = () => {
-  const freeFrom = formatCurrency(FREE_SHIPPING_THRESHOLD);
   const couriers = DELIVERY.couriers.join(' and ');
   return (
     <InfoShell
@@ -111,10 +109,8 @@ export const ShippingInfoPage: React.FC = () => {
           <p>Delivery usually takes {DELIVERY.days} after your order is dispatched.</p>
         </Card>
         <Card icon={<CreditCard className="h-5 w-5" />} title="Delivery charges">
-          <p>
-            <strong className="text-slate-900">Free delivery</strong> on orders of {freeFrom} or more.
-          </p>
-          <p>For smaller orders, the delivery charge is calculated when your order is dispatched.</p>
+          <p>The delivery charge is calculated when your order is dispatched.</p>
+          <p>We confirm the exact amount with you on WhatsApp.</p>
         </Card>
       </div>
 

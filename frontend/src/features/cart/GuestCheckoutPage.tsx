@@ -20,7 +20,6 @@ import { guestApi, publicApi } from '../../services/endpoints';
 import { formatCurrency } from '../../utils/formatters';
 import { Button } from '../../components/ui/Button';
 import { buildWhatsAppOrderUrl } from '../../utils/whatsapp';
-import { FREE_SHIPPING_THRESHOLD } from '../../config/store';
 
 const SRI_LANKA_PROVINCES = [
   'Western Province',
@@ -88,8 +87,6 @@ export const GuestCheckoutPage: React.FC = () => {
   const totalAmount = cart?.total_amount || 0;
   const totalSavings = cart?.total_savings || 0;
   const originalTotal = cart?.original_total || totalAmount + totalSavings;
-  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
-  const qualifiesForFreeShipping = totalAmount >= freeShippingThreshold;
 
   const hasMinQtyViolation = useMemo(
     () => cartItems.some((it) => it.quantity < (it.min_order_quantity || 1)),
@@ -521,8 +518,8 @@ export const GuestCheckoutPage: React.FC = () => {
                 <Truck className="h-3.5 w-3.5 text-[#2C6291]" />
                 Delivery Fee
               </span>
-              <span className={`font-bold ${qualifiesForFreeShipping ? 'text-[#6F9128]' : 'text-slate-700'}`}>
-                {qualifiesForFreeShipping ? 'FREE Shipping' : 'Calculated at Dispatch'}
+              <span className="font-bold text-slate-700">
+                Calculated at Dispatch
               </span>
             </div>
 
