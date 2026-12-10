@@ -149,7 +149,7 @@ The backend has one package per business area (`catalog`, `orders`, `inventory`,
 │   ├── src/
 │   │   ├── app/App.tsx         # Routes & providers
 │   │   ├── components/         # Shared UI
-│   │   ├── config/store.ts     # Store facts: delivery, contact, free-shipping threshold
+│   │   ├── config/store.ts     # Store facts: delivery and contact details
 │   │   ├── features/           # Storefront, cart, orders, customers, admin modules
 │   │   ├── layouts/            # Storefront, admin and auth layouts
 │   │   ├── seo/                # Page titles, meta tags, structured data
@@ -269,7 +269,7 @@ The help button on the storefront offers an AI shop assistant when the chosen pr
 
 Products named in an answer are shown under it as cards with photo, price and a link. Customers can switch the chat to Sinhala (සිංහල); the Sinhala shop words the assistant should use are listed in `knowledge.go`.
 
-It cannot place, change or cancel orders, and it never gives bank account numbers. Questions without a confirmed answer (returns, delivery charges under the free-delivery amount, membership benefits and so on) are sent to WhatsApp; move each into the store facts once the shop confirms it. The browser keeps the conversation (last 12 messages); the server keeps nothing and does not log what customers type. Each visitor can send 30 questions per 10 minutes.
+It cannot place, change or cancel orders, and it never gives bank account numbers. Questions without a confirmed answer (returns, exact delivery charges, membership benefits and so on) are sent to WhatsApp; move each into the store facts once the shop confirms it. The browser keeps the conversation (last 12 messages); the server keeps nothing and does not log what customers type. Each visitor can send 30 questions per 10 minutes.
 
 Groq's free plan allows 8,000 tokens a minute and 1,000 requests a day for `openai/gpt-oss-120b`. One answer uses about 3,000–7,000 tokens, so the free plan serves only one or two answers a minute across all visitors; customers then see "busy, try again". Groq's paid Developer plan raises these limits.
 

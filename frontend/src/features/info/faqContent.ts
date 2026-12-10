@@ -1,5 +1,4 @@
-import { CONTACT, DELIVERY, FREE_SHIPPING_THRESHOLD } from '../../config/store';
-import { formatCurrency } from '../../utils/formatters';
+import { CONTACT, DELIVERY } from '../../config/store';
 
 export interface FaqItem {
   question: string;
@@ -13,7 +12,6 @@ export interface FaqGroup {
 }
 
 const couriers = DELIVERY.couriers.join(' and ');
-const freeFrom = formatCurrency(FREE_SHIPPING_THRESHOLD);
 
 // Only facts that are true for this shop. Add returns and exchanges here once the policy is confirmed.
 export const FAQ_GROUPS: FaqGroup[] = [
@@ -70,7 +68,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: 'How much is delivery?',
-        answer: `Delivery is free for orders of ${freeFrom} or more. For smaller orders, the delivery charge is calculated when your order is dispatched.`,
+        answer: `The delivery charge is calculated when your order is dispatched. We confirm the exact amount with you on WhatsApp (${CONTACT.whatsappDisplay}).`,
       },
       {
         question: 'How can I track my order?',
