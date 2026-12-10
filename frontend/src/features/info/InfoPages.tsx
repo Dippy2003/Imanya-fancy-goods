@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  BadgeCheck,
+  Building2,
+  CalendarCheck,
+  Camera,
+  Landmark,
   CheckCircle2,
   Clock,
   CodeXml,
@@ -18,6 +23,8 @@ import {
   ShieldCheck,
   Truck,
   Wrench,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import { CustomerHeader } from '../customer/components/CustomerHeader';
 import { JsonLd } from '../../seo/JsonLd';
@@ -27,6 +34,10 @@ import { CONTACT, DELIVERY, FREE_SHIPPING_THRESHOLD } from '../../config/store';
 import { formatCurrency } from '../../utils/formatters';
 import { ALL_FAQS, FAQ_GROUPS } from './faqContent';
 import founderPhoto from '../../assets/founder-shehan-shafi.jpg';
+import registrationCertificate from '../../assets/business-registration-certificate.jpg';
+import stockShipment from '../../assets/stock-shipment.jpg';
+import stockHairAccessories from '../../assets/stock-hair-accessories.jpg';
+import stockPurses from '../../assets/stock-purses.jpg';
 
 const InfoShell: React.FC<{
   title: string;
@@ -189,6 +200,77 @@ const PRODUCT_LINES = [
   { icon: Wrench, title: 'Hardware tools', text: 'Hand tools and hardware for home and trade.', tint: 'bg-amber-50 text-amber-700' },
 ];
 
+/** Photos of our stock, shown in the "Our stock" gallery. */
+const STOCK_PHOTOS = [
+  {
+    src: stockShipment,
+    title: 'New shipment arriving',
+    text: 'Imported cartons being unpacked and sorted at our store.',
+  },
+  {
+    src: stockHairAccessories,
+    title: 'Hair accessories',
+    text: 'Hair clips and claw clips packed in dozens, ready for dispatch.',
+  },
+  {
+    src: stockPurses,
+    title: 'Purses & wallets',
+    text: 'Ladies’ purses and wallets in stock across many colours.',
+  },
+];
+
+/** Details printed on the Certificate of Incorporation (Form 2A). */
+const COMPANY_REGISTRATION = {
+  name: 'Imanya Fancy Goods (Pvt) Ltd',
+  number: 'PV 00350277',
+  incorporated: '21 December 2025',
+  act: 'Companies Act No. 7 of 2007',
+  type: 'Private company with limited liability',
+};
+
+type LightboxImage = { src: string; alt: string };
+
+/** Full-screen image viewer. Closes on Escape, the close button or a click outside the image. */
+const Lightbox: React.FC<{ image: LightboxImage | null; onClose: () => void }> = ({ image, onClose }) => {
+  useEffect(() => {
+    if (!image) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [image, onClose]);
+
+  if (!image) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={image.alt}
+      onClick={onClose}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+      >
+        <X className="h-6 w-6" />
+      </button>
+      <img
+        src={image.src}
+        alt={image.alt}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[90vh] max-w-full rounded-xl object-contain shadow-2xl"
+      />
+    </div>
+  );
+};
+
 /** People who designed and built this website. */
 const DEVELOPERS = [
   { name: 'Dipna Wijesinghe', role: 'Web developer' },
@@ -215,8 +297,11 @@ const SectionTitle: React.FC<{ eyebrow: string; title: string; text?: string }> 
 export const AboutPage: React.FC = () => {
   const couriers = DELIVERY.couriers.join(' and ');
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.address)}`;
+  const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
+  const closeLightbox = React.useCallback(() => setLightbox(null), []);
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12 sm:space-y-16">
+      <Lightbox image={lightbox} onClose={closeLightbox} />
       <JsonLd
         id="breadcrumb"
         data={breadcrumbJsonLd([
@@ -314,6 +399,45 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Our stock */}
+      <section>
+        <SectionTitle
+          eyebrow="Our stock"
+          title="Real stock, ready to ship"
+          text="A look at the goods we import and keep in stock. Tap a photo to see it full size."
+        />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-5 md:grid-rows-2">
+          {STOCK_PHOTOS.map((photo, index) => (
+            <button
+              key={photo.title}
+              type="button"
+              onClick={() => setLightbox({ src: photo.src, alt: photo.title })}
+              className={`group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 text-left shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C6291] ${
+                index === 0 ? 'h-80 md:col-span-2 md:row-span-2 md:h-full' : 'h-64 md:col-span-3'
+              }`}
+            >
+              <img
+                src={photo.src}
+                alt={`${photo.title}: ${photo.text}`}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" />
+              <span className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-slate-700 opacity-0 shadow transition group-hover:opacity-100">
+                <ZoomIn className="h-4 w-4" />
+              </span>
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white">
+                <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/70">
+                  <Camera className="h-3 w-3" /> In our store
+                </p>
+                <h3 className="mt-1 text-lg font-bold">{photo.title}</h3>
+                <p className="text-sm text-white/85">{photo.text}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* Founder */}
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
         <div className="grid grid-cols-1 md:grid-cols-5">
@@ -345,6 +469,59 @@ export const AboutPage: React.FC = () => {
                 </span>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Business registration */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-5">
+          <div className="lg:col-span-3">
+            <p className="inline-flex items-center gap-2 rounded-full bg-[#F4F9EC] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#6F9128]">
+              <BadgeCheck className="h-4 w-4" /> Registered company
+            </p>
+            <h2 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              Business registration
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-slate-600 leading-relaxed">
+              {COMPANY_REGISTRATION.name} is incorporated in Sri Lanka as a {COMPANY_REGISTRATION.type.toLowerCase()},
+              registered with the Registrar of Companies under the {COMPANY_REGISTRATION.act}.
+            </p>
+            <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[
+                { icon: Building2, label: 'Company name', value: COMPANY_REGISTRATION.name },
+                { icon: BadgeCheck, label: 'Company number', value: COMPANY_REGISTRATION.number },
+                { icon: CalendarCheck, label: 'Date of incorporation', value: COMPANY_REGISTRATION.incorporated },
+                { icon: Landmark, label: 'Registered under', value: COMPANY_REGISTRATION.act },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#2C6291]" />
+                  <div>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</dt>
+                    <dd className="mt-0.5 font-bold text-slate-900">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="lg:col-span-2">
+            <button
+              type="button"
+              onClick={() =>
+                setLightbox({ src: registrationCertificate, alt: 'Certificate of Incorporation, Imanya Fancy Goods (Pvt) Ltd' })
+              }
+              className="group relative mx-auto block w-full max-w-xs overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C6291]"
+            >
+              <img
+                src={registrationCertificate}
+                alt="Certificate of Incorporation of Imanya Fancy Goods (Pvt) Ltd, company number PV 00350277"
+                loading="lazy"
+                className="w-full rounded-xl"
+              />
+              <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1.5 rounded-b-xl bg-slate-900/75 py-2 text-xs font-bold text-white opacity-90 transition group-hover:opacity-100">
+                <ZoomIn className="h-4 w-4" /> View certificate
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -408,7 +585,7 @@ export const AboutPage: React.FC = () => {
           >
             <Mail className="h-6 w-6 text-[#4C9091]" />
             <p className="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Email</p>
-            <p className="mt-1 font-bold text-slate-900 break-all">{CONTACT.email}</p>
+            <p className="mt-1 text-sm font-bold text-slate-900 [overflow-wrap:anywhere]">{CONTACT.email}</p>
           </a>
           <a
             href={mapUrl}

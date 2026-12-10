@@ -18,6 +18,7 @@ import {
   Store,
   Heart,
   Settings,
+  Info,
 } from 'lucide-react';
 import { useCart } from '../../features/cart/CartContext';
 import { useAuth } from '../../features/auth/AuthContext';
@@ -72,6 +73,9 @@ export const Navbar: React.FC = () => {
       return true;
     }
     if (path === '/profile' && (location.pathname === '/profile' || location.search.includes('tab=profile'))) {
+      return true;
+    }
+    if (path === '/about' && location.pathname === '/about') {
       return true;
     }
     return false;
@@ -159,6 +163,17 @@ export const Navbar: React.FC = () => {
             >
               <Award className="hidden xl:block h-3.5 w-3.5 text-[#9AC640]" />
               <span>Membership</span>
+            </Link>
+
+            <Link
+              to="/about"
+              className={`px-2 xl:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+                isNavActive('/about') ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
+              }`}
+              aria-current={isNavActive('/about') ? 'page' : undefined}
+            >
+              <Info className="hidden xl:block h-3.5 w-3.5 text-[#4C9091]" />
+              <span>About Us</span>
             </Link>
 
             {isAuthenticated && isCustomer && (
@@ -396,6 +411,18 @@ export const Navbar: React.FC = () => {
             >
               <Award className="h-4 w-4 text-[#9AC640]" />
               <span>Membership</span>
+            </Link>
+
+            <Link
+              to="/about"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`px-3 py-2 rounded-lg flex items-center gap-2 ${
+                isNavActive('/about') ? 'bg-[#EBF2F7] text-[#2C6291]' : 'hover:bg-[#EBF2F7] hover:text-[#2C6291]'
+              }`}
+              aria-current={isNavActive('/about') ? 'page' : undefined}
+            >
+              <Info className="h-4 w-4 text-[#4C9091]" />
+              <span>About Us</span>
             </Link>
 
             <Link
