@@ -268,8 +268,16 @@ const Lightbox: React.FC<{ image: LightboxImage | null; onClose: () => void }> =
 
 /** People who designed and built this website. */
 const DEVELOPERS = [
-  { name: 'Dipna Wijesinghe', role: 'Web developer' },
-  { name: 'Heshan Menikge', role: 'Web developer' },
+  {
+    name: 'Heshan Menikge',
+    role: 'Design & development',
+    text: 'Designed and built the storefront, cart and checkout, customer accounts, membership, orders and payments, and the admin tools.',
+  },
+  {
+    name: 'Dipna Wijesinghe',
+    role: 'Hosting & domain',
+    text: 'Set up and maintains the domain, the hosting for the website, API and database, and every deployment.',
+  },
 ];
 
 const initials = (name: string) =>
@@ -370,7 +378,7 @@ export const AboutPage: React.FC = () => {
             </ul>
           </div>
 
-          <div className="relative mx-auto w-full max-w-sm lg:col-span-2">
+          <div className="relative mx-auto hidden w-full max-w-sm sm:block lg:col-span-2">
             <div aria-hidden="true" className="absolute inset-6 rounded-full bg-gradient-to-br from-[#2C6291] via-[#4C9091] to-[#9AC640] opacity-25 blur-2xl" />
             <div className="relative mx-auto aspect-square w-64 sm:w-72 overflow-hidden rounded-full bg-white shadow-2xl ring-8 ring-white/70">
               <img src="/logo.png" alt="Imanya Fancy Goods logo" className="h-full w-full object-cover" />
@@ -400,17 +408,17 @@ export const AboutPage: React.FC = () => {
           title="Four product lines, one supplier"
           text="Shops order in bulk at wholesale prices, and anyone can buy single items at retail prices."
         />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {PRODUCT_LINES.map(({ icon: Icon, title, text, tint }) => (
             <div
               key={title}
-              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
             >
-              <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${tint}`}>
+              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl transition group-hover:scale-110 sm:h-11 sm:w-11 ${tint}`}>
                 <Icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-4 text-base font-black text-slate-900">{title}</h3>
-              <p className="mt-1 text-sm text-slate-600 leading-relaxed">{text}</p>
+              <h3 className="mt-3 text-sm font-black text-slate-900 sm:mt-4 sm:text-base">{title}</h3>
+              <p className="mt-1 text-xs text-slate-600 leading-relaxed sm:text-sm">{text}</p>
             </div>
           ))}
         </div>
@@ -424,7 +432,7 @@ export const AboutPage: React.FC = () => {
               src={founderPhoto}
               alt="Mr. Shehan Shafi, founder of Imanya Fancy Goods (Pvt) Ltd."
               loading="lazy"
-              className="h-80 w-full object-cover object-top md:h-full"
+              className="h-64 w-full object-cover object-top sm:h-80 md:h-full"
             />
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#9AC640]" />
           </div>
@@ -465,18 +473,18 @@ export const AboutPage: React.FC = () => {
               {COMPANY_REGISTRATION.name} is incorporated in Sri Lanka as a {COMPANY_REGISTRATION.type.toLowerCase()},
               registered with the Registrar of Companies under the {COMPANY_REGISTRATION.act}.
             </p>
-            <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <dl className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3">
               {[
                 { icon: Building2, label: 'Company name', value: COMPANY_REGISTRATION.name },
                 { icon: BadgeCheck, label: 'Company number', value: COMPANY_REGISTRATION.number },
                 { icon: CalendarCheck, label: 'Date of incorporation', value: COMPANY_REGISTRATION.incorporated },
                 { icon: Landmark, label: 'Registered under', value: COMPANY_REGISTRATION.act },
               ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#2C6291]" />
+                <div key={label} className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:gap-3 sm:p-4">
+                  <Icon className="mt-0.5 hidden h-5 w-5 shrink-0 text-[#2C6291] sm:block" />
                   <div>
                     <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</dt>
-                    <dd className="mt-0.5 font-bold text-slate-900">{value}</dd>
+                    <dd className="mt-0.5 text-sm font-bold text-slate-900 sm:text-base">{value}</dd>
                   </div>
                 </div>
               ))}
@@ -488,7 +496,7 @@ export const AboutPage: React.FC = () => {
               onClick={() =>
                 setLightbox({ src: registrationCertificate, alt: 'Certificate of Incorporation, Imanya Fancy Goods (Pvt) Ltd' })
               }
-              className="group relative mx-auto block w-full max-w-xs overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C6291]"
+              className="group relative mx-auto block w-full max-w-[15rem] overflow-hidden sm:max-w-xs rounded-2xl border border-slate-200 bg-white p-2 shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C6291]"
             >
               <img
                 src={registrationCertificate}
@@ -537,28 +545,28 @@ export const AboutPage: React.FC = () => {
       {/* Contact */}
       <section>
         <SectionTitle eyebrow="Get in touch" title="Visit or contact us" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <a
             href={CONTACT.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 transition hover:-translate-y-1 hover:shadow-lg"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 transition sm:p-5 hover:-translate-y-1 hover:shadow-lg"
           >
             <MessageSquare className="h-6 w-6 text-emerald-600" />
             <p className="mt-3 text-xs font-bold uppercase tracking-wider text-emerald-700">WhatsApp</p>
-            <p className="mt-1 font-bold text-slate-900">{CONTACT.whatsappDisplay}</p>
+            <p className="mt-1 text-sm font-bold sm:text-base text-slate-900">{CONTACT.whatsappDisplay}</p>
           </a>
           <a
             href={CONTACT.phoneUrl}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
           >
             <Phone className="h-6 w-6 text-[#2C6291]" />
             <p className="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Call us</p>
-            <p className="mt-1 font-bold text-slate-900">{CONTACT.phoneDisplay}</p>
+            <p className="mt-1 text-sm font-bold sm:text-base text-slate-900">{CONTACT.phoneDisplay}</p>
           </a>
           <a
             href={`mailto:${CONTACT.email}`}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
           >
             <Mail className="h-6 w-6 text-[#4C9091]" />
             <p className="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Email</p>
@@ -568,11 +576,11 @@ export const AboutPage: React.FC = () => {
             href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg"
+            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
           >
             <MapPin className="h-6 w-6 text-[#6F9128]" />
             <p className="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Address</p>
-            <p className="mt-1 font-bold text-slate-900">{CONTACT.address}</p>
+            <p className="mt-1 text-sm font-bold sm:text-base text-slate-900">{CONTACT.address}</p>
           </a>
         </div>
         <p className="mt-4 flex items-start gap-2 px-1 text-sm text-slate-600">
@@ -584,15 +592,20 @@ export const AboutPage: React.FC = () => {
       {/* Our stock */}
       <section>
         <SectionTitle eyebrow="Our stock" title="Real stock, ready to ship" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
           {STOCK_PHOTOS.map((photo) => (
-            <figure key={photo.title} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <img
-                src={photo.src}
-                alt={`${photo.title}: ${photo.text}`}
-                loading="lazy"
-                className="h-44 w-full object-cover"
-              />
+            <figure
+              key={photo.title}
+              className="group w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:shadow-lg sm:w-auto"
+            >
+              <div className="overflow-hidden">
+                <img
+                  src={photo.src}
+                  alt={`${photo.title}: ${photo.text}`}
+                  loading="lazy"
+                  className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
               <figcaption className="px-4 py-3">
                 <p className="text-sm font-bold text-slate-900">{photo.title}</p>
                 <p className="text-xs text-slate-500">{photo.text}</p>
@@ -613,18 +626,19 @@ export const AboutPage: React.FC = () => {
               The team behind this website
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              This online store, its ordering system and its admin tools were designed and built by:
+              This online store, its ordering system and its admin tools were built, and are kept running, by:
             </p>
           </div>
           <ul className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-xl">
             {DEVELOPERS.map((dev) => (
-              <li key={dev.name} className="flex items-center gap-4 rounded-2xl border border-white bg-white/80 p-4 shadow-xs backdrop-blur">
+              <li key={dev.name} className="flex items-start gap-4 rounded-2xl border border-white bg-white/80 p-4 shadow-xs backdrop-blur">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2C6291] to-[#4C9091] text-sm font-black text-white">
                   {initials(dev.name)}
                 </span>
                 <div>
                   <p className="font-bold text-slate-900">{dev.name}</p>
-                  <p className="text-xs text-slate-500">{dev.role}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2C6291]">{dev.role}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">{dev.text}</p>
                 </div>
               </li>
             ))}
