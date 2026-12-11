@@ -12,9 +12,14 @@
     <link rel="preload" as="image" href="/logo.png" />
     <link rel="stylesheet" href="/splash.css" />
     <script src="/splash-init.js"></script>
+    <!-- Site icon. Google shows it in search results: it needs a square image whose size is a
+         multiple of 48px, and /favicon.ico must be a real file (the catch-all rewrite would
+         otherwise answer it with this page). -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="alternate icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#2C6291" />
 
     <!-- Site-wide Open Graph -->
