@@ -339,6 +339,15 @@ export const SettingsPage: React.FC = () => {
     }
   };
 
+  // Phones show the sections as a sideways-scrolling row: keep the open one in view.
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = tabsRef.current;
+    const tab = nav?.querySelector<HTMLElement>('[data-active]');
+    if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollTo({ left: tab.offsetLeft - nav.offsetLeft - 12, behavior: 'smooth' });
+  }, [activeSection]);
+
   const activeMeta = sections.find((section) => section.id === activeSection) ?? sections[0];
   const displayName = `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Guest';
   const avatarSrc = profile?.profile_photo_url;
@@ -373,8 +382,10 @@ export const SettingsPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      {/* grid-cols-1 keeps the column at the screen width on phones: without it the row of
+          section tabs sets the column width and the whole page becomes wider than the screen. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <div className="relative mb-3 hidden lg:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -387,8 +398,9 @@ export const SettingsPage: React.FC = () => {
             />
           </div>
           <nav
+            ref={tabsRef}
             aria-label="Settings sections"
-            className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
+            className="-mx-3 snap-x scroll-px-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
           >
             {filteredSections.map((section) => {
               const Icon = section.icon;
@@ -398,8 +410,9 @@ export const SettingsPage: React.FC = () => {
                   key={section.id}
                   type="button"
                   aria-current={active ? 'page' : undefined}
+                  data-active={active || undefined}
                   onClick={() => navigate(`${basePath}/${section.id}`)}
-                  className={`group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition-colors lg:w-full lg:rounded-lg lg:border-0 lg:py-2.5 ${
+                  className={`group flex shrink-0 snap-start items-center gap-2.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition-colors lg:w-full lg:rounded-lg lg:border-0 lg:py-2.5 ${
                     active
                       ? 'border-[#2C6291] bg-[#2C6291] text-white lg:bg-[#EBF2F7] lg:text-[#2C6291] dark:lg:bg-[#1c2733] dark:lg:text-blue-200'
                       : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#303030] dark:bg-transparent dark:text-slate-300 dark:hover:bg-[#1c1c1c] dark:hover:text-white lg:bg-transparent'
@@ -598,7 +611,7 @@ export const SettingsPage: React.FC = () => {
             {activeSection === 'appearance' && (
               <div className="space-y-8">
                 <SettingsGroup title="Theme" description="Changes apply immediately and are saved on this device.">
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {([
                       // Hex values on purpose: index.css remaps bg-white / bg-slate-* in dark mode,
                       // which would make the Light preview render dark.
@@ -620,17 +633,17 @@ export const SettingsPage: React.FC = () => {
                               : 'border-slate-200 hover:border-slate-300 dark:border-[#303030] dark:hover:border-[#444444]'
                           }`}
                         >
-                          <div className={`h-20 border-b border-slate-200 p-3 dark:border-[#303030] ${option.preview}`}>
+                          <div className={`h-14 border-b border-slate-200 p-2.5 dark:border-[#303030] sm:h-20 sm:p-3 ${option.preview}`}>
                             <div className={`h-2 w-1/2 rounded ${option.bar}`} />
                             <div className={`mt-2 h-2 w-3/4 rounded ${option.bar}`} />
                             <div className={`mt-2 h-2 w-1/3 rounded ${option.bar}`} />
                           </div>
-                          <div className="flex items-center justify-between px-3 py-2.5">
-                            <span className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
+                          <div className="flex items-center justify-between gap-1 px-2 py-2 sm:px-3 sm:py-2.5">
+                            <span className="flex items-center gap-1.5 text-xs font-medium sm:gap-2 sm:text-sm text-slate-800 dark:text-slate-100">
                               <Icon className="h-4 w-4 text-slate-500" /> {option.label}
                             </span>
                             {selected && (
-                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2C6291] text-white">
+                              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2C6291] text-white sm:h-5 sm:w-5">
                                 <Check className="h-3 w-3" />
                               </span>
                             )}
