@@ -41,10 +41,8 @@ export const StorefrontLayout: React.FC = () => {
       <CartDrawer />
       <WishlistDrawer />
 
-      {/* 4. STICKY REAL-WORLD WHATSAPP & SUPPORT WIDGET */}
-      <WhatsAppWidget
-        onOpenBankDetails={() => setIsBankOpen(true)}
-      />
+      {/* 4. STICKY SUPPORT LAUNCHER: WhatsApp first, AI assistant as a quick second option */}
+      <WhatsAppWidget />
 
       {/* 5. MODALS */}
       <ContactUsModal
