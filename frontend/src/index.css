@@ -580,3 +580,18 @@ html.theme-switching *::after {
   color: #FFFFFF !important;
   border: 1px solid #555555;
 }
+
+/* Registration form: each screen slides in from the side it came from. */
+@keyframes reg-step-forward {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes reg-step-back {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.reg-step-forward { animation: reg-step-forward 260ms ease-out; }
+.reg-step-back { animation: reg-step-back 260ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .reg-step-forward, .reg-step-back { animation: none; }
+}

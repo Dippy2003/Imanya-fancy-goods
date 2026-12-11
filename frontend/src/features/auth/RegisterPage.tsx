@@ -19,6 +19,8 @@ import {
   UserCheck,
   Truck,
   ArrowRight,
+  ArrowLeft,
+  Check,
   LogIn,
 } from 'lucide-react';
 
@@ -31,11 +33,79 @@ const SRI_LANKA_DISTRICTS = [
 ];
 
 type RegisterStep = 'form' | 'otp' | 'success';
+type FormStep = 1 | 2 | 3;
+
+const FORM_STEPS: Array<{ id: FormStep; label: string; hint: string }> = [
+  { id: 1, label: 'Your details', hint: 'Name, email, WhatsApp and home address' },
+  { id: 2, label: 'Shop & delivery', hint: 'Your shop name and where we deliver' },
+  { id: 3, label: 'Password', hint: 'Secure your account and accept the terms' },
+];
+
+/**
+ * The 1 — 2 — 3 progress line. A finished step turns green with a tick and fills the
+ * line to the next step. Finished steps, and the next one after them, can be clicked.
+ */
+const StepProgress: React.FC<{
+  current: FormStep | 4;
+  completed: number[];
+  onSelect?: (step: FormStep) => void;
+}> = ({ current, completed, onSelect }) => {
+  const furthest = Math.max(0, ...completed);
+  return (
+    <ol className="flex items-start" aria-label="Registration progress">
+      {FORM_STEPS.map((item, i) => {
+        const done = completed.includes(item.id) && item.id !== current;
+        const active = item.id === current;
+        const reachable = Boolean(onSelect) && item.id <= furthest + 1 && !active;
+        const lineFilled = completed.includes(item.id);
+        return (
+          <li key={item.id} className="relative flex flex-1 flex-col items-center">
+            {/* Line to the next step: fills once this step is done */}
+            {i < FORM_STEPS.length - 1 && (
+              <span aria-hidden="true" className="absolute left-1/2 top-4 h-0.5 w-full bg-slate-200">
+                <span
+                  className={`block h-full bg-[#9AC640] transition-all duration-500 ease-out ${lineFilled ? 'w-full' : 'w-0'}`}
+                />
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={!reachable}
+              onClick={() => reachable && onSelect?.(item.id)}
+              aria-current={active ? 'step' : undefined}
+              aria-label={`Step ${item.id}: ${item.label}${done ? ' (done)' : ''}`}
+              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-300 ${
+                done
+                  ? 'border-[#9AC640] bg-[#9AC640] text-white'
+                  : active
+                    ? 'border-[#2C6291] bg-[#2C6291] text-white ring-4 ring-[#2C6291]/15'
+                    : 'border-slate-200 bg-white text-slate-400'
+              } ${reachable ? 'cursor-pointer hover:scale-110' : 'cursor-default'}`}
+            >
+              {done ? <Check className="h-4 w-4" strokeWidth={3} /> : item.id}
+            </button>
+            <span
+              className={`mt-2 px-1 text-center text-[11px] font-semibold leading-tight sm:text-xs ${
+                active ? 'text-[#2C6291]' : done ? 'text-slate-700' : 'text-slate-400'
+              }`}
+            >
+              {item.label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+};
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [step, setStep] = useState<RegisterStep>('form');
+  // The form is split into three screens. `completed` holds the screens that passed their checks.
+  const [formStep, setFormStep] = useState<FormStep>(1);
+  const [completed, setCompleted] = useState<number[]>([]);
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
   const [otpChallenge, setOtpChallenge] = useState<OTPChallenge | null>(null);
   const [verifiedMessage, setVerifiedMessage] = useState<string>('');
   const [verifiedEmail, setVerifiedEmail] = useState<string>('');
@@ -94,63 +164,105 @@ export const RegisterPage: React.FC = () => {
 
   const strength = calculatePasswordStrength(formData.password);
 
+  /** Checks one screen of the form. Returns the first problem, or null when it is complete. */
+  const validateStep = (n: FormStep): string | null => {
+    if (n === 1) {
+      if (!formData.firstName.trim() || !formData.lastName.trim()) {
+        return 'Please enter both your First Name and Last Name.';
+      }
+      if (!validateEmail(formData.email.trim())) {
+        return 'Please provide a valid email address (e.g. buyer@gmail.com).';
+      }
+      if (!validatePhone(formData.phone.trim())) {
+        return 'Please enter a valid WhatsApp contact number (e.g. 077 123 4567 or +94 77 123 4567).';
+      }
+      if (!formData.residentialAddress.trim()) {
+        return 'Residential Address is required for verified registration.';
+      }
+    }
+    if (n === 2 && !sameAsResidential) {
+      if (!deliveryDetails.contactPhone.trim() || !validatePhone(deliveryDetails.contactPhone.trim())) {
+        return 'Please enter a valid delivery contact phone number.';
+      }
+      if (!deliveryDetails.buildingNo.trim()) {
+        return 'House / Building number is required for the separate delivery address.';
+      }
+      if (!deliveryDetails.streetAddress.trim()) {
+        return 'Street address is required for the separate delivery address.';
+      }
+      if (!deliveryDetails.cityTown.trim()) {
+        return 'City / Town is required for the separate delivery address.';
+      }
+    }
+    if (n === 3) {
+      if (formData.password.length < 6) {
+        return 'Password must be at least 6 characters long for account security.';
+      }
+      if (formData.password !== formData.confirmPassword) {
+        return 'Password and Confirm Password do not match. Please verify your entries.';
+      }
+      if (!formData.termsAccepted) {
+        return 'You must read and agree to the Terms & Conditions to register.';
+      }
+    }
+    return null;
+  };
+
+  /**
+   * Moves to another screen. Going back is always allowed and keeps everything typed.
+   * Going forward checks each screen on the way and stops at the first one with a problem.
+   */
+  const goToStep = (target: FormStep) => {
+    setError(null);
+    if (target < formStep) {
+      setDirection('back');
+      setFormStep(target);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const passed = [...completed];
+    for (let n = formStep; n < target; n = (n + 1) as FormStep) {
+      const problem = validateStep(n);
+      if (problem) {
+        setCompleted(passed.filter((c) => c !== n));
+        if (n !== formStep) {
+          setDirection('forward');
+          setFormStep(n);
+        }
+        setError(problem);
+        return;
+      }
+      if (!passed.includes(n)) passed.push(n);
+    }
+    setCompleted(passed);
+    setDirection('forward');
+    setFormStep(target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!formData.firstName.trim() || !formData.lastName.trim()) {
-      setError('Please enter both your First Name and Last Name.');
+    // Screens 1 and 2: the main button moves on to the next screen.
+    if (formStep < 3) {
+      goToStep((formStep + 1) as FormStep);
       return;
     }
 
-    if (!validateEmail(formData.email.trim())) {
-      setError('Please provide a valid email address (e.g. buyer@gmail.com).');
-      return;
-    }
-
-    if (!validatePhone(formData.phone.trim())) {
-      setError('Please enter a valid WhatsApp contact number (e.g. 077 123 4567 or +94 77 123 4567).');
-      return;
-    }
-
-    if (!formData.residentialAddress.trim()) {
-      setError('Residential Address is required for verified registration.');
-      return;
-    }
-
-    if (!sameAsResidential) {
-      if (!deliveryDetails.buildingNo.trim()) {
-        setError('House / Building number is required for the separate delivery address.');
-        return;
-      }
-      if (!deliveryDetails.streetAddress.trim()) {
-        setError('Street address is required for the separate delivery address.');
-        return;
-      }
-      if (!deliveryDetails.cityTown.trim()) {
-        setError('City / Town is required for the separate delivery address.');
-        return;
-      }
-      if (deliveryDetails.contactPhone.trim() && !validatePhone(deliveryDetails.contactPhone.trim())) {
-        setError('Please enter a valid delivery contact phone number.');
+    // Last screen: check everything again before sending the code.
+    for (const n of [1, 2, 3] as FormStep[]) {
+      const problem = validateStep(n);
+      if (problem) {
+        if (n !== formStep) {
+          setDirection('back');
+          setFormStep(n);
+        }
+        setError(problem);
         return;
       }
     }
-
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long for account security.');
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('Password and Confirm Password do not match. Please verify your entries.');
-      return;
-    }
-
-    if (!formData.termsAccepted) {
-      setError('You must read and agree to the Terms & Conditions to register.');
-      return;
-    }
+    setCompleted([1, 2, 3]);
 
     let effectiveDeliveryAddress = formData.residentialAddress.trim();
     if (!sameAsResidential) {
@@ -292,16 +404,11 @@ export const RegisterPage: React.FC = () => {
   if (step === 'otp' && otpChallenge) {
     return (
       <div className="max-w-lg mx-auto py-4 space-y-5">
-        <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
-          <span className="text-emerald-600 flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5" /> 1. Details Entered
-          </span>
-          <ArrowRight className="h-3.5 w-3.5 text-slate-300" />
-          <span className="text-[#2C6291] px-2.5 py-0.5 rounded-full bg-[#EBF2F7] border border-[#2C6291]/20">
-            2. Email OTP Verification
-          </span>
-          <ArrowRight className="h-3.5 w-3.5 text-slate-300" />
-          <span className="text-slate-400">3. Complete</span>
+        <div className="space-y-3">
+          <StepProgress current={4} completed={[1, 2, 3]} />
+          <p className="text-center text-xs font-semibold text-[#2C6291]">
+            Last step: enter the code we emailed you
+          </p>
         </div>
 
         <EmailOTPVerificationPanel
@@ -315,6 +422,8 @@ export const RegisterPage: React.FC = () => {
           onChangeEmail={() => {
             setError(null);
             setOtpChallenge(null);
+            setDirection('back');
+            setFormStep(1);
             setStep('form');
           }}
         />
@@ -335,19 +444,29 @@ export const RegisterPage: React.FC = () => {
         </p>
       </div>
 
+      {/* Progress: 1 — 2 — 3 */}
+      <div className="mb-6 rounded-2xl border border-gray-100 bg-white px-3 py-4 shadow-xs sm:px-5">
+        <StepProgress current={formStep} completed={completed} onSelect={goToStep} />
+        <p className="mt-3 text-center text-[11px] text-slate-500">
+          Step {formStep} of 3 · {FORM_STEPS[formStep - 1].hint}
+        </p>
+      </div>
+
       {error && (
-        <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-start gap-2.5 font-medium shadow-2xs">
+        <div role="alert" className="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-start gap-2.5 font-medium shadow-2xs">
           <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5 text-rose-600" />
           <div className="flex-1">{error}</div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Section 1: Personal Identification */}
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div key={formStep} className={`space-y-4 ${direction === 'forward' ? 'reg-step-forward' : 'reg-step-back'}`}>
+        {/* Step 1: Personal Identification */}
+        {formStep === 1 && (
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-xs space-y-3.5">
           <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-gray-100">
             <UserCheck className="w-4 h-4 text-[#2C6291]" />
-            <span>1. Personal & Contact Information</span>
+            <span>Personal & Contact Information</span>
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -440,11 +559,14 @@ export const RegisterPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Section 2: Business & Delivery Details */}
+        )}
+
+        {/* Step 2: Business & Delivery Details */}
+        {formStep === 2 && (
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-xs space-y-3.5">
           <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-gray-100">
             <Building2 className="w-4 h-4 text-[#2C6291]" />
-            <span>2. Business Details & Delivery Preferences</span>
+            <span>Business Details & Delivery Preferences</span>
           </h4>
 
           <div>
@@ -514,7 +636,7 @@ export const RegisterPage: React.FC = () => {
                   {formData.residentialAddress.trim() ? (
                     <span>Destination: <strong>{formData.residentialAddress.trim()}</strong></span>
                   ) : (
-                    <span className="italic text-slate-400">Please enter your residential address in Section 1 above.</span>
+                    <span className="italic text-slate-400">Add your home address in step 1.</span>
                   )}
                 </p>
               </div>
@@ -632,11 +754,15 @@ export const RegisterPage: React.FC = () => {
           )}
         </div>
 
-        {/* Section 3: Account Security */}
+        )}
+
+        {/* Step 3: Account Security + terms */}
+        {formStep === 3 && (
+        <>
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-xs space-y-3.5">
           <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-gray-100">
             <Lock className="w-4 h-4 text-[#2C6291]" />
-            <span>3. Account Security</span>
+            <span>Account Security</span>
           </h4>
 
           <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
@@ -741,8 +867,36 @@ export const RegisterPage: React.FC = () => {
             </span>
           </label>
         </div>
+        </>
+        )}
+        </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5">
+        {/* Back / Next. On phones the main button sits on top, where the thumb is. */}
+        <div className="flex flex-col-reverse gap-2.5 sm:flex-row">
+          {formStep > 1 ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => goToStep((formStep - 1) as FormStep)}
+              disabled={isLoading}
+              className="sm:w-32 py-2.5 rounded-xl font-semibold"
+            >
+              <span className="flex items-center justify-center gap-1.5">
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+              </span>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate('/login')}
+              disabled={isLoading}
+              className="sm:w-32 py-2.5 rounded-xl font-semibold"
+            >
+              Cancel
+            </Button>
+          )}
           <Button
             type="submit"
             variant="primary"
@@ -751,21 +905,17 @@ export const RegisterPage: React.FC = () => {
           >
             {isLoading ? (
               <span>Sending Verification Code...</span>
+            ) : formStep < 3 ? (
+              <span className="flex items-center justify-center gap-2">
+                <span>Next: {FORM_STEPS[formStep].label}</span>
+                <ArrowRight className="w-4 h-4" />
+              </span>
             ) : (
               <span className="flex items-center justify-center gap-2">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Continue & Verify Email</span>
               </span>
             )}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => navigate('/login')}
-            disabled={isLoading}
-            className="sm:w-28 py-2.5 rounded-xl font-semibold"
-          >
-            Cancel
           </Button>
         </div>
       </form>
