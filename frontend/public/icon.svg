@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <!-- Site icon: the Imanya logo mark (ring, bag and sparkles) filling the whole frame, without
+       the wordmark, which cannot be read at icon sizes. Same shapes and colours as logo.svg. -->
+  <defs>
+    <linearGradient id="bagGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#235D8C" />
+      <stop offset="60%" stop-color="#2C6291" />
+      <stop offset="100%" stop-color="#4C9091" />
+    </linearGradient>
+  </defs>
+
+  <!-- White disc to the edge, with a thick lime ring that stays visible when small -->
+  <circle cx="250" cy="250" r="250" fill="#FFFFFF" />
+  <circle cx="250" cy="250" r="228" fill="none" stroke="#9AC640" stroke-width="34" />
+
+  <!-- The bag from logo.svg, scaled up and centred in the ring -->
+  <g transform="translate(250 262) scale(1.95) translate(-258 -170)">
+    <path d="M 222 152 C 222 118, 278 118, 278 152" fill="none" stroke="#235D8C" stroke-width="9" stroke-linecap="round" />
+    <path
+      d="M 208 150 L 292 150 C 298 150, 303 154, 304 160 L 318 226 C 319 232, 315 238, 308 238 L 192 238 C 185 238, 181 232, 182 226 L 196 160 C 197 154, 202 150, 208 150 Z"
+      fill="url(#bagGradient)"
+    />
+    <path d="M 326 162 Q 326 174, 338 174 Q 326 174, 326 186 Q 326 174, 314 174 Q 326 174, 326 162 Z" fill="#235D8C" />
+    <path d="M 304 186 Q 304 206, 324 206 Q 304 206, 304 226 Q 304 206, 284 206 Q 304 206, 304 186 Z" fill="#FFFFFF" />
+  </g>
+</svg>
