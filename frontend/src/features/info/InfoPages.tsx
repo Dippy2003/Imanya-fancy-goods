@@ -21,6 +21,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { CustomerHeader } from '../customer/components/CustomerHeader';
+import { useReveal } from '../../hooks/useReveal';
 import { JsonLd } from '../../seo/JsonLd';
 import { SITE_URL, absoluteUrl } from '../../seo/siteConfig';
 import { breadcrumbJsonLd } from '../../seo/structuredData';
@@ -263,8 +264,16 @@ const Lightbox: React.FC<{ image: LightboxImage | null; onClose: () => void }> =
 
 /** People who designed and built this website. */
 const DEVELOPERS = [
-  { name: 'Dipna Wijesinghe', role: 'Web developer' },
-  { name: 'Heshan Menikge', role: 'Web developer' },
+  {
+    name: 'Heshan Menikge',
+    role: 'Design & development',
+    text: 'Designed and built the website: the storefront and product catalogue, the cart and checkout, customer accounts and membership, the order and payment flow, and the admin tools behind them.',
+  },
+  {
+    name: 'Dipna Wijesinghe',
+    role: 'Hosting & domain',
+    text: 'Set up and maintains the domain name and the hosting for the website, the API and the database, and the deployments that put each update online.',
+  },
 ];
 
 const initials = (name: string) =>
@@ -274,6 +283,26 @@ const initials = (name: string) =>
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+/** Fades its children up the first time they scroll into view. */
+const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string }> = ({
+  children,
+  delay = 0,
+  className = '',
+}) => {
+  const { ref, shown } = useReveal<HTMLDivElement>();
+  return (
+    <div
+      ref={ref}
+      style={shown ? { transitionDelay: `${delay}ms` } : undefined}
+      className={`transition-[opacity,transform] duration-700 ease-out ${
+        shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 /** Small grey label above a section, in the editorial style of the page. */
 const Eyebrow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -325,20 +354,22 @@ export const AboutPage: React.FC = () => {
             <span className="text-slate-600">About Us</span>
           </nav>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
+          <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7 motion-safe:animate-fade-up">
               <Eyebrow>Our approach</Eyebrow>
               <h1 className="mt-5 font-display text-[2.5rem] sm:text-6xl font-light leading-[1.05] tracking-tight text-slate-900">
                 Imported goods for every{' '}
-                <span className="text-[#2C6291]">shop in Sri&nbsp;Lanka</span>.
+                <span className="relative inline-block text-[#2C6291]">
+                  shop in Sri&nbsp;Lanka
+                  <span aria-hidden="true" className="absolute -bottom-1 left-0 h-px w-full bg-[#9AC640]" />
+                </span>
+                .
               </h1>
-            </div>
-            <div className="lg:col-span-5 lg:pt-4">
-              <p className="max-w-sm text-sm sm:text-base leading-relaxed text-slate-600">
+              <p className="mt-7 max-w-lg text-sm sm:text-base leading-relaxed text-slate-600">
                 Imanya Fancy Goods (Pvt) Ltd imports and distributes fancy items, stationery, kitchen items and
                 hardware tools from Kandy, at wholesale and retail prices.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-semibold">
+              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-semibold">
                 <Link to="/shop" className="group inline-flex items-center gap-2 text-[#2C6291]">
                   Browse the shop
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
@@ -354,6 +385,20 @@ export const AboutPage: React.FC = () => {
                 </a>
               </div>
             </div>
+
+            {/* Our own stock, photographed at the store */}
+            <figure className="group relative lg:col-span-5 motion-safe:animate-fade-up [animation-delay:120ms]">
+              <div className="overflow-hidden">
+                <img
+                  src={stockShipment}
+                  alt="Imported cartons being unpacked and sorted at the Imanya Fancy Goods store in Kandy."
+                  className="aspect-[4/5] w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                />
+              </div>
+              <figcaption className="absolute bottom-0 left-0 bg-white px-4 pt-3 pr-6 text-xs text-slate-500">
+                <span className="font-semibold text-slate-900">Kandy</span> · imported stock, sorted and packed
+              </figcaption>
+            </figure>
           </div>
 
           {/* Figures */}
@@ -400,43 +445,33 @@ export const AboutPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Founder */}
-        <section className="border-t border-slate-200 py-12 sm:py-16">
-          <Eyebrow>Meet the founder</Eyebrow>
-          <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
-            <div className="md:col-span-5">
+        {/* Founder — a short note, not a full section */}
+        <Reveal>
+          <section className="border-t border-slate-200 py-10 sm:py-12">
+            <Eyebrow>Meet the founder</Eyebrow>
+            <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8">
               <img
                 src={founderPhoto}
                 alt="Mr. Shehan Shafi, founder of Imanya Fancy Goods (Pvt) Ltd."
                 loading="lazy"
-                className="aspect-[4/5] w-full object-cover object-top"
+                className="h-32 w-28 shrink-0 object-cover object-top sm:h-40 sm:w-36"
               />
-            </div>
-            <div className="md:col-span-7 md:pt-2">
-              <h2 className="font-display text-3xl sm:text-4xl font-light tracking-tight text-slate-900">
-                Mr. Shehan Shafi
-              </h2>
-              <p className="mt-2 text-sm font-semibold text-[#2C6291]">
-                Founder, Imanya Fancy Goods (Pvt) Ltd.
-              </p>
-              <p className="mt-6 max-w-xl text-sm sm:text-base leading-relaxed text-slate-600">
-                Shehan Shafi founded Imanya Fancy Goods as an importer and distribution wholesaler of fancy items,
-                stationery, kitchen items and hardware tools. The company imports its stock directly and supplies
-                retailers and customers across Sri Lanka.
-              </p>
-              <div className="mt-8 sm:max-w-md">
-                <Eyebrow>What he supplies</Eyebrow>
-                <ul className="mt-3 grid grid-cols-2 gap-x-6">
-                  {PRODUCT_LINES.map(({ title }) => (
-                    <li key={title} className="border-t border-slate-200 py-3 text-sm font-semibold text-slate-800">
-                      {title}
-                    </li>
-                  ))}
-                </ul>
+              <div className="max-w-2xl">
+                <h2 className="font-display text-2xl sm:text-3xl font-light tracking-tight text-slate-900">
+                  Mr. Shehan Shafi
+                </h2>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#2C6291]">
+                  Founder, Imanya Fancy Goods (Pvt) Ltd.
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                  Shehan Shafi founded Imanya Fancy Goods as an importer and distribution wholesaler of fancy items,
+                  stationery, kitchen items and hardware tools. The company imports its stock directly and supplies
+                  retailers and customers across Sri Lanka.
+                </p>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* Our stock — photographs at mixed sizes, as on a contact sheet */}
         <section className="border-t border-slate-200 py-12 sm:py-16">
@@ -455,18 +490,24 @@ export const AboutPage: React.FC = () => {
 
           <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-3">
             {STOCK_PHOTOS.map((photo, i) => (
-              <figure key={photo.title} className={i === 1 ? 'sm:mt-16' : i === 2 ? 'sm:mt-6' : ''}>
-                <img
-                  src={photo.src}
-                  alt={`${photo.title}: ${photo.text}`}
-                  loading="lazy"
-                  className={`w-full object-cover ${i === 1 ? 'aspect-[3/4]' : 'aspect-[4/3]'}`}
-                />
-                <figcaption className="mt-3 border-t border-slate-200 pt-3">
-                  <p className="text-sm font-semibold text-slate-900">{photo.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500">{photo.text}</p>
-                </figcaption>
-              </figure>
+              <Reveal key={photo.title} delay={i * 140} className={i === 1 ? 'sm:mt-16' : i === 2 ? 'sm:mt-6' : ''}>
+                <figure className="group">
+                  <div className="overflow-hidden">
+                    <img
+                      src={photo.src}
+                      alt={`${photo.title}: ${photo.text}`}
+                      loading="lazy"
+                      className={`w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 ${
+                        i === 1 ? 'aspect-[3/4]' : 'aspect-[4/3]'
+                      }`}
+                    />
+                  </div>
+                  <figcaption className="mt-3 border-t border-slate-200 pt-3">
+                    <p className="text-sm font-semibold text-slate-900">{photo.title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500">{photo.text}</p>
+                  </figcaption>
+                </figure>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -631,15 +672,20 @@ export const AboutPage: React.FC = () => {
                 The team behind this website.
               </h2>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-600">
-                This online store, its ordering system and its admin tools were designed and built by:
+                This online store was built from scratch for Imanya Fancy Goods: a React storefront, a Go API and a
+                PostgreSQL database, with live stock, guest and member checkout, WhatsApp order confirmation and an
+                admin dashboard for products, orders and customers.
               </p>
             </div>
-            <ul className="lg:col-span-7">
+            <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:col-span-7">
               {DEVELOPERS.map((dev) => (
-                <li key={dev.name} className="flex items-center gap-4 border-t border-slate-200 py-4 first:border-t-slate-900/80">
+                <li key={dev.name} className="border-t border-slate-900/80 pt-4">
                   <span className="font-display text-sm font-semibold text-slate-300">{initials(dev.name)}</span>
-                  <span className="text-sm font-semibold text-slate-900">{dev.name}</span>
-                  <span className="ml-auto text-xs text-slate-500">{dev.role}</span>
+                  <p className="mt-2 text-base font-semibold text-slate-900">{dev.name}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2C6291]">
+                    {dev.role}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{dev.text}</p>
                 </li>
               ))}
             </ul>
