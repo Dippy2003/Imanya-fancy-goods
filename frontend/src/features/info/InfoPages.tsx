@@ -296,7 +296,7 @@ const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: 
       ref={ref}
       style={shown ? { transitionDelay: `${delay}ms` } : undefined}
       className={`transition-[opacity,transform] duration-700 ease-out ${
-        shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 print:opacity-100 print:translate-y-0'
       } ${className}`}
     >
       {children}
@@ -316,6 +316,64 @@ const Figure: React.FC<{ value: string; caption: string }> = ({ value, caption }
     <p className="mt-2 text-xs sm:text-sm text-slate-500">{caption}</p>
   </div>
 );
+
+/**
+ * Every section of the About page uses the same two columns: a numbered label and
+ * heading on the left, the content on the right. The repetition is what holds the
+ * page together.
+ */
+const Section: React.FC<{
+  index: string;
+  eyebrow: string;
+  title: React.ReactNode;
+  intro?: React.ReactNode;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ index, eyebrow, title, intro, action, children }) => (
+  <Reveal>
+    <section className="border-t border-slate-900/80 py-12 sm:py-14">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+        <header className="lg:col-span-4">
+          <p className="flex items-baseline gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+            <span className="font-display text-xs font-semibold text-[#9AC640]">{index}</span>
+            {eyebrow}
+          </p>
+          <h2 className="mt-4 font-display text-2xl sm:text-3xl font-light leading-tight tracking-tight text-slate-900">
+            {title}
+          </h2>
+          {intro && <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">{intro}</p>}
+          {action && <div className="mt-5">{action}</div>}
+        </header>
+        <div className="lg:col-span-8">{children}</div>
+      </div>
+    </section>
+  </Reveal>
+);
+
+/** Text link with an arrow that slides on hover. */
+const ArrowLink: React.FC<{ to?: string; href?: string; children: React.ReactNode; className?: string }> = ({
+  to,
+  href,
+  children,
+  className = 'text-[#2C6291]',
+}) => {
+  const content = (
+    <>
+      {children}
+      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+    </>
+  );
+  const classes = `group inline-flex items-center gap-2 text-sm font-semibold ${className}`;
+  return to ? (
+    <Link to={to} className={classes}>
+      {content}
+    </Link>
+  ) : (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+      {content}
+    </a>
+  );
+};
 
 /** /about — who we are, based only on confirmed business facts. */
 export const AboutPage: React.FC = () => {
@@ -346,18 +404,18 @@ export const AboutPage: React.FC = () => {
       />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Masthead */}
-        <section className="pt-6 pb-12 sm:pb-16">
+        {/* Masthead: the statement, a photograph of our own stock, and the key facts */}
+        <section className="pt-6 pb-12 sm:pb-14">
           <nav className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
             <Link to="/" className="hover:text-[#2C6291]">Home</Link>
             <span>/</span>
             <span className="text-slate-600">About Us</span>
           </nav>
 
-          <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7 motion-safe:animate-fade-up">
-              <Eyebrow>Our approach</Eyebrow>
-              <h1 className="mt-5 font-display text-[2.5rem] sm:text-6xl font-light leading-[1.05] tracking-tight text-slate-900">
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="flex flex-col justify-center lg:col-span-7 motion-safe:animate-fade-up">
+              <Eyebrow>About us</Eyebrow>
+              <h1 className="mt-4 font-display text-[2.5rem] sm:text-5xl lg:text-[3.4rem] font-light leading-[1.06] tracking-tight text-slate-900">
                 Imported goods for every{' '}
                 <span className="relative inline-block text-[#2C6291]">
                   shop in Sri&nbsp;Lanka
@@ -365,29 +423,19 @@ export const AboutPage: React.FC = () => {
                 </span>
                 .
               </h1>
-              <p className="mt-7 max-w-lg text-sm sm:text-base leading-relaxed text-slate-600">
+              <p className="mt-6 max-w-lg text-sm sm:text-base leading-relaxed text-slate-600">
                 Imanya Fancy Goods (Pvt) Ltd imports and distributes fancy items, stationery, kitchen items and
                 hardware tools from Kandy, at wholesale and retail prices.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-semibold">
-                <Link to="/shop" className="group inline-flex items-center gap-2 text-[#2C6291]">
-                  Browse the shop
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                </Link>
-                <a
-                  href={CONTACT.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 text-emerald-700"
-                >
+              <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
+                <ArrowLink to="/shop">Browse the shop</ArrowLink>
+                <ArrowLink href={CONTACT.whatsappUrl} className="text-emerald-700">
                   Chat on WhatsApp
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                </a>
+                </ArrowLink>
               </div>
             </div>
 
-            {/* Our own stock, photographed at the store */}
-            <figure className="group relative lg:col-span-5 motion-safe:animate-fade-up [animation-delay:120ms]">
+            <figure className="group lg:col-span-5 motion-safe:animate-fade-up [animation-delay:120ms]">
               <div className="overflow-hidden">
                 <img
                   src={stockShipment}
@@ -395,111 +443,75 @@ export const AboutPage: React.FC = () => {
                   className="aspect-[4/5] w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                 />
               </div>
-              <figcaption className="absolute bottom-0 left-0 bg-white px-4 pt-3 pr-6 text-xs text-slate-500">
+              <figcaption className="mt-3 text-xs text-slate-500">
                 <span className="font-semibold text-slate-900">Kandy</span> · imported stock, sorted and packed
               </figcaption>
             </figure>
           </div>
 
-          {/* Figures */}
-          <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-10 lg:grid-cols-4">
-            <Figure value={String(PRODUCT_LINES.length)} caption="product lines, wholesale and retail" />
-            <Figure value={DELIVERY.days} caption={`island-wide delivery with ${couriers}`} />
-            <Figure value="Kandy" caption="where we import, pack and dispatch" />
-            <Figure
-              value={COMPANY_REGISTRATION.incorporated.split(' ').pop() as string}
-              caption={`registered company ${COMPANY_REGISTRATION.number}`}
-            />
-          </div>
-        </section>
-
-        {/* What we supply — a plain list, in the manner of a catalogue index */}
-        <section className="border-t border-slate-900/80 py-12 sm:py-16">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <Eyebrow>What we supply</Eyebrow>
-              <h2 className="mt-4 font-display text-3xl sm:text-4xl font-light tracking-tight text-slate-900">
-                Four product lines,
-                <br />
-                one supplier.
-              </h2>
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
-                Shops order in bulk at wholesale prices, and anyone can buy single items at retail prices.
-              </p>
-            </div>
-
-            <ul className="lg:col-span-8">
-              {PRODUCT_LINES.map(({ icon: Icon, title, text }) => (
-                <li
-                  key={title}
-                  className="group flex flex-col gap-1 border-b border-slate-200 py-5 first:border-t sm:flex-row sm:items-baseline sm:gap-8"
-                >
-                  <h3 className="flex items-center gap-3 font-display text-2xl sm:text-3xl font-light tracking-tight text-slate-900 transition group-hover:text-[#2C6291] sm:w-64 sm:shrink-0">
-                    <Icon className="h-5 w-5 text-slate-300 transition group-hover:text-[#9AC640]" />
-                    {title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-600">{text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* Founder — a short note, not a full section */}
-        <Reveal>
-          <section className="border-t border-slate-200 py-10 sm:py-12">
-            <Eyebrow>Meet the founder</Eyebrow>
-            <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8">
-              <img
-                src={founderPhoto}
-                alt="Mr. Shehan Shafi, founder of Imanya Fancy Goods (Pvt) Ltd."
-                loading="lazy"
-                className="h-32 w-28 shrink-0 object-cover object-top sm:h-40 sm:w-36"
-              />
-              <div className="max-w-2xl">
-                <h2 className="font-display text-2xl sm:text-3xl font-light tracking-tight text-slate-900">
-                  Mr. Shehan Shafi
-                </h2>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#2C6291]">
-                  Founder, Imanya Fancy Goods (Pvt) Ltd.
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                  Shehan Shafi founded Imanya Fancy Goods as an importer and distribution wholesaler of fancy items,
-                  stationery, kitchen items and hardware tools. The company imports its stock directly and supplies
-                  retailers and customers across Sri Lanka.
-                </p>
+          {/* The facts, in one line across the page */}
+          <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-10 lg:grid-cols-4">
+            {[
+              { value: String(PRODUCT_LINES.length), caption: 'product lines, wholesale and retail' },
+              { value: DELIVERY.days, caption: 'island-wide delivery' },
+              { value: 'Kandy', caption: 'where we import, pack and dispatch' },
+              {
+                value: COMPANY_REGISTRATION.incorporated.split(' ').pop() as string,
+                caption: `registered company ${COMPANY_REGISTRATION.number}`,
+              },
+            ].map(({ value, caption }) => (
+              <div key={caption} className="border-t border-slate-200 pt-5">
+                <dt className="font-display text-4xl sm:text-5xl font-light tracking-tight text-slate-300">{value}</dt>
+                <dd className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-500">{caption}</dd>
               </div>
-            </div>
-          </section>
-        </Reveal>
+            ))}
+          </dl>
+        </section>
 
-        {/* Our stock — photographs at mixed sizes, as on a contact sheet */}
-        <section className="border-t border-slate-200 py-12 sm:py-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <Eyebrow>Our stock</Eyebrow>
-              <h2 className="mt-4 font-display text-3xl sm:text-4xl font-light tracking-tight text-slate-900">
-                Real stock, ready to ship.
-              </h2>
-            </div>
-            <Link to="/shop" className="group inline-flex items-center gap-2 text-sm font-semibold text-[#2C6291]">
-              See the catalogue
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-            </Link>
-          </div>
+        {/* 01 — what we supply */}
+        <Section
+          index="01"
+          eyebrow="What we supply"
+          title={
+            <>
+              Four product lines,
+              <br />
+              one supplier.
+            </>
+          }
+          intro="Shops order in bulk at wholesale prices, and anyone can buy single items at retail prices."
+          action={<ArrowLink to="/shop">See the catalogue</ArrowLink>}
+        >
+          <ul className="divide-y divide-slate-200 border-y border-slate-200">
+            {PRODUCT_LINES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="group flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:gap-8">
+                <h3 className="flex items-center gap-3 font-display text-2xl font-light tracking-tight text-slate-900 transition group-hover:text-[#2C6291] sm:w-56 sm:shrink-0">
+                  <Icon className="h-5 w-5 text-slate-300 transition group-hover:text-[#9AC640]" />
+                  {title}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-600">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-          <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-3">
+        {/* 02 — our stock */}
+        <Section
+          index="02"
+          eyebrow="Our stock"
+          title="Real stock, ready to ship."
+          intro="Photographs taken at our own store in Kandy, as shipments arrive and orders are packed."
+        >
+          <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-3">
             {STOCK_PHOTOS.map((photo, i) => (
-              <Reveal key={photo.title} delay={i * 140} className={i === 1 ? 'sm:mt-16' : i === 2 ? 'sm:mt-6' : ''}>
+              <Reveal key={photo.title} delay={i * 120}>
                 <figure className="group">
                   <div className="overflow-hidden">
                     <img
                       src={photo.src}
                       alt={`${photo.title}: ${photo.text}`}
                       loading="lazy"
-                      className={`w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 ${
-                        i === 1 ? 'aspect-[3/4]' : 'aspect-[4/3]'
-                      }`}
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                     />
                   </div>
                   <figcaption className="mt-3 border-t border-slate-200 pt-3">
@@ -510,37 +522,65 @@ export const AboutPage: React.FC = () => {
               </Reveal>
             ))}
           </div>
-        </section>
+        </Section>
 
-        {/* Business registration */}
-        <section className="border-t border-slate-200 py-12 sm:py-16">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <Eyebrow>Registered company</Eyebrow>
-              <h2 className="mt-4 font-display text-3xl sm:text-4xl font-light tracking-tight text-slate-900">
-                Business registration.
-              </h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600">
+        {/* 03 — the company: founder and registration together */}
+        <Section
+          index="03"
+          eyebrow="The company"
+          title="Who we are, on the record."
+          intro="A registered Sri Lankan company, run by its founder from Kandy."
+        >
+          {/* Founder */}
+          <div className="flex flex-col gap-5 border-t border-slate-200 pt-6 sm:flex-row sm:gap-8">
+            <img
+              src={founderPhoto}
+              alt="Mr. Shehan Shafi, founder of Imanya Fancy Goods (Pvt) Ltd."
+              loading="lazy"
+              className="h-32 w-28 shrink-0 object-cover object-top sm:h-36 sm:w-32"
+            />
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-light tracking-tight text-slate-900">
+                Mr. Shehan Shafi
+              </h3>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2C6291]">
+                Founder, Imanya Fancy Goods (Pvt) Ltd.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                Shehan Shafi founded Imanya Fancy Goods as an importer and distribution wholesaler of fancy items,
+                stationery, kitchen items and hardware tools. The company imports its stock directly and supplies
+                retailers and customers across Sri Lanka.
+              </p>
+            </div>
+          </div>
+
+          {/* Registration */}
+          <div className="mt-10 grid grid-cols-1 gap-8 border-t border-slate-200 pt-6 sm:grid-cols-5">
+            <div className="sm:col-span-3">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-900">
+                Business registration
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
                 {COMPANY_REGISTRATION.name} is incorporated in Sri Lanka as a{' '}
                 {COMPANY_REGISTRATION.type.toLowerCase()}, registered with the Registrar of Companies under the{' '}
                 {COMPANY_REGISTRATION.act}.
               </p>
-              <dl className="mt-8 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+              <dl className="mt-6 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
                 {[
                   { label: 'Company name', value: COMPANY_REGISTRATION.name },
                   { label: 'Company number', value: COMPANY_REGISTRATION.number },
-                  { label: 'Date of incorporation', value: COMPANY_REGISTRATION.incorporated },
+                  { label: 'Incorporated', value: COMPANY_REGISTRATION.incorporated },
                   { label: 'Registered under', value: COMPANY_REGISTRATION.act },
                 ].map(({ label, value }) => (
-                  <div key={label} className="border-t border-slate-200 py-4">
+                  <div key={label} className="border-t border-slate-200 py-3">
                     <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</dt>
-                    <dd className="mt-1.5 text-sm font-semibold text-slate-900">{value}</dd>
+                    <dd className="mt-1 text-sm font-semibold text-slate-900">{value}</dd>
                   </div>
                 ))}
               </dl>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="sm:col-span-2">
               <button
                 type="button"
                 onClick={() =>
@@ -549,7 +589,7 @@ export const AboutPage: React.FC = () => {
                     alt: 'Certificate of Incorporation, Imanya Fancy Goods (Pvt) Ltd',
                   })
                 }
-                className="group block w-full max-w-sm text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C6291]"
+                className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C6291]"
               >
                 <img
                   src={registrationCertificate}
@@ -563,66 +603,72 @@ export const AboutPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </section>
+        </Section>
 
-        {/* Shopping & delivery */}
-        <section className="border-t border-slate-200 py-12 sm:py-16">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <Eyebrow>Shopping with us</Eyebrow>
-              <h2 className="mt-4 font-display text-3xl sm:text-4xl font-light tracking-tight text-slate-900">
-                Simple ordering,
-                <br />
-                island-wide delivery.
-              </h2>
-            </div>
-
-            <div className="lg:col-span-4">
-              <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
+        {/* 04 — shopping with us */}
+        <Section
+          index="04"
+          eyebrow="Shopping with us"
+          title={
+            <>
+              Simple ordering,
+              <br />
+              island-wide delivery.
+            </>
+          }
+          action={<ArrowLink to="/shipping">Delivery details</ArrowLink>}
+        >
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10">
+            <div>
+              <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-900">
                 <ShieldCheck className="h-4 w-4 text-[#2C6291]" /> How it works
               </h3>
-              <ol className="mt-4">
+              <ol className="mt-4 border-t border-slate-200">
                 {[
                   'Browse the online catalogue with live stock.',
                   'Order with or without an account.',
                   'Pay by bank transfer and confirm on WhatsApp.',
                   'Registered customers move up membership tiers.',
                 ].map((item, i) => (
-                  <li key={item} className="flex gap-4 border-t border-slate-200 py-3.5 text-sm text-slate-600">
-                    <span className="font-display text-base font-light text-slate-300">0{i + 1}</span>
+                  <li key={item} className="flex gap-4 border-b border-slate-200 py-3.5 text-sm text-slate-600">
+                    <span className="font-display text-sm font-light text-slate-300">0{i + 1}</span>
                     <span className="leading-relaxed">{item}</span>
                   </li>
                 ))}
               </ol>
             </div>
 
-            <div className="lg:col-span-4">
-              <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
+            <div>
+              <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-900">
                 <Truck className="h-4 w-4 text-[#2C6291]" /> Delivery
               </h3>
-              <p className="mt-4 border-t border-slate-200 pt-4 text-sm leading-relaxed text-slate-600">
-                We deliver to every district of Sri Lanka with {couriers}, usually in {DELIVERY.days}. The delivery
-                charge is calculated when your order is dispatched.
-              </p>
-              <Link
-                to="/shipping"
-                className="group mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#2C6291]"
-              >
-                Delivery details
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-              </Link>
+              <div className="mt-4 border-t border-slate-200">
+                {[
+                  { label: 'Where', value: 'Every district of Sri Lanka' },
+                  { label: 'Courier', value: couriers },
+                  { label: 'Usually takes', value: `${DELIVERY.days} after dispatch` },
+                  { label: 'Charge', value: 'Calculated when your order is dispatched' },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex gap-4 border-b border-slate-200 py-3.5 text-sm">
+                    <span className="w-28 shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                      {label}
+                    </span>
+                    <span className="leading-relaxed text-slate-600">{value}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </section>
+        </Section>
 
-        {/* Contact */}
-        <section className="border-t border-slate-200 py-12 sm:py-16">
-          <Eyebrow>Get in touch</Eyebrow>
-          <h2 className="mt-4 font-display text-3xl sm:text-4xl font-light tracking-tight text-slate-900">
-            Visit or contact us.
-          </h2>
-
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-10">
+        {/* 05 — contact */}
+        <Section
+          index="05"
+          eyebrow="Get in touch"
+          title="Visit or contact us."
+          intro={CONTACT.hours}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10">
             {[
               {
                 icon: MessageSquare,
@@ -634,63 +680,55 @@ export const AboutPage: React.FC = () => {
               },
               { icon: Phone, label: 'Call us', value: CONTACT.phoneDisplay, href: CONTACT.phoneUrl, tone: 'text-[#2C6291]' },
               { icon: Mail, label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}`, tone: 'text-[#4C9091]' },
-              { icon: MapPin, label: 'Address', value: CONTACT.address, href: mapUrl, external: true, tone: 'text-[#6F9128]' },
+              {
+                icon: MapPin,
+                label: 'Address',
+                value: CONTACT.address,
+                href: mapUrl,
+                external: true,
+                tone: 'text-[#6F9128]',
+              },
             ].map(({ icon: Icon, label, value, href, external, tone }) => (
               <a
                 key={label}
                 href={href}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="group border-t border-slate-900/80 py-5 transition hover:bg-slate-50"
+                className="group border-t border-slate-200 py-4 transition first:border-t-slate-900/80 sm:[&:nth-child(2)]:border-t-slate-900/80"
               >
                 <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                   <Icon className={`h-3.5 w-3.5 ${tone}`} />
                   {label}
                 </span>
-                <span className="mt-2 block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere] group-hover:text-[#2C6291]">
+                <span className="mt-1.5 block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere] group-hover:text-[#2C6291]">
                   {value}
                 </span>
               </a>
             ))}
           </div>
+        </Section>
 
-          <p className="mt-6 flex items-start gap-2 text-sm text-slate-500">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
-            <span>{CONTACT.hours}</span>
-          </p>
-        </section>
-
-        {/* Developers */}
-        <section className="border-t border-slate-200 py-12 sm:py-16">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <Eyebrow>
-                <span className="inline-flex items-center gap-2">
-                  <CodeXml className="h-3.5 w-3.5" /> Developed by
+        {/* 06 — who built the website */}
+        <Section
+          index="06"
+          eyebrow="Developed by"
+          title="The team behind this website."
+          intro="Built from scratch for Imanya Fancy Goods: a React storefront, a Go API and a PostgreSQL database, with live stock, guest and member checkout, WhatsApp order confirmation and an admin dashboard."
+        >
+          <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+            {DEVELOPERS.map((dev) => (
+              <li key={dev.name} className="border-t border-slate-900/80 pt-4">
+                <span className="font-display text-xs font-semibold tracking-[0.1em] text-slate-300">
+                  {initials(dev.name)}
                 </span>
-              </Eyebrow>
-              <h2 className="mt-4 font-display text-2xl sm:text-3xl font-light tracking-tight text-slate-900">
-                The team behind this website.
-              </h2>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-600">
-                This online store was built from scratch for Imanya Fancy Goods: a React storefront, a Go API and a
-                PostgreSQL database, with live stock, guest and member checkout, WhatsApp order confirmation and an
-                admin dashboard for products, orders and customers.
-              </p>
-            </div>
-            <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:col-span-7">
-              {DEVELOPERS.map((dev) => (
-                <li key={dev.name} className="border-t border-slate-900/80 pt-4">
-                  <span className="font-display text-sm font-semibold text-slate-300">{initials(dev.name)}</span>
-                  <p className="mt-2 text-base font-semibold text-slate-900">{dev.name}</p>
-                  <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2C6291]">
-                    {dev.role}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{dev.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+                <p className="mt-2 text-base font-semibold text-slate-900">{dev.name}</p>
+                <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2C6291]">
+                  {dev.role}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{dev.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
         <p className="border-t border-slate-200 py-10 text-center text-sm text-slate-500">
           Have a question? See our{' '}
