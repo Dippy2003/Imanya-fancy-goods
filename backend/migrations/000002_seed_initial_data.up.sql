@@ -8,7 +8,7 @@ INSERT INTO roles (id, name, description) VALUES
 (2, 'Inventory Manager', 'Product, procurement, supplier, and inventory management'),
 (3, 'Order Manager', 'Customer order processing and customer management'),
 (4, 'Customer', 'Public storefront browsing, cart, and self-order tracking')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 SELECT setval('roles_id_seq', (SELECT MAX(id) FROM roles));
 
@@ -23,7 +23,7 @@ VALUES (
     'Super',
     'Admin',
     TRUE
-) ON CONFLICT (email) DO NOTHING;
+) ON CONFLICT DO NOTHING;
 
 -- 3. Casbin Policy Rules
 -- Format: ptype, v0 (role), v1 (resource pattern), v2 (method)
