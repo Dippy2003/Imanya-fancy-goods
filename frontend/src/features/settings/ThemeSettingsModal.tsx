@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Monitor, Moon, Sun } from 'lucide-react';
+import { Check, Monitor, Moon, Snowflake, Sun } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { useTheme, ThemePreference } from './ThemeContext';
 
@@ -15,7 +15,7 @@ const options: Array<{ value: ThemePreference; label: string; description: strin
 ];
 
 export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({ isOpen, onClose }) => {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, seasonalEffects, setSeasonalEffects } = useTheme();
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Settings" maxWidth="sm">
@@ -51,6 +51,31 @@ export const ThemeSettingsModal: React.FC<ThemeSettingsModalProps> = ({ isOpen, 
               </button>
             );
           })}
+        </div>
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-3 dark:border-slate-700">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#2C6291] shadow-sm dark:bg-slate-900 dark:text-blue-200">
+            <Snowflake className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1 text-slate-700 dark:text-slate-200">
+            <span id="seasonal-effects-label" className="block text-sm font-bold">Seasonal Effects</span>
+            <span className="block text-[11px] opacity-70">Snow at Christmas, confetti at New Year</span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={seasonalEffects}
+            aria-labelledby="seasonal-effects-label"
+            onClick={() => setSeasonalEffects(!seasonalEffects)}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+              seasonalEffects ? 'bg-[#2C6291]' : 'bg-slate-300 dark:bg-[#3a3a3a]'
+            }`}
+          >
+            <span
+              className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                seasonalEffects ? 'translate-x-[22px]' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
         </div>
       </div>
     </Modal>

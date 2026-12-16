@@ -595,3 +595,31 @@ html.theme-switching *::after {
 @media (prefers-reduced-motion: reduce) {
   .reg-step-forward, .reg-step-back { animation: none; }
 }
+
+/* Seasonal greeting banners (Christmas lights, New Year sparkles). */
+@keyframes season-twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  50% { opacity: 0.35; filter: brightness(0.7); }
+}
+@keyframes season-sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+@keyframes season-shimmer {
+  from { background-position: 200% center; }
+  to { background-position: -200% center; }
+}
+.season-bulb { animation: season-twinkle 1.6s ease-in-out infinite; }
+.season-sparkle { animation: season-sparkle 2.4s ease-in-out infinite; }
+.season-gold-text {
+  background: linear-gradient(90deg, #B8860B, #F5D76E, #FFF4C2, #F5D76E, #B8860B);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: season-shimmer 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-bulb, .season-sparkle, .season-gold-text { animation: none; }
+  .season-sparkle { opacity: 0.8; }
+}
