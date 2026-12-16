@@ -84,6 +84,8 @@ export const SettingsPage: React.FC = () => {
     setHighContrast,
     reducedMotion,
     setReducedMotion,
+    seasonalEffects,
+    setSeasonalEffects,
   } = useTheme();
 
   const validSection = sections.some((section) => section.id === params.section);
@@ -825,6 +827,7 @@ export const SettingsPage: React.FC = () => {
                     </SettingRow>
                     <ToggleRow label="High contrast" description="Increase border and control visibility" checked={highContrast} onChange={setHighContrast} />
                     <ToggleRow label="Reduced motion" description="Minimize interface animations and transitions" checked={reducedMotion} onChange={setReducedMotion} />
+                    <ToggleRow label="Seasonal effects" description="Snow at Christmas, confetti at New Year" checked={seasonalEffects} onChange={setSeasonalEffects} />
                   </SettingRows>
                 </SettingsGroup>
                 <InlineInfo message="All controls remain keyboard accessible with visible focus states." />

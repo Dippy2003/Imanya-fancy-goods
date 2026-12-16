@@ -16,6 +16,8 @@ interface ThemeContextValue {
   setHighContrast: (enabled: boolean) => void;
   reducedMotion: boolean;
   setReducedMotion: (enabled: boolean) => void;
+  seasonalEffects: boolean;
+  setSeasonalEffects: (enabled: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -83,6 +85,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
   const [reducedMotion, setReducedMotionState] = useState(() =>
     readBooleanPreference('imanya-reduced-motion')
+  );
+  const [seasonalEffects, setSeasonalEffectsState] = useState(() =>
+    readBooleanPreference('imanya-seasonal-effects', true)
   );
 
   useEffect(() => {
@@ -163,6 +168,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     document.documentElement.classList.toggle('reduced-motion', enabled);
   };
 
+  const setSeasonalEffects = (enabled: boolean) => {
+    setSeasonalEffectsState(enabled);
+    try {
+      localStorage.setItem('imanya-seasonal-effects', String(enabled));
+    } catch {
+      // Still applies for the current session when storage is unavailable.
+    }
+  };
+
   const value = useMemo(
     () => ({
       theme,
@@ -176,8 +190,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setHighContrast,
       reducedMotion,
       setReducedMotion,
+      seasonalEffects,
+      setSeasonalEffects,
     }),
-    [theme, resolvedTheme, density, fontSize, highContrast, reducedMotion]
+    [theme, resolvedTheme, density, fontSize, highContrast, reducedMotion, seasonalEffects]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

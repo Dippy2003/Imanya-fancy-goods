@@ -5,6 +5,7 @@ import { CartDrawer } from '../features/cart/CartDrawer';
 import { WishlistDrawer } from '../features/wishlist/WishlistDrawer';
 import { WhatsAppWidget } from '../components/shared/WhatsAppWidget';
 import { ContactUsModal } from '../features/customer/components/ContactUsModal';
+import { SeasonalEffects } from '../features/seasonal/SeasonalEffects';
 import { useWishlist } from '../features/wishlist/WishlistContext';
 import {
   ShieldCheck,
@@ -29,6 +30,9 @@ export const StorefrontLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#111111] text-slate-900 dark:text-slate-100 font-sans antialiased">
+      {/* 0. SEASONAL GREETING + SNOW/CONFETTI (date-driven, off out of season) */}
+      <SeasonalEffects />
+
       {/* 1. COMPACT INTEGRATED HEADER (68-74px) */}
       <Navbar />
 
