@@ -114,7 +114,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({ de
       lastCatalogFetchRef.current = Date.now();
       const [categoriesRes, productsRes] = await Promise.all([
         publicApi.getCategories(),
-        publicApi.getProducts({ limit: 200 }),
+        publicApi.getAllProducts(),
       ]);
 
       if (categoriesRes && categoriesRes.data) {

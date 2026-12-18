@@ -3,6 +3,8 @@ package handler
 import (
 	"io"
 	"net/http"
+	"strconv"
+	"time"
 
 	"distribution-management/internal/catalog/dto"
 	"distribution-management/internal/catalog/service"
@@ -87,4 +89,32 @@ func (h *ProductHandler) LookupSKUs(c *gin.Context) {
 		return
 	}
 	response.Success(c, http.StatusOK, items)
+}
+
+// exportWriteTimeout is how long one export download may take to send.
+const exportWriteTimeout = 10 * time.Minute
+
+// Export downloads every product as a zip: products.xlsx in the import format plus a photos/
+// folder, so the same files can be uploaded again on Import from Excel.
+func (h *ProductHandler) Export(c *gin.Context) {
+	exp, err := h.productService.PrepareExport(c.Request.Context())
+	if err != nil {
+		response.InternalServerError(c, "Could not prepare the product export")
+		return
+	}
+	// The server's normal 15-second write limit is too short for a zip with hundreds of photos.
+	if err := http.NewResponseController(c.Writer).SetWriteDeadline(time.Now().Add(exportWriteTimeout)); err != nil {
+		response.InternalServerError(c, "Could not prepare the product export")
+		return
+	}
+	name := "imanya-products-" + time.Now().Format("2006-01-02") + ".zip"
+	c.Header("Content-Disposition", `attachment; filename="`+name+`"`)
+	c.Header("Content-Type", "application/zip")
+	c.Header("X-Export-Products", strconv.Itoa(exp.Products))
+	c.Header("X-Export-Photos", strconv.Itoa(len(exp.Photos)))
+	c.Status(http.StatusOK)
+	if err := exp.WriteZip(c.Request.Context(), c.Writer); err != nil {
+		// Headers are already sent; the browser sees a broken download.
+		_ = c.Error(err)
+	}
 }

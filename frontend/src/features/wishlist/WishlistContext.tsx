@@ -31,7 +31,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const refreshWishlistProducts = useCallback(async () => {
     try {
-      const res = await publicApi.getProducts({ limit: 200 });
+      const res = await publicApi.getAllProducts();
       if (res.success && res.data) {
         const byId = new Map(res.data.map((p) => [p.id, p]));
         setWishlist((prev) => prev.map((item) => byId.get(item.id) || item));

@@ -208,6 +208,29 @@ func (s *CloudinaryStorage) DeleteImage(publicURL string) error {
 	return s.do(req, &out)
 }
 
+// maxDownloadBytes caps one image read back for a download.
+const maxDownloadBytes = 50 << 20
+
+// OpenImage downloads an image this store uploaded. Other URLs are refused, so the server
+// only ever requests its own Cloudinary delivery links.
+func (s *CloudinaryStorage) OpenImage(publicURL string) (io.ReadCloser, error) {
+	if s.publicID(publicURL) == "" {
+		return nil, ErrNotOwnedImage
+	}
+	resp, err := s.Client.Get(strings.TrimSpace(publicURL))
+	if err != nil {
+		return nil, fmt.Errorf("image service unreachable: %w", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
+		return nil, fmt.Errorf("image service error: %s", resp.Status)
+	}
+	return struct {
+		io.Reader
+		io.Closer
+	}{io.LimitReader(resp.Body, maxDownloadBytes), resp.Body}, nil
+}
+
 func (s *CloudinaryStorage) do(req *http.Request, out any) error {
 	resp, err := s.Client.Do(req)
 	if err != nil {

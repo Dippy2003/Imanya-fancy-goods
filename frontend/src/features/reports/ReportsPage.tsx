@@ -30,7 +30,7 @@ export const ReportsPage: React.FC = () => {
           setReport(res.data);
         }
       } else if (reportType === 'inventory') {
-        const res = await adminApi.getProducts({ limit: 200 });
+        const res = await adminApi.getAllProducts();
         if (res.success && res.data) {
           setProducts(res.data);
         }

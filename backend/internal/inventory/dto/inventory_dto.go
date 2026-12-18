@@ -35,3 +35,8 @@ type StockMovementResponse struct {
 	Notes           string    `json:"notes"`
 	CreatedAt       time.Time `json:"created_at"`
 }
+
+// FillStockRequest tops up every product to Target available items.
+type FillStockRequest struct {
+	Target int `json:"target" binding:"required,min=1"`
+}
