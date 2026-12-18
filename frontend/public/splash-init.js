@@ -1,6 +1,8 @@
 (function () {
   var root = document.documentElement;
   var path = window.location.pathname.replace(/\/+$/, '') || '/';
+  // Lets the pre-rendered home content in index.html hide itself on other routes (see src/seo/prerender.ts).
+  root.setAttribute('data-route', path);
   if (path !== '/') {
     window.__hideSplash = function () {};
     return;

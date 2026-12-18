@@ -1,8 +1,26 @@
 # Imanya Fancy Goods — crawler rules
 # Public storefront pages are open to search engines and AI answer engines.
 # Private, transactional and admin pages are kept out of the index.
+# A guide to this shop for AI assistants: __SITE_URL__/llms.txt
 
+# Search engines and AI assistants are named so it is clear they are welcome.
+# A crawler follows only the group that names it, so every group repeats the same rules.
 User-agent: *
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: DuckAssistBot
+User-agent: meta-externalagent
 Allow: /
 Disallow: /admin
 Disallow: /api/
@@ -13,6 +31,7 @@ Disallow: /orders
 Disallow: /profile
 Disallow: /membership
 Disallow: /customer/
+Disallow: /settings
 Disallow: /login
 Disallow: /register
 Disallow: /forgot-password

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useWishlist } from '../../wishlist/WishlistContext';
 import { CONTACT } from '../../../config/store';
+import { imageAlt } from '../../../seo/structuredData';
 
 interface ProductDetailsProps {
   product: Product;
@@ -130,7 +131,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           {!imageError && imageCount > 0 ? (
             <img
               src={images[photoIdx]?.image_url}
-              alt={images[photoIdx]?.alt_text || product.name}
+              alt={imageAlt(product, images[photoIdx]?.alt_text)}
               onError={() => setImageError(true)}
               className="w-full h-full object-contain"
             />
@@ -186,7 +187,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               >
                 <img
                   src={img.image_url}
-                  alt={img.alt_text || `${product.name} photo ${idx + 1}`}
+                  alt={`${imageAlt(product, img.alt_text)}, photo ${idx + 1}`}
                   className="w-full h-full object-cover"
                 />
               </button>

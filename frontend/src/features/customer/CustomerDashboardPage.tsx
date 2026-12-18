@@ -456,7 +456,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({ de
         <div className="space-y-6">
           <CustomerHeader
             title="Product Categories Directory"
-            subtitle="Explore all commercial product lines imported and stocked in our Colombo warehouse."
+            subtitle="Explore all commercial product lines imported and stocked in our Kandy warehouse."
             breadcrumbs={[
               { label: 'Customer Portal', href: '/shop' },
               { label: 'Categories' },
@@ -667,7 +667,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({ de
                 <div className="text-right">
                   <span className="text-sm font-bold text-[#2C6291] block">Imanya Fancy Goods</span>
                   <span className="text-xs text-slate-500 block">Direct Imports & Distribution</span>
-                  <span className="text-xs text-slate-400 block">Colombo, Sri Lanka</span>
+                  <span className="text-xs text-slate-400 block">Kandy, Sri Lanka</span>
                 </div>
               </div>
             </div>

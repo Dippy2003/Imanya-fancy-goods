@@ -65,6 +65,23 @@
           "logo": "__SITE_URL__/logo.jpg",
           "image": "__SITE_URL__/logo.jpg",
           "telephone": "+94775158424",
+          "email": "Imanyafancygoods@gmail.com",
+          "founder": { "@type": "Person", "name": "Shehan Shafi" },
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "contactType": "sales",
+              "telephone": "+94775158424",
+              "areaServed": "LK"
+            },
+            {
+              "@type": "ContactPoint",
+              "contactType": "customer service",
+              "telephone": "+94755328088",
+              "areaServed": "LK"
+            }
+          ],
+          "hasMap": "https://www.google.com/maps/search/?api=1&query=36%2F7%20Vidyartha%20Road%2C%20Kandy%2C%20Sri%20Lanka",
           "priceRange": "Rs",
           "currenciesAccepted": "LKR",
           "paymentAccepted": "Bank transfer",
@@ -91,7 +108,12 @@
           "url": "__SITE_URL__/",
           "name": "Imanya Fancy Goods",
           "inLanguage": "en-LK",
-          "publisher": { "@id": "__SITE_URL__/#business" }
+          "publisher": { "@id": "__SITE_URL__/#business" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": { "@type": "EntryPoint", "urlTemplate": "__SITE_URL__/shop?search={search_term_string}" },
+            "query-input": "required name=search_term_string"
+          }
         }
       ]
     }

@@ -1,44 +1,7 @@
 import type { FC } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Seo, type SeoProps } from './Seo';
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from './siteConfig';
-
-/** Public, indexable pages. Keyed by canonical path. */
-const PUBLIC_PAGES: Record<string, SeoProps> = {
-  '/': {
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
-  },
-  '/shop': {
-    title: 'Shop Imported Fancy Goods at Wholesale Prices',
-    description:
-      'Browse imported fancy goods with live stock, bulk pricing and minimum order quantities. Add to cart, check out as a guest, and confirm your order on WhatsApp.',
-  },
-  '/categories': {
-    title: 'Product Categories',
-    description:
-      'Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Kandy, supplying retailers across Sri Lanka.',
-  },
-  '/faq': {
-    title: 'Frequently Asked Questions',
-    description:
-      'How to order, pay by bank transfer, get island-wide delivery with Farder Domestic, and track your order with Imanya Fancy Goods.',
-  },
-  '/shipping': {
-    title: 'Shipping & Delivery',
-    description:
-      'Island-wide delivery across Sri Lanka with Farder Domestic, usually in 2–4 days. Delivery charges are calculated at dispatch.',
-  },
-  '/about': {
-    title: 'About Us',
-    description:
-      'Imanya Fancy Goods (Pvt) Ltd, founded by Shehan Shafi, imports and distributes fancy items, stationery, kitchen items and hardware tools across Sri Lanka at wholesale and retail prices. Based in Kandy.',
-  },
-  '/track-order': {
-    title: 'Track Your Order',
-    description: 'Check the status of your Imanya Fancy Goods order using your order number and phone number.',
-  },
-};
+import { Seo } from './Seo';
+import { PUBLIC_PAGES } from './pages';
 
 /** Private pages: titled for the browser tab but kept out of search results. */
 const PRIVATE_TITLES: Array<[RegExp, string]> = [

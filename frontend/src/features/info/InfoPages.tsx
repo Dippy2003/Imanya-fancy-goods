@@ -27,10 +27,9 @@ import {
 } from 'lucide-react';
 import { CustomerHeader } from '../customer/components/CustomerHeader';
 import { JsonLd } from '../../seo/JsonLd';
-import { SITE_URL, absoluteUrl } from '../../seo/siteConfig';
-import { breadcrumbJsonLd } from '../../seo/structuredData';
+import { aboutJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../seo/structuredData';
 import { CONTACT, DELIVERY } from '../../config/store';
-import { ALL_FAQS, FAQ_GROUPS } from './faqContent';
+import { FAQ_GROUPS } from './faqContent';
 import founderPhoto from '../../assets/founder-shehan-shafi.jpg';
 import registrationCertificate from '../../assets/business-registration-certificate.jpg';
 import stockShipment from '../../assets/stock-shipment.jpg';
@@ -145,19 +144,7 @@ export const FaqPage: React.FC = () => (
     subtitle="Ordering, payment, delivery and your account."
     path="/faq"
   >
-    <JsonLd
-      id="faq"
-      data={{
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        url: absoluteUrl('/faq'),
-        mainEntity: ALL_FAQS.map((f) => ({
-          '@type': 'Question',
-          name: f.question,
-          acceptedAnswer: { '@type': 'Answer', text: f.answer },
-        })),
-      }}
-    />
+    <JsonLd id="faq" data={faqJsonLd()} />
 
     {FAQ_GROUPS.map((group) => (
       <section key={group.title} className="space-y-2">
@@ -312,16 +299,7 @@ export const AboutPage: React.FC = () => {
           { name: 'About Us', path: '/about' },
         ])}
       />
-      <JsonLd
-        id="about"
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'AboutPage',
-          url: absoluteUrl('/about'),
-          name: 'About Imanya Fancy Goods',
-          about: { '@id': `${SITE_URL}/#business` },
-        }}
-      />
+      <JsonLd id="about" data={aboutJsonLd()} />
 
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-[#F4F9EC] to-[#EBF2F7] px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
