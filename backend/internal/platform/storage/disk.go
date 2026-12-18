@@ -24,6 +24,15 @@ type ImageStore interface {
 	DeleteImage(publicURL string) error
 }
 
+// ImageOpener reads back an image this store saved, so it can be included in a download.
+// It refuses URLs the store does not own, so it never fetches an arbitrary link.
+type ImageOpener interface {
+	OpenImage(publicURL string) (io.ReadCloser, error)
+}
+
+// ErrNotOwnedImage is returned by OpenImage for a URL that this store did not create.
+var ErrNotOwnedImage = errors.New("image is not kept in this image store")
+
 // RemoteImageStore can copy an image from a public link. Only Cloudinary does this: it downloads
 // the link on its own servers, so this server never makes requests to user-supplied URLs.
 type RemoteImageStore interface {
@@ -79,31 +88,52 @@ func (s *DiskStorage) SaveImage(fileHeader *multipart.FileHeader) (string, error
 	return fmt.Sprintf("/uploads/%s", strings.ReplaceAll(filename, "\\", "/")), nil
 }
 
-// DeleteImage safely deletes a previously uploaded image given its public /uploads/... URL.
-// Prevents path traversal by ensuring the resolved target stays strictly inside UploadDir.
-func (s *DiskStorage) DeleteImage(publicURL string) error {
+// localPath resolves a public /uploads/... URL to the file inside UploadDir. It returns "" for
+// URLs this store does not own and blocks paths that would leave UploadDir.
+func (s *DiskStorage) localPath(publicURL string) (string, error) {
 	trimmed := strings.TrimSpace(publicURL)
 	if trimmed == "" || !strings.HasPrefix(trimmed, "/uploads/") {
-		return nil
+		return "", nil
 	}
 	rel := strings.TrimPrefix(trimmed, "/uploads/")
 	if rel == "" || strings.Contains(rel, "..") || strings.ContainsAny(rel, "/\\") {
-		return errors.New("invalid upload path")
+		return "", errors.New("invalid upload path")
 	}
 
 	absDir, err := filepath.Abs(s.UploadDir)
 	if err != nil {
-		return err
+		return "", err
 	}
 	target := filepath.Join(absDir, rel)
 	if !strings.HasPrefix(target, absDir+string(os.PathSeparator)) {
-		return errors.New("path traversal blocked")
+		return "", errors.New("path traversal blocked")
 	}
+	return target, nil
+}
 
+// DeleteImage safely deletes a previously uploaded image given its public /uploads/... URL.
+// Prevents path traversal by ensuring the resolved target stays strictly inside UploadDir.
+func (s *DiskStorage) DeleteImage(publicURL string) error {
+	target, err := s.localPath(publicURL)
+	if err != nil || target == "" {
+		return err
+	}
 	if err := os.Remove(target); err != nil && !os.IsNotExist(err) {
 		return err
 	}
 	return nil
+}
+
+// OpenImage opens a previously uploaded image given its public /uploads/... URL.
+func (s *DiskStorage) OpenImage(publicURL string) (io.ReadCloser, error) {
+	target, err := s.localPath(publicURL)
+	if err != nil {
+		return nil, err
+	}
+	if target == "" {
+		return nil, ErrNotOwnedImage
+	}
+	return os.Open(target)
 }
 
 // openValidatedImage checks the size, sniffs the real content type and decodes the image header,

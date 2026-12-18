@@ -4,7 +4,7 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { adminApi } from '../../services/endpoints';
 import { ProductAdmin, Category, ProductImage } from '../../types';
-import { AlertCircle, Tag, Sparkles, ImagePlus, X, Star, Check, Percent, Calendar } from 'lucide-react';
+import { AlertCircle, Tag, Sparkles, ImagePlus, X, Star, Check, Percent, Calendar, Boxes, PackagePlus, PackageMinus } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
 import { notifyCatalogUpdated } from '../../utils/catalogSync';
 
@@ -71,6 +71,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Stock change while editing (recorded as a stock adjustment, so it shows in Inventory history)
+  const [stockMode, setStockMode] = useState<'add' | 'remove'>('add');
+  const [stockQty, setStockQty] = useState<number | ''>('');
+  const [stockReason, setStockReason] = useState('DAMAGE');
+  const [stockNote, setStockNote] = useState('');
+  const [stockLevel, setStockLevel] = useState({ current: 0, allocated: 0 });
+
   useEffect(() => {
     setLocalCategories(categories);
   }, [categories]);
@@ -122,6 +129,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     setImagesToDelete([]);
     setImageError(null);
     setError(null);
+    setStockMode('add');
+    setStockQty('');
+    setStockReason('DAMAGE');
+    setStockNote('');
+    setStockLevel({
+      current: Math.round(productToEdit?.current_stock || 0),
+      allocated: Math.round(productToEdit?.allocated_stock || 0),
+    });
     // Deliberately exclude localCategories so typing in the form isn't wiped when categories refresh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productToEdit?.id, isOpen]);
@@ -250,6 +265,30 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         discount_start_date: formData.is_discount_enabled && formData.discount_start_date ? new Date(formData.discount_start_date).toISOString() : null,
         discount_end_date: formData.is_discount_enabled && formData.discount_end_date ? new Date(formData.discount_end_date).toISOString() : null,
       };
+
+      // Stock change first: it is checked most strictly, and it is cleared once saved so pressing
+      // Save again after a later error does not add the same stock twice.
+      const stockChange = productToEdit ? Math.round(Number(stockQty) || 0) : 0;
+      if (productToEdit && stockChange > 0) {
+        const delta = stockMode === 'add' ? stockChange : -stockChange;
+        if (stockLevel.current + delta < stockLevel.allocated) {
+          setError(
+            `You can remove at most ${Math.max(0, stockLevel.current - stockLevel.allocated)} items: ` +
+              `${stockLevel.allocated} are reserved for open orders.`
+          );
+          setIsLoading(false);
+          return;
+        }
+        await adminApi.adjustStock({
+          product_id: productToEdit.id,
+          quantity_changed: delta,
+          reason: stockMode === 'add' ? 'RESTOCK' : stockReason,
+          notes: stockNote.trim() || (stockMode === 'add' ? 'New stock received' : ''),
+        });
+        setStockLevel((prev) => ({ ...prev, current: prev.current + delta }));
+        setStockQty('');
+        setStockNote('');
+      }
 
       if (productToEdit) {
         await adminApi.updateProduct(productToEdit.id, {
@@ -481,6 +520,101 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             placeholder="e.g. 5"
           />
         </div>
+
+        {productToEdit && (() => {
+          const qty = Math.round(Number(stockQty) || 0);
+          const delta = stockMode === 'add' ? qty : -qty;
+          const after = stockLevel.current + delta;
+          const tooLow = after < stockLevel.allocated;
+          return (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="h-8 w-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                    <Boxes className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Stock</p>
+                    <p className="text-xs text-gray-500">
+                      In stock <span className="font-semibold text-gray-800">{stockLevel.current}</span>
+                      {stockLevel.allocated > 0 && (
+                        <> · Reserved for orders <span className="font-semibold text-gray-800">{stockLevel.allocated}</span></>
+                      )}
+                      {' '}· Available{' '}
+                      <span className="font-semibold text-gray-800">{Math.max(0, stockLevel.current - stockLevel.allocated)}</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="inline-flex rounded-lg border border-gray-300 bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Stock change type">
+                  <button
+                    type="button"
+                    onClick={() => setStockMode('add')}
+                    aria-pressed={stockMode === 'add'}
+                    className={`flex items-center gap-1 rounded-md px-3 py-1.5 ${stockMode === 'add' ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                  >
+                    <PackagePlus className="h-3.5 w-3.5" /> Add new stock
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStockMode('remove')}
+                    aria-pressed={stockMode === 'remove'}
+                    className={`flex items-center gap-1 rounded-md px-3 py-1.5 ${stockMode === 'remove' ? 'bg-rose-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                  >
+                    <PackageMinus className="h-3.5 w-3.5" /> Remove
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label={stockMode === 'add' ? 'Quantity received' : 'Quantity to remove'}
+                  type="number"
+                  step="1"
+                  min="0"
+                  value={stockQty}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setStockQty(raw === '' ? '' : Math.max(0, Math.round(Number(raw) || 0)));
+                  }}
+                  placeholder="e.g. 24"
+                  helperText={
+                    qty > 0
+                      ? `Stock will be ${after} after you save.`
+                      : 'Leave empty to keep stock as it is.'
+                  }
+                />
+                {stockMode === 'remove' ? (
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">Reason</label>
+                    <select
+                      value={stockReason}
+                      onChange={(e) => setStockReason(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 p-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    >
+                      <option value="DAMAGE">Damaged</option>
+                      <option value="COUNT_ERROR">Stock count correction</option>
+                      <option value="EXPIRED">Expired</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
+                ) : (
+                  <Input
+                    label="Note (optional)"
+                    value={stockNote}
+                    onChange={(e) => setStockNote(e.target.value)}
+                    placeholder="e.g. Supplier invoice 1043"
+                  />
+                )}
+              </div>
+              {tooLow && qty > 0 && (
+                <p className="text-xs font-medium text-rose-600">
+                  You can remove at most {Math.max(0, stockLevel.current - stockLevel.allocated)} items.
+                  {stockLevel.allocated > 0 && ` ${stockLevel.allocated} are reserved for open orders.`}
+                </p>
+              )}
+            </div>
+          );
+        })()}
 
         {!productToEdit && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

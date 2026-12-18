@@ -11,11 +11,13 @@ import { Modal } from '../../components/ui/Modal';
 import { ProductModal } from './ProductModal';
 import { ProductImportModal } from './ProductImportModal';
 import { PhotoUploadModal } from './PhotoUploadModal';
-import { Plus, Edit2, Trash2, Search, Package, AlertTriangle, Images, X, Percent, FileSpreadsheet, ImagePlus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, Package, AlertTriangle, Images, X, Percent, FileSpreadsheet, ImagePlus, Download, PackageCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { notifyCatalogUpdated } from '../../utils/catalogSync';
 
 const PAGE_SIZE = 50;
+// "Make all available" tops every product up to this many items, so customers can order it.
+const FILL_STOCK_TARGET = 1000;
 
 export const ProductListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -33,6 +35,12 @@ export const ProductListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isPhotosOpen, setIsPhotosOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [isFillOpen, setIsFillOpen] = useState(false);
+  const [isFilling, setIsFilling] = useState(false);
+  const [fillError, setFillError] = useState('');
+  const [fillDone, setFillDone] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -110,6 +118,46 @@ export const ProductListPage: React.FC = () => {
     }
   };
 
+  const handleExport = async () => {
+    setIsExporting(true);
+    setExportError('');
+    try {
+      const blob = await adminApi.exportProductsZip();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `imanya-products-${new Date().toISOString().slice(0, 10)}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError('Could not download the products. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleFillStock = async () => {
+    const target = FILL_STOCK_TARGET;
+    setIsFilling(true);
+    setFillError('');
+    try {
+      const res = await adminApi.fillAllStock(target);
+      const changed = res.data?.products_changed ?? 0;
+      setFillDone(
+        changed === 0
+          ? 'Every product is already available. Nothing changed.'
+          : `Done: ${changed} product${changed === 1 ? ' is' : 's are'} now available to order.`
+      );
+      setIsFillOpen(false);
+      notifyCatalogUpdated();
+      await loadProducts();
+    } catch (err: any) {
+      setFillError(err.response?.data?.error?.message || 'Could not update stock. Please try again.');
+    } finally {
+      setIsFilling(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -127,6 +175,29 @@ export const ProductListPage: React.FC = () => {
           >
             <FileSpreadsheet className="h-4 w-4" />
             <span>Import from Excel</span>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            isLoading={isExporting}
+            className="flex items-center gap-1.5"
+            title="Download all products as a zip: an Excel sheet plus every photo"
+          >
+            {!isExporting && <Download className="h-4 w-4" />}
+            <span>{isExporting ? 'Preparing zip…' : 'Export all (ZIP)'}</span>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setFillError('');
+              setFillDone('');
+              setIsFillOpen(true);
+            }}
+            className="flex items-center gap-1.5"
+            title="Give every product enough stock so customers can order it"
+          >
+            <PackageCheck className="h-4 w-4" />
+            <span>Make all available</span>
           </Button>
           <Button
             variant="outline"
@@ -148,6 +219,43 @@ export const ProductListPage: React.FC = () => {
           </Button>
         </div>
       </div>
+      {isExporting && (
+        <p className="text-xs text-gray-500 -mt-3">
+          Collecting every product and photo. This can take a minute; keep this page open.
+        </p>
+      )}
+      {fillDone && (
+        <div className="-mt-3 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-medium flex items-center justify-between gap-2">
+          <span>{fillDone}</span>
+          <button type="button" onClick={() => setFillDone('')} aria-label="Dismiss" className="text-emerald-700 hover:text-emerald-900">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      <Modal isOpen={isFillOpen} onClose={() => !isFilling && setIsFillOpen(false)} title="Make all products available">
+        <div className="space-y-4">
+          <p className="text-sm text-gray-600">
+            Every product will be in stock, so customers can order anything in the shop.
+            Products that already have plenty of stock are not changed.
+          </p>
+          {fillError && (
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">{fillError}</div>
+          )}
+          <div className="pt-3 border-t border-gray-100 flex justify-end gap-3">
+            <Button type="button" variant="outline" onClick={() => setIsFillOpen(false)} disabled={isFilling}>
+              Cancel
+            </Button>
+            <Button type="button" onClick={handleFillStock} isLoading={isFilling}>
+              Make all available
+            </Button>
+          </div>
+        </div>
+      </Modal>
+      {exportError && (
+        <div className="-mt-3 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
+          {exportError}
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-4">

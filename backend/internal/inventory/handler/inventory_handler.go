@@ -67,3 +67,19 @@ func (h *InventoryHandler) GetLowStock(c *gin.Context) {
 	}
 	response.Success(c, http.StatusOK, items)
 }
+
+// FillStock tops up every product with fewer than target available items to exactly target.
+func (h *InventoryHandler) FillStock(c *gin.Context) {
+	var req dto.FillStockRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Send the stock to fill as {\"target\": 100}")
+		return
+	}
+	actorID := middleware.GetCurrentUserID(c)
+	changed, err := h.inventoryService.FillStock(c.Request.Context(), actorID, req.Target, c.ClientIP(), c.Request.UserAgent())
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+	response.Success(c, http.StatusOK, gin.H{"products_changed": changed, "target": req.Target})
+}

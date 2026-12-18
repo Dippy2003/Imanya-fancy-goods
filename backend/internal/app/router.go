@@ -173,6 +173,7 @@ func SetupRouter(
 			admin.GET("/products", prodHdlr.List)
 			admin.POST("/products", prodHdlr.Create)
 			admin.GET("/products/import/template", prodHdlr.ImportTemplate)
+			admin.GET("/products/export", prodHdlr.Export)
 			admin.POST("/products/import", prodHdlr.Import)
 			admin.POST("/products/lookup-skus", prodHdlr.LookupSKUs)
 			admin.POST("/products/:id/images/from-url", prodHdlr.AddImageFromURL)
@@ -184,6 +185,7 @@ func SetupRouter(
 
 			// Inventory & Stock Movements
 			admin.POST("/inventory/adjustments", invHdlr.AdjustStock)
+			admin.POST("/inventory/fill-stock", invHdlr.FillStock)
 			admin.GET("/inventory/low-stock", invHdlr.GetLowStock)
 			admin.GET("/stock-movements", invHdlr.ListMovements)
 

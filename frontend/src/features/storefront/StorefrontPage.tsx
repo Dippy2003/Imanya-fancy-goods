@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { publicApi } from '../../services/endpoints';
 import { Product, Category } from '../../types';
@@ -31,12 +31,16 @@ import { ProductCard, ProductGrid } from '../customer/components/ProductCard';
 import { ProductQuickViewModal } from '../customer/components/ProductQuickViewModal';
 import { CONTACT } from '../../config/store';
 
+// Products fetched per request; the shop fetches every page so all products appear.
+const PRODUCTS_PER_REQUEST = 200;
+
 export const StorefrontPage: React.FC = () => {
   const { addToCart } = useCart();
   const { isAuthenticated, user, customerProfile } = useAuth();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const productRequestRef = useRef(0);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'name-asc' | 'stock-desc'>('featured');
@@ -51,20 +55,51 @@ export const StorefrontPage: React.FC = () => {
   }, []);
 
   const loadProducts = useCallback(async () => {
+    const requestId = ++productRequestRef.current;
     try {
       setIsLoading(true);
-      const res = await publicApi.getProducts({
+      const params = {
         category_id: selectedCategory || undefined,
         search: search.trim() || undefined,
-        limit: 200,
-      });
-      if (res.success && res.data) {
-        setProducts(res.data);
-      }
+        limit: PRODUCTS_PER_REQUEST,
+      };
+      // Show the first page straight away, then add the other pages as they arrive, so the
+      // whole catalogue shows (sorting and filters work on the full list).
+      const first = await publicApi.getProducts({ ...params, page: 1 });
+      if (requestId !== productRequestRef.current) return; // a newer search or category replaced this one
+      if (!first.success || !first.data) return;
+      const firstPage = first.data;
+      setProducts(firstPage);
+      setIsLoading(false);
+
+      const totalPages = Math.max(1, first.meta?.total_pages || 1);
+      const fetchPage = async (page: number) => {
+        try {
+          return await publicApi.getProducts({ ...params, page });
+        } catch {
+          return await publicApi.getProducts({ ...params, page }); // one retry
+        }
+      };
+      const pages: Product[][] = [firstPage];
+      await Promise.all(
+        Array.from({ length: totalPages - 1 }, async (_, i) => {
+          try {
+            const res = await fetchPage(i + 2);
+            if (requestId !== productRequestRef.current || !res.success || !res.data) return;
+            pages[i + 1] = res.data;
+            const seen = new Set<string>();
+            setProducts(
+              pages.flat().filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)))
+            );
+          } catch (err) {
+            console.error(`Failed to load products page ${i + 2}`, err);
+          }
+        })
+      );
     } catch (err) {
       console.error('Failed to load products', err);
     } finally {
-      setIsLoading(false);
+      if (requestId === productRequestRef.current) setIsLoading(false);
     }
   }, [selectedCategory, search]);
 

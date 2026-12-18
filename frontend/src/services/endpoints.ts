@@ -108,15 +108,56 @@ export const authApi = {
   },
 };
 
+type ProductListParams = { category_id?: number; search?: string; page?: number; limit?: number };
+
+/** Largest page the API serves; the whole catalogue is fetched in pages of this size. */
+export const PRODUCT_PAGE_SIZE = 200;
+
+/**
+ * Loads every page of a product list (the API caps a page at 200, and the catalogue is bigger).
+ * Pages after the first are fetched in parallel, each retried once, and joined in page order
+ * without duplicates. If a later page still fails, the error is thrown so callers keep their
+ * previous data rather than showing a silently shortened list.
+ */
+async function fetchAllProductPages<T extends { id: string }>(
+  fetchPage: (params: ProductListParams) => Promise<ApiResponse<T[]>>,
+  params: Omit<ProductListParams, 'page' | 'limit'> = {}
+): Promise<ApiResponse<T[]>> {
+  const query = { ...params, limit: PRODUCT_PAGE_SIZE };
+  const first = await fetchPage({ ...query, page: 1 });
+  const totalPages = Math.max(1, first.meta?.total_pages || 1);
+  if (!first.success || !first.data || totalPages === 1) return first;
+
+  const retryOnce = async (page: number) => {
+    try {
+      return await fetchPage({ ...query, page });
+    } catch {
+      return await fetchPage({ ...query, page });
+    }
+  };
+  const rest = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, i) => retryOnce(i + 2))
+  );
+  const seen = new Set<string>();
+  const data = [first.data, ...rest.map((r) => r.data || [])]
+    .flat()
+    .filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
+  return { ...first, data };
+}
+
 export const publicApi = {
   getCategories: async () => {
     const res = await api.get<ApiResponse<Category[]>>('/public/categories');
     return res.data;
   },
   getProducts: async (params?: { category_id?: number; search?: string; page?: number; limit?: number }) => {
-    const res = await api.get<ApiResponse<Product[]>>('/public/products', { params });
+    // A full page of products can be slow on a weak connection or a cold server.
+    const res = await api.get<ApiResponse<Product[]>>('/public/products', { params, timeout: 60000 });
     return res.data;
   },
+  /** Every product in the shop, across all pages. */
+  getAllProducts: (params?: { category_id?: number; search?: string }) =>
+    fetchAllProductPages(publicApi.getProducts, params),
   /** Accepts a product UUID or its URL slug. */
   getProduct: async (idOrSlug: string) => {
     const res = await api.get<ApiResponse<Product>>(`/public/products/${encodeURIComponent(idOrSlug)}`);
@@ -252,6 +293,9 @@ export const adminApi = {
     const res = await api.get<ApiResponse<ProductAdmin[]>>('/products', { params });
     return res.data;
   },
+  /** Every product, across all pages. */
+  getAllProducts: (params?: { category_id?: number; search?: string }) =>
+    fetchAllProductPages(adminApi.getProducts, params),
   getProduct: async (id: string) => {
     const res = await api.get<ApiResponse<ProductAdmin>>(`/products/${id}`);
     return res.data;
@@ -298,6 +342,11 @@ export const adminApi = {
     const res = await api.post<ApiResponse<SkuLookupItem[]>>('/products/lookup-skus', { skus });
     return res.data;
   },
+  // All products as a zip (products.xlsx + photos/). Building it downloads every photo, so allow time.
+  exportProductsZip: async () => {
+    const res = await api.get<Blob>('/products/export', { responseType: 'blob', timeout: 600000 });
+    return res.data;
+  },
   downloadProductImportTemplate: async () => {
     const res = await api.get<Blob>('/products/import/template', { responseType: 'blob' });
     return res.data;
@@ -314,6 +363,11 @@ export const adminApi = {
   },
   adjustStock: async (payload: { product_id: string; quantity_changed: number; reason: string; notes?: string }) => {
     const res = await api.post<ApiResponse<{ message: string }>>('/inventory/adjustments', payload);
+    return res.data;
+  },
+  // Tops up every product with fewer than `target` available items to exactly `target`.
+  fillAllStock: async (target: number) => {
+    const res = await api.post<ApiResponse<{ products_changed: number; target: number }>>('/inventory/fill-stock', { target }, { timeout: 120000 });
     return res.data;
   },
   getStockMovements: async (params?: { product_id?: string; type?: string; page?: number; limit?: number }) => {
