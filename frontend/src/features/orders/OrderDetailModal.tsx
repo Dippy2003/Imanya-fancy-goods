@@ -6,6 +6,7 @@ import { adminApi } from '../../services/endpoints';
 import { Order } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { MessageSquare, Clock, MapPin, User, CheckCircle2, CreditCard, ShieldCheck, XCircle, FileCheck2, Truck, ExternalLink } from 'lucide-react';
+import { toStoreWhatsAppUrl } from '../../utils/whatsapp';
 
 const COURIER_NAME = 'Farder Domestic';
 
@@ -430,7 +431,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               )}
               {order.whatsapp_url && (
                 <a
-                  href={order.whatsapp_url}
+                  href={toStoreWhatsAppUrl(order.whatsapp_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors"

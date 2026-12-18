@@ -8,6 +8,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { OrderDetailModal } from './OrderDetailModal';
 import { ShoppingCart, Search, Eye, MessageSquare } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
+import { toStoreWhatsAppUrl } from '../../utils/whatsapp';
 
 export const OrderListPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -152,7 +153,7 @@ export const OrderListPage: React.FC = () => {
                     <td className="py-3.5 text-right space-x-2">
                       {o.whatsapp_url && (
                         <a
-                          href={o.whatsapp_url}
+                          href={toStoreWhatsAppUrl(o.whatsapp_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg inline-block transition-colors"

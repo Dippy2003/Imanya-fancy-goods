@@ -1,4 +1,5 @@
 import type { Order } from '../types/index';
+import { CONTACT } from '../config/store';
 
 /**
  * Normalizes phone numbers to standard international format (digits only).
@@ -24,45 +25,20 @@ export const normalizeWhatsAppNumber = (rawPhone: string | undefined | null): st
 };
 
 /**
- * Obtains the configured Store Owner WhatsApp destination number.
- * Priority:
- * 1. Database order record's store_whatsapp_number returned from Checkout API.
- * 2. Destination phone extracted from order.whatsapp_url (guarding against old placeholders).
- * 3. Frontend environment variable VITE_WHATSAPP_STORE_NUMBER.
- * 4. Authoritative configured Store Owner WhatsApp number.
+ * The shop's WhatsApp number: the same one the "Chat with us" buttons use (CONTACT in
+ * config/store.ts). Order messages always go here, whatever number the server sends.
  */
-export const resolveStoreOwnerWhatsAppNumber = (order?: Order): string => {
-  // 1. From order API response if provided
-  if (order?.store_whatsapp_number) {
-    const num = normalizeWhatsAppNumber(order.store_whatsapp_number);
-    if (num && num !== '94770000000' && num !== '94775776158') {
-      return num;
-    }
-  }
+export const STORE_WHATSAPP_NUMBER = CONTACT.whatsappUrl.replace(/[^0-9]/g, '');
 
-  // 2. Extracted from order.whatsapp_url if provided by backend API
-  if (order?.whatsapp_url) {
-    const match = order.whatsapp_url.match(/wa\.me\/([0-9+]+)/);
-    if (match && match[1]) {
-      const extracted = normalizeWhatsAppNumber(match[1]);
-      if (extracted && extracted !== '94770000000' && extracted !== '94775776158') {
-        return extracted;
-      }
-    }
-  }
+/** The number every order message is sent to. */
+export const resolveStoreOwnerWhatsAppNumber = (_order?: Order): string => STORE_WHATSAPP_NUMBER;
 
-  // 3. From frontend environment variable
-  const envPhone = (import.meta as any).env?.VITE_WHATSAPP_STORE_NUMBER;
-  if (envPhone) {
-    const num = normalizeWhatsAppNumber(envPhone);
-    if (num) {
-      return num;
-    }
-  }
-
-  // 4. Default configured store owner number
-  return '94775158424';
-};
+/**
+ * Points an order's WhatsApp link at the shop's number and keeps the message the server wrote.
+ * Returns '' when there is no link.
+ */
+export const toStoreWhatsAppUrl = (url?: string | null): string =>
+  url ? url.replace(/wa\.me\/[0-9+]*/, `wa.me/${STORE_WHATSAPP_NUMBER}`) : '';
 
 /**
  * Formats the standardized WhatsApp order receipt matching the exact
