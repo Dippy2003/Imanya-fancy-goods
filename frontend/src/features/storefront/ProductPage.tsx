@@ -11,19 +11,44 @@ import { Seo } from '../../seo/Seo';
 import { JsonLd } from '../../seo/JsonLd';
 import { breadcrumbJsonLd, metaDescription, productJsonLd } from '../../seo/structuredData';
 
+/**
+ * The product data the build wrote into this page (src/seo/prerender.ts), if it is for this slug.
+ * It lets the page show at once instead of waiting for the API, which can be slow to wake.
+ */
+const readPrerenderedProduct = (slug: string): Product | null => {
+  if (typeof document === 'undefined') return null;
+  const el = document.getElementById('prerender-product');
+  if (!el?.textContent) return null;
+  try {
+    const data = JSON.parse(el.textContent) as Product;
+    return data?.slug === slug ? data : null;
+  } catch {
+    return null;
+  }
+};
+
 /** Standalone, indexable product page at /products/:slug. */
 export const ProductPage: React.FC = () => {
   const { slug = '' } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { addToCart } = useCart();
 
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<Product | null>(() => readPrerenderedProduct(slug));
   const [related, setRelated] = useState<Product[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'not-found' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'not-found' | 'error'>(() =>
+    readPrerenderedProduct(slug) ? 'ready' : 'loading'
+  );
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
+    // Keep showing the pre-built copy while the live price and stock load.
+    const snapshot = readPrerenderedProduct(slug);
+    if (snapshot) {
+      setProduct(snapshot);
+      setStatus('ready');
+    } else {
+      setStatus('loading');
+    }
     setRelated([]);
 
     publicApi
@@ -39,7 +64,8 @@ export const ProductPage: React.FC = () => {
       })
       .catch((err) => {
         if (cancelled) return;
-        setStatus(err?.response?.status === 404 ? 'not-found' : 'error');
+        if (err?.response?.status === 404) setStatus('not-found');
+        else if (!snapshot) setStatus('error'); // a network error keeps the pre-built copy on screen
       });
 
     return () => {

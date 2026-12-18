@@ -202,7 +202,7 @@ func ProductDescription(p *dto.ProductPublicResponse) string {
 	} else {
 		parts = append(parts, "currently out of stock")
 	}
-	return Truncate(strings.Join(parts, ", ")+". Wholesale & retail from "+SiteName+", Colombo.", 155)
+	return Truncate(strings.Join(parts, ", ")+". Wholesale & retail from "+SiteName+", Kandy.", 155)
 }
 
 // CategoryDescription mirrors categoryMetaDescription() in the frontend.

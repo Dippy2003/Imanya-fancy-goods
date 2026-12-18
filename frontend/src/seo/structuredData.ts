@@ -1,5 +1,6 @@
 import { Category, Product } from '../types';
 import { SITE_NAME, SITE_URL, absoluteUrl } from './siteConfig';
+import { ALL_FAQS } from '../features/info/faqContent';
 
 const truncate = (text: string, max: number): string => {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -29,7 +30,7 @@ export const metaDescription = (p: Product): string => {
     minQty > 1 ? `minimum order ${minQty}` : null,
     p.in_stock ? 'in stock' : 'currently out of stock',
   ].filter(Boolean);
-  return truncate(`${parts.join(', ')}. Wholesale & retail from ${SITE_NAME}, Colombo.`, 155);
+  return truncate(`${parts.join(', ')}. Wholesale & retail from ${SITE_NAME}, Kandy.`, 155);
 };
 
 export const categoryMetaDescription = (c: Category): string =>
@@ -110,3 +111,28 @@ export const categoryJsonLd = (c: Category, products: Product[]): Record<string,
     })),
   },
 });
+
+/** schema.org FAQPage for /faq: lets search and AI answer engines quote our answers directly. */
+export const faqJsonLd = (): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  url: absoluteUrl('/faq'),
+  mainEntity: ALL_FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+});
+
+/** schema.org AboutPage for /about, pointing at the business in index.html. */
+export const aboutJsonLd = (): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  url: absoluteUrl('/about'),
+  name: 'About Imanya Fancy Goods',
+  about: { '@id': `${SITE_URL}/#business` },
+});
+
+/** Photo file names ("Y025.jpg") say nothing to search engines or screen readers; use the product name. */
+export const imageAlt = (p: Pick<Product, 'name'>, alt?: string): string =>
+  alt && !/^[\w\s.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(alt.trim()) ? alt : p.name;
