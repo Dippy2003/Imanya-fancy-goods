@@ -22,7 +22,7 @@ import { formatCurrency, formatDate } from '../../utils/formatters';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
-import { buildWhatsAppOrderUrl } from '../../utils/whatsapp';
+import { buildWhatsAppOrderUrl, toStoreWhatsAppUrl } from '../../utils/whatsapp';
 
 export const OrderConfirmationPage: React.FC = () => {
   const { orderNumber: routeOrderNumber } = useParams<{ orderNumber: string }>();
@@ -179,7 +179,7 @@ export const OrderConfirmationPage: React.FC = () => {
     );
   }
 
-  const waUrl = order.whatsapp_url || buildWhatsAppOrderUrl(order);
+  const waUrl = toStoreWhatsAppUrl(order.whatsapp_url) || buildWhatsAppOrderUrl(order);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">

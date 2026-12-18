@@ -14,6 +14,7 @@ import {
   Truck,
   CheckCircle2,
 } from 'lucide-react';
+import { toStoreWhatsAppUrl } from '../../../utils/whatsapp';
 
 interface OrderHistorySectionProps {
   orders: Order[];
@@ -286,7 +287,7 @@ export const OrderHistorySection: React.FC<OrderHistorySectionProps> = ({
                       <div className="flex items-center justify-end gap-1.5">
                         {o.status === 'PENDING' && o.whatsapp_url && (
                           <a
-                            href={o.whatsapp_url}
+                            href={toStoreWhatsAppUrl(o.whatsapp_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-2xs transition-all flex items-center gap-1"
